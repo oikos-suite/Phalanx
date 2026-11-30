@@ -50,6 +50,7 @@ internal fun AiSettings(
             checked = current.aiSummaries,
             onCheckedChange = viewModel::setAiSummaries
         ) { LanguageModels(ai) }
+        if (current.aiSummaries) MorningCatchUpSetting(current, viewModel)
         FeatureCard(
             icon = Symbols.SpeechToText,
             shape = FeatureShapes.Voice,

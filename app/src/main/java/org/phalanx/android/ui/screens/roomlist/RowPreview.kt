@@ -10,7 +10,10 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.screens.room.summaryOf
 
-/** The line under a room's name: this account's draft if it left one, else the room's last message. */
+/**
+ * The line under a room's name: this account's draft if it left one, else the room's last message,
+ * with where it stands while it is this account's and not on the server yet.
+ */
 @Composable
 internal fun RowPreview(room: RoomSummary, draft: String?, unread: Boolean) {
     val colors = MaterialTheme.colorScheme
@@ -27,6 +30,8 @@ internal fun RowPreview(room: RoomSummary, draft: String?, unread: Boolean) {
         room.preview?.let { body ->
             val preview = summaryOf(body)
             val sender = room.previewSender
+            val outgoing = room.previewOutgoing
+            if (room.previewIsOwn && outgoing != null) return OutgoingLine(outgoing, preview)
             Text(
                 text = when {
                     room.previewIsOwn -> stringResource(R.string.roomlist_you_prefix, preview)

@@ -26,6 +26,10 @@
     <string name="roomlist_title">Chats</string>
     <string name="roomlist_connecting">Connecting…</string>
     <string name="roomlist_offline">Offline · tap to retry</string>
+    <string name="roomlist_outgoing_line">%1$s · %2$s</string>
+    <string name="roomlist_outgoing_waiting">Waiting for connection</string>
+    <string name="roomlist_outgoing_sending">Sending…</string>
+    <string name="roomlist_outgoing_failed">Not sent, open to retry</string>
     <string name="roomlist_empty">No chats yet</string>
     <string name="roomlist_account">Account</string>
     <string name="roomlist_you_prefix">You: %1$s</string>
@@ -693,6 +697,13 @@
         <item quantity="other">%d mentions</item>
     </plurals>
     <string name="catch_up_card_with_mentions">%1$s · %2$s</string>
+    <string name="notification_channel_morning">Morning catch-up</string>
+    <string name="morning_title">Your morning catch-up</string>
+    <string name="morning_text_with_rooms">%1$s\n%2$s</string>
+    <string name="settings_morning">Morning catch-up</string>
+    <string name="settings_morning_summary">Once a day, a notification says what waits for you and opens the catch-up. Your phone syncs once for it; the summaries are written when you open it.</string>
+    <string name="settings_morning_time">Time</string>
+    <string name="settings_morning_set">Set</string>
     <string name="roomlist_menu_open">Open menu</string>
     <string name="room_thread_subtitle">%1$s, one thread</string>
     <string name="network_limit">%1$s characters per message</string>
