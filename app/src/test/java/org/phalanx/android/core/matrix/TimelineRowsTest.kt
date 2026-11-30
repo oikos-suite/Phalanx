@@ -27,6 +27,18 @@ class TimelineRowsTest {
         assertEquals(emptySet<String>(), (entries.single() as TimelineEntry.Message).readBy)
     }
 
+    @Test
+    fun `own messages up to the latest receipt read as read`() {
+        val entries = entriesOf(
+            listOf(
+                TimelineRow(message("1")),
+                TimelineRow(message("2"), setOf("@bo:x")),
+                TimelineRow(message("3"))
+            )
+        ).map { it as TimelineEntry.Message }
+        assertEquals(listOf(true, true, false), entries.map { it.isRead })
+    }
+
     private fun message(id: String) = TimelineEntry.Message(
         id = id, eventId = "\$$id", transactionId = null, senderId = "@a:x", senderName = "A",
         senderAvatar = null, isOwn = true, body = MessageBody.Text("x", null, MessageBody.TextStyle.Normal),
