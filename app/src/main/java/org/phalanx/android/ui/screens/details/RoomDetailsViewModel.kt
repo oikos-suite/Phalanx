@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.core.prefs.RoomPrefsStore
 import org.phalanx.android.data.model.MediaRef
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.Participant
 import org.phalanx.android.data.model.RoomPrefs
 import org.phalanx.android.data.model.RoomSummary
@@ -116,7 +117,7 @@ class RoomDetailsViewModel @Inject constructor(
 
     fun setUnread(unread: Boolean) = act { actions.setUnread(roomId, unread) }
 
-    fun setMuted(muted: Boolean) = act { actions.setMuted(roomId, muted) }
+    fun setNotifyMode(mode: NotifyMode) = act { actions.setNotifyMode(roomId, mode) }
 
     fun setProtectScreen(enabled: Boolean) = editPrefs { it.copy(protectScreen = enabled) }
 

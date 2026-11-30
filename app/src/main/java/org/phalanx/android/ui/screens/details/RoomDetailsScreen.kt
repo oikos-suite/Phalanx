@@ -116,13 +116,14 @@ fun RoomDetailsScreen(
                     trust,
                     onFavourite = viewModel::setFavourite,
                     onUnread = viewModel::setUnread,
-                    onMuted = viewModel::setMuted
+                    onNotifyMode = viewModel::setNotifyMode
                 )
             }
             item { AlsoOnSection(onOpenRoom) }
             pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
             membersSection(members, showAllMembers) { showAllMembers = true }
             mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
+            item { DetailsNotifySection(current.notifyMode, viewModel::setNotifyMode) }
             item { DetailsTranslateSection() }
             item { DetailsPrivacySection(prefs, viewModel) }
             item { ManageSection(current.name, current.dmUserId, viewModel::block, viewModel::leave) }
