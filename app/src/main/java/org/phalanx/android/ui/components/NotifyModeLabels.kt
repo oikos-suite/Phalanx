@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.phalanx.android.R
 import org.phalanx.android.data.model.NotifyMode
@@ -8,7 +9,7 @@ import org.phalanx.android.ui.theme.Symbols
 
 /** The bell for each mode, the same in the list, its menu and the room's details. */
 internal val NotifyMode.icon: ImageVector
-    get() = when (this) {
+    @Composable get() = when (this) {
         NotifyMode.All -> Symbols.Notifications
         NotifyMode.Mentions -> Symbols.AlternateEmail
         NotifyMode.Muted -> Symbols.NotificationsOff
