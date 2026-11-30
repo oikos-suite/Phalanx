@@ -105,6 +105,8 @@
     <string name="timeline_sending">Sending…</string>
     <string name="timeline_failed">Not sent. Tap to retry.</string>
     <string name="timeline_waiting">Waiting for a connection. It will send once you’re back online.</string>
+    <string name="timeline_sent">Sent</string>
+    <string name="timeline_read">Read</string>
     <string name="timeline_bridged">Delivered by the bridge</string>
     <string name="timeline_not_bridged">The bridge couldn’t deliver this. Tap for details.</string>
     <string name="send_problem_not_bridged">The bridge didn’t deliver this message to the other network. Its bot’s reply below it says why.</string>

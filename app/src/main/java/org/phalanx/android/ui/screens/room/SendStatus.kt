@@ -17,9 +17,9 @@ import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The mark beside one of this account's messages: pending, waiting for the network, failed, or,
- * in a bridged chat, delivered or refused by the bridge. A sent message with nothing more to say
- * has none. [onTap] retries a failure, or explains one that retrying can't fix.
+ * The mark to the right of each of this account's messages, beside where the time slides in:
+ * pending, waiting for the network, failed, sent, delivered by a bridge, or read. [onTap] retries
+ * a failure, or explains one that retrying can't fix.
  */
 @Composable
 internal fun SendStatus(message: TimelineEntry.Message, onTap: () -> Unit, modifier: Modifier = Modifier) {
@@ -38,16 +38,38 @@ internal fun SendStatus(message: TimelineEntry.Message, onTap: () -> Unit, modif
             modifier = modifier.size(14.dp)
         )
         SendState.Failed -> FailedMark(R.string.timeline_failed, onTap, modifier)
-        SendState.Sent -> when (message.bridgeDelivery) {
-            BridgeDelivery.Delivered -> Icon(
-                Symbols.DoneAll,
-                contentDescription = stringResource(R.string.timeline_bridged),
-                tint = colors.primary,
-                modifier = modifier.size(14.dp)
-            )
-            is BridgeDelivery.Failed -> FailedMark(R.string.timeline_not_bridged, onTap, modifier)
-            null -> Unit
-        }
+        SendState.Sent -> SentMark(message, onTap, modifier)
+    }
+}
+
+/**
+ * A sent message always has a mark: read by someone once a receipt reaches it, delivered once a
+ * bridge confirms it, and a single check otherwise.
+ */
+@Composable
+private fun SentMark(message: TimelineEntry.Message, onTap: () -> Unit, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val bridge = message.bridgeDelivery
+    when {
+        bridge is BridgeDelivery.Failed -> FailedMark(R.string.timeline_not_bridged, onTap, modifier)
+        message.isRead -> Icon(
+            Symbols.DoneAll,
+            contentDescription = stringResource(R.string.timeline_read),
+            tint = colors.primary,
+            modifier = modifier.size(14.dp)
+        )
+        bridge == BridgeDelivery.Delivered -> Icon(
+            Symbols.DoneAll,
+            contentDescription = stringResource(R.string.timeline_bridged),
+            tint = colors.onSurfaceVariant,
+            modifier = modifier.size(14.dp)
+        )
+        else -> Icon(
+            Symbols.Check,
+            contentDescription = stringResource(R.string.timeline_sent),
+            tint = colors.onSurfaceVariant,
+            modifier = modifier.size(14.dp)
+        )
     }
 }
 
