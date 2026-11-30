@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.phalanx.android.core.contacts.foldPeople
 import org.phalanx.android.core.prefs.SettingsStore
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.PeopleLinks
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.repository.AccountProfile
@@ -92,7 +93,7 @@ class RoomListViewModel @Inject constructor(
 
     fun leave(room: RoomSummary) = act(room) { actions.leave(it) }
 
-    fun setMuted(room: RoomSummary, muted: Boolean) = act(room) { actions.setMuted(it, muted) }
+    fun setNotifyMode(room: RoomSummary, mode: NotifyMode) = act(room) { actions.setNotifyMode(it, mode) }
 
     fun setArchived(room: RoomSummary, archived: Boolean) = act(room) { actions.setArchived(it, archived) }
 

@@ -14,6 +14,8 @@ import org.matrix.rustcomponents.sdk.RoomPreset
 import org.matrix.rustcomponents.sdk.RoomVisibility
 import org.matrix.rustcomponents.sdk.use
 import org.phalanx.android.core.prefs.SettingsStore
+import org.phalanx.android.core.push.Notifier
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.repository.RoomActionsRepository
 import org.phalanx.android.data.repository.TimelineUnavailableException
 
@@ -21,7 +23,8 @@ import org.phalanx.android.data.repository.TimelineUnavailableException
 internal class RustRoomActionsRepository @Inject constructor(
     private val active: ActiveClient,
     private val settings: SettingsStore,
-    private val mutes: MuteStates
+    private val mutes: MuteStates,
+    private val notifier: Notifier
 ) : RoomActionsRepository {
     override suspend fun setFavourite(roomId: String, favourite: Boolean) =
         withRoom(roomId) { it.setIsFavourite(favourite, tagOrder = null) }
@@ -37,16 +40,19 @@ internal class RustRoomActionsRepository @Inject constructor(
         }
     }
 
-    override suspend fun setMuted(roomId: String, muted: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+    override suspend fun setNotifyMode(roomId: String, mode: NotifyMode): Result<Unit> = withContext(Dispatchers.IO) {
         val client = active.client() ?: return@withContext Result.failure(TimelineUnavailableException())
         // Shown at once; put back if the server refuses.
-        mutes.set(roomId, muted)
+        mutes.set(roomId, mode)
+        // What this room already put in the shade goes too: muting it means hearing nothing more.
+        if (mode == NotifyMode.Muted) notifier.dismiss(roomId)
         try {
             client.getNotificationSettings().use { settings ->
-                if (muted) {
-                    settings.setRoomNotificationMode(roomId, RoomNotificationMode.MUTE)
-                } else {
-                    settings.restoreDefaultRoomNotificationMode(roomId)
+                when (mode) {
+                    NotifyMode.All -> settings.restoreDefaultRoomNotificationMode(roomId)
+                    NotifyMode.Mentions ->
+                        settings.setRoomNotificationMode(roomId, RoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY)
+                    NotifyMode.Muted -> settings.setRoomNotificationMode(roomId, RoomNotificationMode.MUTE)
                 }
             }
             Result.success(Unit)

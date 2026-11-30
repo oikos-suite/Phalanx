@@ -4,15 +4,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -27,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -36,9 +32,9 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.LiftOverlay
 import org.phalanx.android.ui.components.PhalanxSnackbarHost
 import org.phalanx.android.ui.components.RoomListPlaceholder
-import org.phalanx.android.ui.components.ScrollHairline
 import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
+import org.phalanx.android.ui.components.toggled
 import org.phalanx.android.ui.screens.search.SearchOverlay
 import org.phalanx.android.ui.theme.Symbols
 
@@ -102,37 +98,21 @@ fun RoomListScreen(
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                Column {
-                    // One row: the title and the account button share it, so there is no empty band above
-                    // the title as with a large app bar.
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = stringResource(R.string.roomlist_title),
-                                style = MaterialTheme.typography.headlineLarge
-                            )
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = { scope.launch { drawer.open() } }, enabled = loaded != null) {
-                                Icon(Symbols.Menu, contentDescription = stringResource(R.string.roomlist_menu_open))
-                            }
-                        },
-                        actions = {
-                            IconButton(onClick = { searching = true }) {
-                                Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
-                            }
-                            AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount)
-                        },
-                        expandedHeight = 72.dp,
-                        // One colour however far the list scrolls; the hairline below marks the edge.
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            scrolledContainerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        scrollBehavior = scrollBehavior
-                    )
-                    if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource)
-                    ScrollHairline(scrollBehavior.state.overlappedFraction > 0f)
-                }
+                RoomListTopBar(
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        IconButton(onClick = { scope.launch { drawer.open() } }, enabled = loaded != null) {
+                            Icon(Symbols.Menu, contentDescription = stringResource(R.string.roomlist_menu_open))
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { searching = true }) {
+                            Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
+                        }
+                        AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount)
+                    },
+                    tabs = { if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource) }
+                )
             },
             snackbarHost = { PhalanxSnackbarHost(snackbar) }
         ) { padding ->
@@ -183,7 +163,7 @@ fun RoomListScreen(
                 room = room,
                 onToggleRead = { viewModel.setUnread(room, !room.hasUnread) },
                 onToggleFavourite = { viewModel.setFavourite(room, !room.isFavourite) },
-                onToggleMuted = { viewModel.setMuted(room, !room.isMuted) },
+                onToggleMuted = { viewModel.setNotifyMode(room, room.notifyMode.toggled()) },
                 onArchive = {
                     menuFor = null
                     val archiving = !room.isLowPriority

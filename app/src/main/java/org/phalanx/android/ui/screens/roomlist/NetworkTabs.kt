@@ -51,7 +51,7 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
 private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
-    val container by animateColorAsState(if (isSelected) colors.secondaryContainer else colors.surface, effects)
+    val container by animateColorAsState(if (isSelected) colors.secondaryContainer else Color.Transparent, effects)
     val content by animateColorAsState(
         if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
         effects

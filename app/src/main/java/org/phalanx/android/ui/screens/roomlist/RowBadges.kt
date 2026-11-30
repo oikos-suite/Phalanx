@@ -47,7 +47,7 @@ internal fun UnreadBadge(count: Long, mention: Boolean, muted: Boolean) {
     val description = pluralStringResource(R.plurals.roomlist_unread, quantity, count)
     Surface(
         shape = CircleShape,
-        // A muted room still counts its messages, quietly; a mention of this account always stands out.
+        // A quiet room still counts its messages, quietly; a mention that reaches the user stands out.
         color = when {
             mention -> MaterialTheme.colorScheme.error
             muted -> MaterialTheme.colorScheme.surfaceVariant

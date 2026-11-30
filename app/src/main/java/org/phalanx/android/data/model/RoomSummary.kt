@@ -35,9 +35,17 @@ data class RoomSummary(
     val pinnedEventIds: Set<String> = emptySet(),
     /** The network the room is bridged to; null for a Matrix-only room. */
     val bridge: Bridge? = null,
-    /** Muted by hand: no notifications, here or on any device sharing the account's push rules. */
-    val isMuted: Boolean = false
+    /** How much the room may notify, here and on any device sharing the account's push rules. */
+    val notifyMode: NotifyMode = NotifyMode.All
 ) {
     val hasUnread: Boolean
         get() = unreadCount > 0 || isMarkedUnread
+
+    /** Nothing notifies, mentions included. */
+    val isMuted: Boolean
+        get() = notifyMode == NotifyMode.Muted
+
+    /** Muted, or down to mentions: the user chose not to hear of everything said there. */
+    val isQuiet: Boolean
+        get() = notifyMode != NotifyMode.All
 }
