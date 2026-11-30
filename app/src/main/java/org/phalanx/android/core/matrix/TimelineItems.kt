@@ -61,7 +61,21 @@ internal fun entriesOf(rows: List<TimelineRow>): List<TimelineEntry> {
             else -> entries.add(entry)
         }
     }
-    return entries
+    return entries.markRead()
+}
+
+/**
+ * Receipts sit only where each member stopped, so everything of this account's before the latest
+ * one has been read as well.
+ */
+private fun ArrayList<TimelineEntry>.markRead(): List<TimelineEntry> {
+    var read = false
+    for (index in indices.reversed()) {
+        val message = this[index] as? TimelineEntry.Message ?: continue
+        read = read || message.readBy.isNotEmpty()
+        if (read && message.isOwn) this[index] = message.copy(isRead = true)
+    }
+    return this
 }
 
 private fun TimelineEntry.Message.withReaders(readers: Set<String>) =

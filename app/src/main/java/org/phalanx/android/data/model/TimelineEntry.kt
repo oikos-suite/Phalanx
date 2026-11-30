@@ -29,6 +29,8 @@ sealed interface TimelineEntry {
         val canEdit: Boolean,
         /** The other members whose public read receipt sits on this message: it is where they stopped. */
         val readBy: Set<String> = emptySet(),
+        /** Another member has read this far: their receipt sits on this message or a later one. */
+        val isRead: Boolean = false,
         /** Why [sendState] is [SendState.Failed]; null otherwise. */
         val sendFailure: SendFailure? = null,
         /** For this account's sent messages in a bridged room: what the bridge said of it, if anything. */

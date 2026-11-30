@@ -98,13 +98,6 @@ internal fun MessageBubble(
                 }
                 Spacer(Modifier.width(8.dp))
             }
-            if (own) {
-                SendStatus(
-                    message = message,
-                    onTap = { actions.onRetry(message) },
-                    modifier = Modifier.padding(end = 6.dp, bottom = 6.dp)
-                )
-            }
             Column(horizontalAlignment = if (own) Alignment.End else Alignment.Start) {
                 if (showAvatar && startsRun) {
                     Text(
@@ -130,6 +123,13 @@ internal fun MessageBubble(
                             .padding(bottom = 2.dp)
                     )
                 }
+            }
+            if (own) {
+                SendStatus(
+                    message = message,
+                    onTap = { actions.onRetry(message) },
+                    modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                )
             }
         }
     }
