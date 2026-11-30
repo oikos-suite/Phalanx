@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.CopyIdChip
@@ -33,6 +34,9 @@ import org.phalanx.android.ui.components.HaloAvatar
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.MenuAction
 import org.phalanx.android.ui.components.QuickButton
+import org.phalanx.android.ui.components.icon
+import org.phalanx.android.ui.components.toggleLabel
+import org.phalanx.android.ui.components.toggled
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -45,7 +49,7 @@ internal fun DetailsHeader(
     trust: UserTrust?,
     onFavourite: (Boolean) -> Unit,
     onUnread: (Boolean) -> Unit,
-    onMuted: (Boolean) -> Unit
+    onNotifyMode: (NotifyMode) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val person = room.isDirect
@@ -111,10 +115,10 @@ internal fun DetailsHeader(
                     room.hasUnread
                 ),
                 MenuAction(
-                    if (room.isMuted) Symbols.NotificationsOff else Symbols.Notifications,
-                    R.string.details_muted,
-                    { onMuted(!room.isMuted) },
-                    room.isMuted
+                    room.notifyMode.icon,
+                    room.notifyMode.toggleLabel,
+                    { onNotifyMode(room.notifyMode.toggled()) },
+                    room.isQuiet
                 )
             )
             toggles.forEach { QuickButton(it, lead = false, height = 80.dp) }

@@ -24,6 +24,8 @@
     <string name="login_error_unknown">Couldn’t sign in. Try again.</string>
 
     <string name="roomlist_title">Chats</string>
+    <string name="roomlist_connecting">Connecting…</string>
+    <string name="roomlist_offline">Offline · tap to retry</string>
     <string name="roomlist_empty">No chats yet</string>
     <string name="roomlist_account">Account</string>
     <string name="roomlist_you_prefix">You: %1$s</string>
@@ -338,7 +340,14 @@
     <string name="details_encrypted">End-to-end encrypted</string>
     <string name="details_favourite">Favorite</string>
     <string name="details_unread">Unread</string>
-    <string name="details_muted">Muted</string>
+    <string name="notify_section">Notifications</string>
+    <string name="notify_all">All</string>
+    <string name="notify_mentions">Mentions only</string>
+    <string name="notify_muted">Muted</string>
+    <string name="notify_all_summary">Every message notifies you, as your account’s defaults say.</string>
+    <string name="notify_mentions_summary">Only messages that mention you notify. Left out of “Catch me up”. A chat muted on WhatsApp or another bridged network shows here.</string>
+    <string name="notify_muted_summary">Nothing notifies you here, mentions included, on any of your devices. Left out of “Catch me up”.</string>
+    <string name="roomlist_mentions_only">Mentions only</string>
     <string name="details_pinned">Pinned messages</string>
     <string name="details_pinned_none">No pinned messages</string>
     <string name="details_media">Photos and videos</string>

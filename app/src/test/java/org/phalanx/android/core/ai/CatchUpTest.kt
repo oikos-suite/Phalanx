@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.phalanx.android.data.model.MessageBody
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
 
 class CatchUpTest {
@@ -40,14 +41,15 @@ class CatchUpTest {
         assertNull(catchUpOf("Sure!", emptySet(), emptySet()))
 
     @Test
-    fun `mentions come first, then direct chats and questions, and muted rooms not at all`() {
+    fun `mentions come first, then direct chats and questions, and quiet rooms not at all`() {
         val now = 100 * HOUR
         val rooms = listOf(
             room("busy group", unread = 40, lastHoursAgo = 1),
             room("mention", unread = 2, mentions = 1, lastHoursAgo = 30),
             room("dm", unread = 1, direct = true, lastHoursAgo = 5),
             room("question", unread = 3, preview = "are you coming?", lastHoursAgo = 2),
-            room("muted", unread = 99, mentions = 3, muted = true, lastHoursAgo = 0),
+            room("muted", unread = 99, mentions = 3, mode = NotifyMode.Muted, lastHoursAgo = 0),
+            room("mentions only", unread = 50, mentions = 2, mode = NotifyMode.Mentions, lastHoursAgo = 0),
             room("read", unread = 0, lastHoursAgo = 0)
         )
         assertEquals(
@@ -62,7 +64,7 @@ class CatchUpTest {
         lastHoursAgo: Long,
         mentions: Long = 0,
         direct: Boolean = false,
-        muted: Boolean = false,
+        mode: NotifyMode = NotifyMode.All,
         preview: String = "ok"
     ) = RoomSummary(
         id = id,
@@ -76,7 +78,7 @@ class CatchUpTest {
         unreadCount = unread,
         highlightCount = mentions,
         isFavourite = false,
-        isMuted = muted
+        notifyMode = mode
     )
 
     private companion object {

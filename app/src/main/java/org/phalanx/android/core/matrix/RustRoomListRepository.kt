@@ -37,13 +37,13 @@ internal class RustRoomListRepository @Inject constructor(
     // With sync stopped in the background the subscription is idle and costs nothing.
     @OptIn(ExperimentalCoroutinesApi::class)
     override val rooms: StateFlow<List<RoomSummary>?> = active.syncService
-        .flatMapLatest { service -> service?.roomSummaries() ?: flowOf(null) }
-        .combine(mutes.byRoom) { rooms, muted ->
-            if (muted.isEmpty()) {
+        .flatMapLatest { service -> service?.run { roomsOnceLoaded(roomSummaries()) } ?: flowOf(null) }
+        .combine(mutes.byRoom) { rooms, modes ->
+            if (modes.isEmpty()) {
                 rooms
             } else {
                 rooms?.map { room ->
-                    muted[room.id]?.let { room.copy(isMuted = it) } ?: room
+                    modes[room.id]?.let { room.copy(notifyMode = it) } ?: room
                 }
             }
         }

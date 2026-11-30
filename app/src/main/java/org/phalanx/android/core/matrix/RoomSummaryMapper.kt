@@ -8,6 +8,7 @@ import org.matrix.rustcomponents.sdk.RoomNotificationMode
 import org.matrix.rustcomponents.sdk.TimelineItemContent
 import org.matrix.rustcomponents.sdk.use
 import org.phalanx.android.data.model.MessageBody
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
 import uniffi.matrix_sdk_base.EncryptionState
 
@@ -56,7 +57,7 @@ internal suspend fun Room.toSummary(): RoomSummary = use { room ->
         isLowPriority = info.isLowPriority,
         pinnedEventIds = info.pinnedEventIds.toSet(),
         bridge = info.bridge(heroes),
-        isMuted = info.cachedUserDefinedNotificationMode == RoomNotificationMode.MUTE
+        notifyMode = info.cachedUserDefinedNotificationMode.toNotifyMode()
     )
 }
 
@@ -83,4 +84,11 @@ private class LatestMessage(val body: MessageBody?, val isOwn: Boolean, val send
 private fun previewOf(content: TimelineItemContent): MessageBody? {
     val msgLike = (content as? TimelineItemContent.MsgLike)?.content ?: return null
     return msgLike.kind.toBody(isReply = msgLike.inReplyTo != null)
+}
+
+/** Null is a room the user never set: it follows the account's defaults. */
+internal fun RoomNotificationMode?.toNotifyMode(): NotifyMode = when (this) {
+    RoomNotificationMode.MUTE -> NotifyMode.Muted
+    RoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY -> NotifyMode.Mentions
+    RoomNotificationMode.ALL_MESSAGES, null -> NotifyMode.All
 }

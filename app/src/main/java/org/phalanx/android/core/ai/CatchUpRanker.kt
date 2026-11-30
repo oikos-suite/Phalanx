@@ -6,10 +6,11 @@ import org.phalanx.android.data.model.RoomSummary
 /**
  * The rooms to catch up on, most worth reading first, without running any model: mentions of the
  * user, then one-to-one chats, a question left for them, how much is unread and how recent it is.
- * Muted and archived rooms are left out; the user chose not to hear from them.
+ * Muted, mentions-only and archived rooms are left out entirely; the user chose not to hear
+ * from them.
  */
 fun roomsToCatchUp(rooms: List<RoomSummary>, nowMillis: Long): List<RoomSummary> = rooms
-    .filter { it.hasUnread && !it.isMuted && !it.isLowPriority }
+    .filter { it.hasUnread && !it.isQuiet && !it.isLowPriority }
     .sortedByDescending { scoreOf(it, nowMillis) }
 
 private fun scoreOf(room: RoomSummary, nowMillis: Long): Long {

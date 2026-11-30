@@ -20,6 +20,8 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.InlineConfirm
 import org.phalanx.android.ui.components.MenuAction
 import org.phalanx.android.ui.components.MenuActions
+import org.phalanx.android.ui.components.icon
+import org.phalanx.android.ui.components.toggleLabel
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -50,12 +52,7 @@ internal fun RoomActions(
                 onToggleFavourite,
                 room.isFavourite
             ),
-            MenuAction(
-                if (room.isMuted) Symbols.NotificationsOff else Symbols.Notifications,
-                R.string.menu_mute,
-                onToggleMuted,
-                room.isMuted
-            ),
+            MenuAction(room.notifyMode.icon, room.notifyMode.toggleLabel, onToggleMuted, room.isQuiet),
             if (room.isLowPriority) {
                 MenuAction(Symbols.Unarchive, R.string.menu_unarchive, onArchive)
             } else {
