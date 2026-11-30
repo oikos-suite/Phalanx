@@ -29,6 +29,7 @@ import org.phalanx.android.core.format.TextEntities
 import org.phalanx.android.core.matrix.OidcCallbacks
 import org.phalanx.android.core.matrix.SyncController
 import org.phalanx.android.core.prefs.SettingsStore
+import org.phalanx.android.core.push.MorningNotifier
 import org.phalanx.android.core.push.Notifier
 import org.phalanx.android.core.security.AppLock
 import org.phalanx.android.data.model.ThemeMode
@@ -37,6 +38,7 @@ import org.phalanx.android.ui.components.IncognitoInput
 import org.phalanx.android.ui.components.LocalIncognitoKeyboard
 import org.phalanx.android.ui.components.LocalSecureScreens
 import org.phalanx.android.ui.components.SecureScreens
+import org.phalanx.android.ui.navigation.CatchUpRoute
 import org.phalanx.android.ui.navigation.RoomRoute
 import org.phalanx.android.ui.screens.lock.LockScreen
 import org.phalanx.android.ui.screens.room.LocalTextEntities
@@ -67,7 +69,8 @@ class MainActivity : ComponentActivity() {
     private val secureScreens = SecureScreens()
 
     /** The room a tapped notification asked for, until the navigation opens it. */
-    private val pendingRoom = MutableStateFlow<RoomRoute?>(null)
+    // A room, or the catch-up screen, that a tapped notification asked for.
+    private val pendingRoute = MutableStateFlow<Any?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,7 +106,7 @@ class MainActivity : ComponentActivity() {
                 darkTheme = darkTheme,
                 reduceMotion = current.reduceMotion
             ) {
-                val room by pendingRoom.collectAsStateWithLifecycle()
+                val route by pendingRoute.collectAsStateWithLifecycle()
                 CompositionLocalProvider(
                     LocalSecureScreens provides secureScreens,
                     LocalIncognitoKeyboard provides current.incognitoKeyboard,
@@ -114,7 +117,7 @@ class MainActivity : ComponentActivity() {
                         // hidden from accessibility services meanwhile.
                         Box(if (locked) Modifier.clearAndSetSemantics {} else Modifier) {
                             IncognitoInput {
-                                PhalanxApp(openRoom = room, onRoomOpened = { pendingRoom.value = null })
+                                PhalanxApp(openRoute = route, onRouteOpened = { pendingRoute.value = null })
                             }
                         }
                         if (locked) LockScreen(appLock::onAuthenticating, appLock::onAuthenticated)
@@ -162,7 +165,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent) {
         intent.getStringExtra(Notifier.EXTRA_ROOM_ID)?.let {
-            pendingRoom.value = RoomRoute(it, focusEventId = intent.getStringExtra(Notifier.EXTRA_EVENT_ID))
+            pendingRoute.value = RoomRoute(it, focusEventId = intent.getStringExtra(Notifier.EXTRA_EVENT_ID))
+        }
+        if (intent.getBooleanExtra(MorningNotifier.EXTRA_CATCH_UP, false)) {
+            pendingRoute.value = CatchUpRoute
         }
         sharedContent(intent)?.let { shareInbox.offer(it) }
         val uri = intent.data ?: return

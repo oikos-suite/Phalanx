@@ -26,6 +26,10 @@
     <string name="roomlist_title">Discussions</string>
     <string name="roomlist_connecting">Connexion…</string>
     <string name="roomlist_offline">Hors ligne · touchez pour réessayer</string>
+    <string name="roomlist_outgoing_line">%1$s · %2$s</string>
+    <string name="roomlist_outgoing_waiting">En attente de connexion</string>
+    <string name="roomlist_outgoing_sending">Envoi…</string>
+    <string name="roomlist_outgoing_failed">Non envoyé, ouvrez pour réessayer</string>
     <string name="roomlist_empty">Aucune discussion pour l’instant</string>
     <string name="roomlist_account">Compte</string>
     <string name="roomlist_you_prefix">Vous : %1$s</string>
@@ -685,6 +689,13 @@
         <item quantity="other">%d mentions</item>
     </plurals>
     <string name="catch_up_card_with_mentions">%1$s · %2$s</string>
+    <string name="notification_channel_morning">Résumé du matin</string>
+    <string name="morning_title">Votre résumé du matin</string>
+    <string name="morning_text_with_rooms">%1$s\n%2$s</string>
+    <string name="settings_morning">Résumé du matin</string>
+    <string name="settings_morning_summary">Une fois par jour, une notification dit ce qui vous attend et ouvre « Me mettre à jour ». Le téléphone se synchronise une fois pour ça ; les résumés sont écrits quand vous l’ouvrez.</string>
+    <string name="settings_morning_time">Heure</string>
+    <string name="settings_morning_set">Valider</string>
     <string name="roomlist_menu_open">Ouvrir le menu</string>
     <string name="room_thread_subtitle">%1$s, une seule discussion</string>
     <string name="network_limit">%1$s caractères par message</string>

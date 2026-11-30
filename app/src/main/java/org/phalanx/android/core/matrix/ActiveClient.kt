@@ -31,6 +31,9 @@ internal class ActiveClient @Inject constructor(
     private var sync: SyncService? = null
     private var backfill: TaskHandle? = null
 
+    // Who needs sync now: the open app, the morning summary, or both. The last to let go stops it.
+    private var syncHolders = 0
+
     private val mutableState = MutableStateFlow<SessionState>(SessionState.Restoring)
     val state: StateFlow<SessionState> = mutableState
 
@@ -65,19 +68,30 @@ internal class ActiveClient @Inject constructor(
     /** The signed-in client, or null. Borrowed, never closed by the caller: [signOut] owns its end. */
     fun client(): Client? = client
 
-    suspend fun startSync() {
+    /**
+     * Starts syncing until the matching [stopSync]. [foreground] is the open app; a background
+     * caller (the morning summary) syncs without paging in history for search.
+     */
+    suspend fun startSync(foreground: Boolean = true) {
         lock.withLock {
+            syncHolders++
             sync?.start()
             // The search index only sees messages as they sync; this pages in older history,
             // throttled to leave room for the user's own traffic, and only while the app is open.
-            if (backfill == null) backfill = client?.runSearchBackfill(SearchBackfillStrategy.FOREGROUND)
+            if (foreground && backfill == null) backfill = client?.runSearchBackfill(SearchBackfillStrategy.FOREGROUND)
         }
     }
 
-    suspend fun stopSync() {
+    /** Starts a sync that stopped on an error again, for whoever already holds it. */
+    suspend fun restartSync() {
+        lock.withLock { if (syncHolders > 0) sync?.start() }
+    }
+
+    suspend fun stopSync(foreground: Boolean = true) {
         lock.withLock {
-            sync?.stop()
-            stopBackfillLocked()
+            syncHolders = (syncHolders - 1).coerceAtLeast(0)
+            if (foreground) stopBackfillLocked()
+            if (syncHolders == 0) sync?.stop()
         }
     }
 
@@ -130,6 +144,7 @@ internal class ActiveClient @Inject constructor(
     }
 
     private suspend fun closeLocked() {
+        syncHolders = 0
         stopBackfillLocked()
         mutableSyncService.value = null
         sync?.let {
