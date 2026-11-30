@@ -41,18 +41,19 @@ import org.phalanx.android.ui.share.SharePicker
 
 /**
  * Shared-axis transitions on the theme's motion scheme, so reduced motion shortens them too.
- * [openRoom] is a room a tapped notification asked for, maybe on one message; it opens over the room list.
+ * [openRoute] is what a tapped notification asked for (a room, maybe on one message, or the morning
+ * catch-up); it opens over the room list.
  */
 @Composable
-fun PhalanxNavHost(openRoom: RoomRoute?, onRoomOpened: () -> Unit) {
+fun PhalanxNavHost(openRoute: Any?, onRouteOpened: () -> Unit) {
     val navController = rememberNavController()
-    LaunchedEffect(openRoom) {
-        if (openRoom == null) return@LaunchedEffect
-        navController.navigate(openRoom) {
+    LaunchedEffect(openRoute) {
+        if (openRoute == null) return@LaunchedEffect
+        navController.navigate(openRoute) {
             popUpTo(RoomListRoute)
             launchSingleTop = true
         }
-        onRoomOpened()
+        onRouteOpened()
     }
     SharePicker(onPicked = { roomId ->
         navController.navigate(RoomRoute(roomId)) {

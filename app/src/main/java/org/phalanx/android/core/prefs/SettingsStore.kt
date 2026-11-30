@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -71,6 +72,10 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
 
     suspend fun setAiSummaries(enabled: Boolean) = store.edit { it[AI_SUMMARIES] = enabled }
 
+    suspend fun setMorningCatchUp(enabled: Boolean) = store.edit { it[MORNING_CATCH_UP] = enabled }
+
+    suspend fun setMorningCatchUpMinutes(minutes: Int) = store.edit { it[MORNING_CATCH_UP_MINUTES] = minutes }
+
     suspend fun setAiOnDisk(enabled: Boolean) = store.edit { it[AI_ON_DISK] = enabled }
 
     suspend fun setAiCloud(enabled: Boolean) = store.edit { it[AI_CLOUD] = enabled }
@@ -118,6 +123,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             showEditHistory = this[SHOW_EDIT_HISTORY] ?: defaults.showEditHistory,
             keepDeletedMessages = this[KEEP_DELETED] ?: defaults.keepDeletedMessages,
             aiSummaries = this[AI_SUMMARIES] ?: defaults.aiSummaries,
+            morningCatchUp = this[MORNING_CATCH_UP] ?: defaults.morningCatchUp,
+            morningCatchUpMinutes = this[MORNING_CATCH_UP_MINUTES] ?: defaults.morningCatchUpMinutes,
             aiOnDisk = this[AI_ON_DISK] ?: defaults.aiOnDisk,
             aiCloud = this[AI_CLOUD] ?: defaults.aiCloud,
             autoTranscribe = this[AUTO_TRANSCRIBE] ?: defaults.autoTranscribe,
@@ -153,6 +160,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         val SHOW_EDIT_HISTORY = booleanPreferencesKey("show_edit_history")
         val KEEP_DELETED = booleanPreferencesKey("keep_deleted_messages")
         val AI_SUMMARIES = booleanPreferencesKey("ai_summaries")
+        val MORNING_CATCH_UP = booleanPreferencesKey("morning_catch_up")
+        val MORNING_CATCH_UP_MINUTES = intPreferencesKey("morning_catch_up_minutes")
         val AI_ON_DISK = booleanPreferencesKey("ai_on_disk")
         val AI_CLOUD = booleanPreferencesKey("ai_cloud")
         val AUTO_TRANSCRIBE = booleanPreferencesKey("auto_transcribe")

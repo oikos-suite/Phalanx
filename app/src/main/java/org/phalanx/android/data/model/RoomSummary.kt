@@ -15,6 +15,8 @@ data class RoomSummary(
     val previewIsOwn: Boolean,
     /** Who sent [preview], for group chats. */
     val previewSender: String?,
+    /** Set while [preview] is this account's and has not reached the server yet. */
+    val previewOutgoing: OutgoingState? = null,
     val lastActivityMillis: Long?,
     /** Unread messages, counted on the device so encrypted and mentions-only rooms count too. */
     val unreadCount: Long,

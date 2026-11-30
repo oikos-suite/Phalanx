@@ -66,6 +66,13 @@ data class AppSettings(
     /** On: a conversation can be summed up by a language model that runs on this phone only. */
     val aiSummaries: Boolean = false,
     /**
+     * On: each day at [morningCatchUpMinutes], the phone syncs once and says what waits in a
+     * notification that opens the catch-up. Needs [aiSummaries].
+     */
+    val morningCatchUp: Boolean = false,
+    /** Minutes after local midnight. */
+    val morningCatchUpMinutes: Int = DEFAULT_MORNING_MINUTES,
+    /**
      * On: what the AI writes (transcripts, for now) is kept sealed on this phone, so it is not
      * written again. Turning it off, or signing out, deletes it.
      */
@@ -93,3 +100,6 @@ data class AppSettings(
     /** The Matrix push gateway the user chose. Null: the distributor's own, else the public one. */
     val pushGateway: String? = null
 )
+
+/** 8:00. */
+private const val DEFAULT_MORNING_MINUTES = 480
