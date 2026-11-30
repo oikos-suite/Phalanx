@@ -105,6 +105,8 @@
     <string name="timeline_sending">Envoi…</string>
     <string name="timeline_failed">Non envoyé. Touchez pour réessayer.</string>
     <string name="timeline_waiting">En attente de connexion. Il partira dès votre retour en ligne.</string>
+    <string name="timeline_sent">Envoyé</string>
+    <string name="timeline_read">Lu</string>
     <string name="timeline_bridged">Remis par la passerelle</string>
     <string name="timeline_not_bridged">La passerelle n’a pas pu le remettre. Touchez pour en savoir plus.</string>
     <string name="send_problem_not_bridged">La passerelle n’a pas remis ce message à l’autre réseau. La réponse de son bot, juste en dessous, dit pourquoi.</string>
