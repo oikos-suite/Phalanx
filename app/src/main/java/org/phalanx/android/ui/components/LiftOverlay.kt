@@ -3,6 +3,7 @@ package org.phalanx.android.ui.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -65,13 +66,19 @@ internal fun <T : Any> LiftOverlay(
 ) {
     var last by remember { mutableStateOf(item) }
     if (item != null) last = item
-    val shown = last ?: return
     val visible = item != null
+    // Remembered hidden before anything is shown: the first lift is composed already visible, and
+    // a plain visible flag would then skip its entrance, so only the second one ever animated.
+    val scrimShown = remember { MutableTransitionState(false) }
+    val stageShown = remember { MutableTransitionState(false) }
+    val sheetShown = remember { MutableTransitionState(false) }
+    listOf(scrimShown, stageShown, sheetShown).forEach { it.targetState = visible }
+    val shown = last ?: return
     val motion = MaterialTheme.motionScheme
     BackHandler(enabled = visible, onBack = onDismiss)
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
-            visible,
+            scrimShown,
             enter = fadeIn(motion.defaultEffectsSpec()),
             exit = fadeOut(motion.fastEffectsSpec())
         ) {
@@ -97,7 +104,7 @@ internal fun <T : Any> LiftOverlay(
             ) {
                 // Qualified: inside the Column, the ColumnScope overload would otherwise be picked.
                 androidx.compose.animation.AnimatedVisibility(
-                    visible,
+                    stageShown,
                     enter = fadeIn(motion.fastEffectsSpec()) +
                         slideInVertically(motion.defaultSpatialSpec()) { it / STAGE_RISE_DIVISOR } +
                         scaleIn(motion.defaultSpatialSpec(), initialScale = STAGE_FROM, transformOrigin = TopCenter),
@@ -108,7 +115,7 @@ internal fun <T : Any> LiftOverlay(
                 }
             }
             AnimatedVisibility(
-                visible,
+                sheetShown,
                 enter = slideInVertically(motion.defaultSpatialSpec()) { it },
                 exit = slideOutVertically(motion.fastSpatialSpec()) { it }
             ) {

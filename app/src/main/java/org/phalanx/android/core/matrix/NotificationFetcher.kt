@@ -20,6 +20,7 @@ import org.phalanx.android.data.model.IncomingMessage
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.NotificationContent
 import org.phalanx.android.data.model.NotificationPicture
+import org.phalanx.android.data.model.NotifyMode
 
 /** Turns a push's event ID into a message, through the SDK's short notification sync and local decryption. */
 @Singleton
@@ -83,9 +84,12 @@ internal class NotificationFetcher @Inject constructor(
         return if (reactions) client.reactionToOwn(roomId, eventId, item, reaction) else null
     }
 
-    /** A room muted here, or by the account's push rules elsewhere, never notifies on this device. */
+    /**
+     * A room muted here, or by the account's push rules elsewhere, never notifies on this device,
+     * mentions included. A mentions-only room is left to the push rules, which let mentions through.
+     */
     private suspend fun isMuted(client: Client, roomId: String): Boolean {
-        mutes.byRoom.value[roomId]?.let { return it }
+        mutes.byRoom.value[roomId]?.let { return it == NotifyMode.Muted }
         return try {
             client.getNotificationSettings().use { it.getUserDefinedRoomNotificationMode(roomId) } ==
                 RoomNotificationMode.MUTE

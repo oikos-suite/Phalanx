@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bridge
+import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
 
 /** Where rooms come from: picked in the side panel, on top of the chip filters. */
@@ -27,16 +28,23 @@ sealed interface RoomSource {
 
 /**
  * A tab above the list: how many rooms it holds, and how many unread messages wait in them. Muted
- * rooms are left out of [unread], as a tab's badge should only ever grow for what asks for attention.
+ * rooms are left out of [unread] and mentions-only rooms count their mentions alone, as a tab's
+ * badge should only ever grow for what asks for attention.
  */
 @Immutable
 data class SourceCount(val source: RoomSource, val count: Int, val unread: Long = 0)
+
+private fun attentionOf(room: RoomSummary): Long = when (room.notifyMode) {
+    NotifyMode.All -> room.unreadCount
+    NotifyMode.Mentions -> room.highlightCount
+    NotifyMode.Muted -> 0
+}
 
 /** All, Matrix, then each network present, busiest first. */
 internal fun sourcesOf(rooms: List<RoomSummary>): List<SourceCount> {
     fun countOf(source: RoomSource): SourceCount {
         val held = rooms.filter(source::matches)
-        return SourceCount(source, held.size, held.filterNot { it.isMuted }.sumOf { it.unreadCount })
+        return SourceCount(source, held.size, held.sumOf(::attentionOf))
     }
     val networks = rooms.mapNotNull { it.bridge }.groupingBy { it }.eachCount()
         .entries.sortedByDescending { it.value }

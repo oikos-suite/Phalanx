@@ -40,6 +40,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.icon
 import org.phalanx.android.ui.theme.Symbols
 
 /** One chat. Unread ones stand out in weight and colour; a long press opens its menu. */
@@ -123,7 +124,12 @@ internal fun RoomRow(
                     exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
                 ) {
                     if (room.unreadCount > 0) {
-                        UnreadBadge(room.unreadCount, mention = room.highlightCount > 0, muted = room.isMuted)
+                        // A mention stands out unless the room is muted outright, where none reaches the user.
+                        UnreadBadge(
+                            room.unreadCount,
+                            mention = room.highlightCount > 0 && !room.isMuted,
+                            muted = room.isQuiet
+                        )
                     } else {
                         UnreadDot()
                     }
@@ -133,13 +139,15 @@ internal fun RoomRow(
     }
 }
 
-/** Small marks after the name: muted, then favourite. */
+/** Small marks after the name: muted or mentions only, then favourite. */
 @Composable
 private fun NameMarks(room: RoomSummary) {
-    if (room.isMuted) {
+    if (room.isQuiet) {
         Icon(
-            Symbols.NotificationsOff,
-            contentDescription = stringResource(R.string.roomlist_muted),
+            room.notifyMode.icon,
+            contentDescription = stringResource(
+                if (room.isMuted) R.string.roomlist_muted else R.string.roomlist_mentions_only
+            ),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
