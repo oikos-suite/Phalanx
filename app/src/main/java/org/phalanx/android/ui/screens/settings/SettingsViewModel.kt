@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.phalanx.android.core.prefs.SettingsStore
+import org.phalanx.android.core.schedule.MorningCatchUpScheduler
 import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.LinkPreviewSource
 import org.phalanx.android.data.model.LockTimeout
@@ -29,6 +30,7 @@ import org.phalanx.android.ui.components.decodeAvatar
 class SettingsViewModel @Inject constructor(
     private val store: SettingsStore,
     private val blockedUsers: BlockedUsersRepository,
+    private val morning: MorningCatchUpScheduler,
     account: AccountRepository
 ) : ViewModel() {
     /** The signed-in account, for the profile card at the top of settings. */
@@ -85,7 +87,29 @@ class SettingsViewModel @Inject constructor(
 
     fun setKeepDeletedMessages(enabled: Boolean) = edit { store.setKeepDeletedMessages(enabled) }
 
-    fun setAiSummaries(enabled: Boolean) = edit { store.setAiSummaries(enabled) }
+    fun setAiSummaries(enabled: Boolean) = edit {
+        store.setAiSummaries(enabled)
+        bookMorning(store.current())
+    }
+
+    fun setMorningCatchUp(enabled: Boolean) = edit {
+        store.setMorningCatchUp(enabled)
+        bookMorning(store.current())
+    }
+
+    fun setMorningCatchUpMinutes(minutes: Int) = edit {
+        store.setMorningCatchUpMinutes(minutes)
+        bookMorning(store.current())
+    }
+
+    // The morning job runs only while both switches are on; any change books or drops it at once.
+    private fun bookMorning(current: AppSettings) {
+        if (current.aiSummaries && current.morningCatchUp) {
+            morning.schedule(current.morningCatchUpMinutes)
+        } else {
+            morning.cancel()
+        }
+    }
 
     fun setAiOnDisk(enabled: Boolean) = edit { store.setAiOnDisk(enabled) }
 

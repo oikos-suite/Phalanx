@@ -91,7 +91,7 @@ internal class ConnectionKeeper @Inject constructor(private val active: ActiveCl
                 withTimeoutOrNull(wait) { retryNow.receive() } != null
             }
             if (asked) syncRestarts = 0
-            active.startSync()
+            active.restartSync()
         }
     }
 
@@ -99,7 +99,7 @@ internal class ConnectionKeeper @Inject constructor(private val active: ActiveCl
     private suspend fun restartSyncWhenAsked() {
         while (true) {
             retryNow.receive()
-            active.startSync()
+            active.restartSync()
         }
     }
 

@@ -9,8 +9,10 @@ import org.matrix.rustcomponents.sdk.TimelineItemContent
 import org.matrix.rustcomponents.sdk.use
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.NotifyMode
+import org.phalanx.android.data.model.OutgoingState
 import org.phalanx.android.data.model.RoomSummary
 import uniffi.matrix_sdk_base.EncryptionState
+import uniffi.matrix_sdk_ui.LatestEventValueLocalState
 
 /** Reads a room's current info and latest event, then releases the native [Room] handle. */
 internal suspend fun Room.toSummary(): RoomSummary = use { room ->
@@ -23,8 +25,17 @@ internal suspend fun Room.toSummary(): RoomSummary = use { room ->
                 sender = nameOf(event.sender, event.profile),
                 timestampMillis = event.timestamp.toLong()
             )
-            is LatestEventValue.Local ->
-                LatestMessage(previewOf(event.content), true, null, event.timestamp.toLong())
+            is LatestEventValue.Local -> LatestMessage(
+                body = previewOf(event.content),
+                isOwn = true,
+                sender = null,
+                timestampMillis = event.timestamp.toLong(),
+                outgoing = when (event.state) {
+                    LatestEventValueLocalState.IS_SENDING -> OutgoingState.Sending
+                    LatestEventValueLocalState.CANNOT_BE_SENT -> OutgoingState.Failed
+                    LatestEventValueLocalState.HAS_BEEN_SENT -> null
+                }
+            )
             is LatestEventValue.RemoteInvite -> LatestMessage(null, false, null, event.timestamp.toLong())
             is LatestEventValue.None -> LatestMessage(null, false, null, null)
         }
@@ -42,6 +53,7 @@ internal suspend fun Room.toSummary(): RoomSummary = use { room ->
         preview = latest.body,
         previewIsOwn = latest.isOwn,
         previewSender = latest.sender,
+        previewOutgoing = latest.outgoing,
         lastActivityMillis = latest.timestampMillis,
         // The server's counts miss encrypted rooms (it can't read them) and rooms not set to notify
         // on every message; the SDK's own counts cover both.
@@ -79,7 +91,13 @@ private suspend fun Room.smallRoomMembers(info: RoomInfo): List<RoomPerson> {
 // The user, their own bridged account, the person brought over and the bridge's bot.
 private const val SMALL_ROOM_MEMBERS = 4L
 
-private class LatestMessage(val body: MessageBody?, val isOwn: Boolean, val sender: String?, val timestampMillis: Long?)
+private class LatestMessage(
+    val body: MessageBody?,
+    val isOwn: Boolean,
+    val sender: String?,
+    val timestampMillis: Long?,
+    val outgoing: OutgoingState? = null
+)
 
 private fun previewOf(content: TimelineItemContent): MessageBody? {
     val msgLike = (content as? TimelineItemContent.MsgLike)?.content ?: return null

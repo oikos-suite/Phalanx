@@ -20,11 +20,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.phalanx.android.core.contacts.foldPeople
 import org.phalanx.android.core.prefs.SettingsStore
+import org.phalanx.android.data.model.ConnectionState
 import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.PeopleLinks
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.data.repository.AccountRepository
+import org.phalanx.android.data.repository.ConnectionRepository
 import org.phalanx.android.data.repository.DraftsRepository
 import org.phalanx.android.data.repository.PeopleRepository
 import org.phalanx.android.data.repository.ReminderRepository
@@ -40,7 +42,8 @@ class RoomListViewModel @Inject constructor(
     private val actions: RoomActionsRepository,
     settings: SettingsStore,
     reminders: ReminderRepository,
-    people: PeopleRepository
+    people: PeopleRepository,
+    connection: ConnectionRepository
 ) : ViewModel() {
     /** How many reminders are still to come, shown in the side panel. */
     val reminderCount: StateFlow<Int> = reminders.reminders.map { it.size }
@@ -60,13 +63,20 @@ class RoomListViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    val state: StateFlow<RoomListUiState> = combine(roomList.rooms, filter, source, people.links, ::toUiState)
-        .flowOn(Dispatchers.Default)
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            toUiState(roomList.rooms.value, filter.value, source.value, people.links.value)
-        )
+    val state: StateFlow<RoomListUiState> =
+        combine(roomList.rooms, filter, source, people.links, connection.state, ::toUiState)
+            .flowOn(Dispatchers.Default)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                toUiState(
+                    roomList.rooms.value,
+                    filter.value,
+                    source.value,
+                    people.links.value,
+                    connection.state.value
+                )
+            )
 
     /** Unsent text by room ID, shown in place of the last message. */
     val drafts: StateFlow<Map<String, String>> = drafts.drafts
@@ -121,11 +131,13 @@ class RoomListViewModel @Inject constructor(
         rooms: List<RoomSummary>?,
         filter: RoomFilter,
         source: RoomSource,
-        links: PeopleLinks?
+        links: PeopleLinks?,
+        connection: ConnectionState
     ): RoomListUiState {
         rooms ?: return RoomListUiState.Loading
+        val shown = rooms.map { it.withConnection(connection) }
         val now = System.currentTimeMillis()
-        val filtered = rooms.filter { filter.matches(it, now) }
+        val filtered = shown.filter { filter.matches(it, now) }
         // Folded within the source, so a network's list still shows that network's chat alone.
         val folded = foldPeople(filtered.filter(source::matches), links ?: PeopleLinks())
         return RoomListUiState.Loaded(
