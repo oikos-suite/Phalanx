@@ -31,26 +31,26 @@ class MorningCatchUpWorker(context: Context, params: WorkerParameters) : Corouti
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     internal interface Dependencies {
-        fun active(): ActiveClient
-        fun rooms(): RoomListRepository
-        fun settings(): SettingsStore
-        fun notifier(): MorningNotifier
-        fun scheduler(): MorningCatchUpScheduler
+        fun morningActive(): ActiveClient
+        fun morningRooms(): RoomListRepository
+        fun morningSettings(): SettingsStore
+        fun morningNotifier(): MorningNotifier
+        fun morningScheduler(): MorningCatchUpScheduler
     }
 
     private val dependencies = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
 
     override suspend fun doWork(): Result {
-        val current = dependencies.settings().current()
+        val current = dependencies.morningSettings().current()
         // Turned off since it was booked: nothing to do, and nothing more to book.
-        if (!current.morningCatchUp || !current.aiSummaries) return Result.success()
-        try {
-            val rooms = freshRooms() ?: return Result.success()
-            val toRead = roomsToCatchUp(rooms, System.currentTimeMillis())
-            if (toRead.isNotEmpty()) dependencies.notifier().show(toRead)
-        } finally {
-            // Tomorrow's is booked whatever happened today, so one bad morning never ends the habit.
-            dependencies.scheduler().scheduleNext(current.morningCatchUpMinutes)
+        if (current.morningCatchUp && current.aiSummaries) {
+            try {
+                val toRead = freshRooms()?.let { roomsToCatchUp(it, System.currentTimeMillis()) }.orEmpty()
+                if (toRead.isNotEmpty()) dependencies.morningNotifier().show(toRead)
+            } finally {
+                // Tomorrow's is booked whatever happened today, so one bad morning never ends the habit.
+                dependencies.morningScheduler().scheduleNext(current.morningCatchUpMinutes)
+            }
         }
         return Result.success()
     }
@@ -58,10 +58,10 @@ class MorningCatchUpWorker(context: Context, params: WorkerParameters) : Corouti
     /** The room list after one sync, or null when no account is signed in. */
     @OptIn(FlowPreview::class)
     private suspend fun freshRooms(): List<RoomSummary>? {
-        val active = dependencies.active()
+        val active = dependencies.morningActive()
         active.restore()
         if (active.client() == null) return null
-        val list = dependencies.rooms().rooms
+        val list = dependencies.morningRooms().rooms
         active.startSync(foreground = false)
         try {
             // The server's answer lands as a burst of room updates: read the list once it settles.
