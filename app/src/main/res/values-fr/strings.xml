@@ -595,6 +595,7 @@
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_code_label">Code</string>
     <string name="lock_code_submit">Valider</string>
+    <string name="lock_code_erase">Effacer</string>
     <string name="lock_code_wrong">Code incorrect</string>
     <string name="settings_duress">Code de contrainte</string>
     <string name="settings_duress_off">Un code qui, tapé sur l’écran de verrouillage, efface Phalanx de ce téléphone</string>

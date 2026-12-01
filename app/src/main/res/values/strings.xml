@@ -590,6 +590,7 @@
     <string name="lock_unlock">Unlock</string>
     <string name="lock_code_label">Code</string>
     <string name="lock_code_submit">Enter</string>
+    <string name="lock_code_erase">Erase</string>
     <string name="lock_code_wrong">Wrong code</string>
     <string name="settings_duress">Duress code</string>
     <string name="settings_duress_off">A code that, typed on the lock screen, erases Phalanx from this phone</string>

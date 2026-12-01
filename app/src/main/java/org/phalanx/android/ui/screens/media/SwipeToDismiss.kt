@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +26,8 @@ import kotlinx.coroutines.launch
 
 private const val DISMISS_FRACTION = 0.2f
 private val FlingVelocity = 1200.dp
+private val PulledCorner = 28.dp
+private const val MAX_SHRINK = 0.25f
 
 /**
  * Dragging [content] up or down lets it go: far or fast enough and [onDismiss] is called, short of
@@ -41,6 +44,7 @@ internal fun SwipeToDismiss(
     val offset = remember { Animatable(0f) }
     val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val flingPx = with(LocalDensity.current) { FlingVelocity.toPx() }
+    val corner = with(LocalDensity.current) { PulledCorner.toPx() }
     var height by remember { mutableFloatStateOf(1f) }
     Box(
         Modifier
@@ -64,6 +68,17 @@ internal fun SwipeToDismiss(
                 }
             )
     ) {
-        Box(Modifier.fillMaxSize().graphicsLayer { translationY = offset.value }) { content() }
+        // The picture shrinks and rounds off as it is pulled away, a card being put back down.
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                val progress = (abs(offset.value) / (size.height * DISMISS_FRACTION * 2)).coerceIn(0f, 1f)
+                translationY = offset.value
+                val scale = 1f - MAX_SHRINK * progress
+                scaleX = scale
+                scaleY = scale
+                shape = RoundedCornerShape(corner * progress)
+                clip = offset.value != 0f
+            }
+        ) { content() }
     }
 }

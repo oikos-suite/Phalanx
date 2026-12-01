@@ -3,7 +3,15 @@ package org.phalanx.android.ui.screens.login
 import android.content.ActivityNotFoundException
 import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +26,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -40,6 +53,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AuthFailure
+import org.phalanx.android.ui.components.riseIn
+import org.phalanx.android.ui.screens.room.roomTint
+import org.phalanx.android.ui.theme.Symbols
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
@@ -47,6 +63,9 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // The theme's colour washes down from the top, as it does behind a chat's title.
+            .background(MaterialTheme.colorScheme.surface)
+            .roomTint(MaterialTheme.colorScheme.primary)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding()
             .verticalScroll(rememberScrollState())
@@ -54,9 +73,20 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Surface(
+            shape = MaterialShapes.Cookie9Sided.toShape(),
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.riseIn(0L, from = LOGO_FROM)
+        ) {
+            Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+                Icon(Symbols.Chat, contentDescription = null, modifier = Modifier.size(34.dp))
+            }
+        }
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.displayLarge,
+            fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
@@ -64,9 +94,30 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        when (state.step) {
-            LoginStep.Server -> ServerStep(state, viewModel)
-            LoginStep.Credentials -> CredentialsStep(state, viewModel)
+        // The next step slides in from the side, the way back slides it out again.
+        val motion = MaterialTheme.motionScheme
+        AnimatedContent(
+            targetState = state.step,
+            transitionSpec = {
+                val forward = targetState == LoginStep.Credentials
+                val enter = slideInHorizontally(motion.defaultSpatialSpec()) { if (forward) it else -it } +
+                    fadeIn(motion.defaultEffectsSpec())
+                enter.togetherWith(
+                    slideOutHorizontally(motion.defaultSpatialSpec()) { if (forward) -it else it } +
+                        fadeOut(motion.fastEffectsSpec())
+                )
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { step ->
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                when (step) {
+                    LoginStep.Server -> ServerStep(state, viewModel)
+                    LoginStep.Credentials -> CredentialsStep(state, viewModel)
+                }
+            }
         }
         state.failure?.let {
             Text(
@@ -211,3 +262,5 @@ private fun AuthFailure.messageRes(): Int = when (this) {
     AuthFailure.Cancelled,
     AuthFailure.Unknown -> R.string.login_error_unknown
 }
+
+private const val LOGO_FROM = 0.6f
