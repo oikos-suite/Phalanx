@@ -65,12 +65,13 @@ internal fun RoomListDrawer(
             ModalDrawerSheet(drawerState = drawerState) {
                 // Each opening replays the cascade: the account first, then the places in order.
                 key(drawerState.targetValue == DrawerValue.Open) {
-                    DrawerHeader(account, avatar, onOpenAccount, Modifier.riseIn(stagger(0)))
-                    DrawerItem(Symbols.AlarmOn, R.string.reminders_title, onOpenReminders, 1, reminders)
-                    DrawerItem(Symbols.Bookmark, R.string.bookmarks_title, onOpenBookmarks, 2)
-                    DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, 3)
+                    var order = 0
+                    DrawerHeader(account, avatar, onOpenAccount, Modifier.riseIn(stagger(order++)))
+                    DrawerItem(Symbols.AlarmOn, R.string.reminders_title, onOpenReminders, order++, reminders)
+                    DrawerItem(Symbols.Bookmark, R.string.bookmarks_title, onOpenBookmarks, order++)
+                    DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, order++)
                     HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-                    DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, 4)
+                    DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order)
                 }
             }
         },
