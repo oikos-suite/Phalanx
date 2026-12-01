@@ -105,14 +105,14 @@ fun RoomListScreen(
                             Icon(Symbols.Menu, contentDescription = stringResource(R.string.roomlist_menu_open))
                         }
                     },
-                    actions = {
-                        IconButton(onClick = { searching = true }) {
-                            Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
-                        }
-                        AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount)
-                    },
+                    actions = { AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount) },
                     tabs = { if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource) }
                 )
+            },
+            bottomBar = {
+                if (loaded != null) {
+                    HomeDock(reminders, onSearch = { searching = true }, onOpenReminders = onOpenReminders)
+                }
             },
             snackbarHost = { PhalanxSnackbarHost(snackbar) }
         ) { padding ->

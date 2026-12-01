@@ -9,7 +9,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,18 +33,18 @@ private const val STAGGER_MILLIS = 35L
 private const val MAX_STAGGERED = 12
 private const val PRESSED_SCALE = 0.97f
 private val EntranceRise = 28.dp
-private val SearchFromEnd = 76.dp
-private val SearchFromTop = 36.dp
+// Roughly the middle of the dock's search pill, across the screen.
+private const val SEARCH_FROM_START = 0.4f
 
 /**
- * Opens the search as a circle growing out of the search button until it covers the screen, and
- * closes it back into the button, so it reads as the button unfolding rather than a new page.
+ * Opens the search as a circle growing out of the dock's search pill until it covers the screen, and
+ * closes it back into the pill, so it reads as the pill unfolding rather than a new page.
  */
 @Composable
 internal fun SearchReveal(visible: Boolean, content: @Composable () -> Unit) {
     val motion = MaterialTheme.motionScheme
     val density = LocalDensity.current
-    val top = WindowInsets.statusBars.getTop(density)
+    val bottom = WindowInsets.navigationBars.getBottom(density)
     AnimatedVisibility(visible = visible, enter = EnterTransition.None, exit = ExitTransition.None) {
         val open by transition.animateFloat(
             transitionSpec = {
@@ -53,7 +53,7 @@ internal fun SearchReveal(visible: Boolean, content: @Composable () -> Unit) {
         ) { if (it == EnterExitState.Visible) 1f else 0f }
         Box(
             Modifier.drawWithContent {
-                val center = Offset(size.width - SearchFromEnd.toPx(), top + SearchFromTop.toPx())
+                val center = Offset(size.width * SEARCH_FROM_START, size.height - bottom - DockCentreFromBottom.toPx())
                 val reach = hypot(size.width, size.height)
                 val circle = Path().apply { addOval(Rect(center, reach * open.coerceIn(0f, 1f))) }
                 clipPath(circle) { this@drawWithContent.drawContent() }

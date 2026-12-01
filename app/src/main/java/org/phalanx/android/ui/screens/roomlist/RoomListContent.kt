@@ -59,6 +59,7 @@ private fun RoomListBody(
 ) {
     val motion = MaterialTheme.motionScheme
     val rooms = state.rooms
+    val rail = remember(rooms) { railRooms(rooms) }
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
     var intro by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
@@ -81,6 +82,20 @@ private fun RoomListBody(
                     catchUp,
                     onOpenCatchUp,
                     Modifier.padding(bottom = 10.dp).animateItem(
+                        fadeInSpec = motion.defaultEffectsSpec(),
+                        placementSpec = motion.defaultSpatialSpec(),
+                        fadeOutSpec = motion.defaultEffectsSpec()
+                    )
+                )
+            }
+        }
+        if (state.filter == RoomFilter.All && rail.isNotEmpty()) {
+            item(key = RAIL_KEY, contentType = RAIL_KEY) {
+                FavouritesRail(
+                    rail,
+                    onOpenRoom,
+                    onLongClick,
+                    Modifier.padding(bottom = 6.dp).animateItem(
                         fadeInSpec = motion.defaultEffectsSpec(),
                         placementSpec = motion.defaultSpatialSpec(),
                         fadeOutSpec = motion.defaultEffectsSpec()
@@ -142,6 +157,7 @@ private fun RoomListBody(
 
 private const val ROOM_ROW = 0
 private const val FILTERS_KEY = "filters"
+private const val RAIL_KEY = "favourites_rail"
 private const val CATCH_UP_KEY = "catch_up"
 private const val EMPTY_KEY = "empty"
 private const val INTRO_MILLIS = 600L
