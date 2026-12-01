@@ -33,6 +33,7 @@ private const val STAGGER_MILLIS = 35L
 private const val MAX_STAGGERED = 12
 private const val PRESSED_SCALE = 0.97f
 private val EntranceRise = 28.dp
+
 // Roughly the middle of the dock's search pill, across the screen.
 private const val SEARCH_FROM_START = 0.4f
 
