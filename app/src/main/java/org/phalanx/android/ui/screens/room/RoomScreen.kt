@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,12 +30,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
-import org.phalanx.android.data.model.OutgoingMedia
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.TimelinePlaceholder
 import org.phalanx.android.ui.components.TopNoticeHost
-import org.phalanx.android.ui.screens.imageedit.ImageEditor
 
 @Composable
 fun RoomScreen(
@@ -69,6 +68,8 @@ fun RoomScreen(
     var stickering by remember { mutableStateOf(false) }
     var editingImage by remember { mutableStateOf<String?>(null) }
     var scheduling by remember { mutableStateOf(false) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val roomSearch: RoomSearchViewModel = hiltViewModel()
     val scheduled by viewModel.scheduled.collectAsStateWithLifecycle()
     val launchers = rememberAttachLaunchers(viewModel)
 
@@ -137,6 +138,7 @@ fun RoomScreen(
                     header, ready?.title, onBack,
                     onOpenDetails = { onOpenDetails(viewModel.roomId) },
                     onSummarize = if (settings?.aiSummaries == true) summary::start else null,
+                    onSearch = { searching = true },
                     thread = thread,
                     typing = ready?.typing?.takeIf { it.isNotEmpty() }?.let { typingText(it, !ready.isDirect) }
                 )
@@ -249,25 +251,14 @@ fun RoomScreen(
     ProfileMenu(profileOf, onDismiss = { profileOf = null }, onOpenRoom, viewModel)
     val reactors by reactorsModel.reactors.collectAsStateWithLifecycle()
     reactors?.let { ReactorsSheet(it, onDismiss = reactorsModel::dismiss) }
-    editingImage?.let { id ->
-        val image = composerState.attachments.firstOrNull { it.id == id }?.media as? OutgoingMedia.Image
-        if (image == null) {
-            editingImage = null
-        } else {
-            ImageEditor(
-                file = image.file,
-                onDone = {
-                    viewModel.composer.editAttachment(id, it)
-                    editingImage = null
-                },
-                onFailed = {
-                    editingImage = null
-                    viewModel.notify(R.string.editor_failed)
-                },
-                onDismiss = { editingImage = null }
-            )
-        }
-    }
+    editingImage?.let { id -> AttachmentEditor(id, composerState, viewModel) { editingImage = null } }
+    RoomSearchOverlay(
+        visible = searching,
+        roomIds = thread?.chats?.map { it.id }?.toSet() ?: setOf(viewModel.roomId),
+        search = roomSearch,
+        onPick = viewModel::jumpTo,
+        onClose = { searching = false }
+    )
     if (scheduling) {
         ScheduleSheet(
             exact = viewModel.canScheduleExactly(),
