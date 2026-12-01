@@ -23,8 +23,18 @@
     <string name="login_error_rate_limited">Too many attempts. Wait a moment and try again.</string>
     <string name="login_error_unknown">Couldn’t sign in. Try again.</string>
 
-    <string name="roomlist_title">Chats</string>
     <string name="roomlist_connecting">Connecting…</string>
+    <string name="roomlist_greeting_morning">Good morning</string>
+    <string name="roomlist_greeting_afternoon">Good afternoon</string>
+    <string name="roomlist_greeting_evening">Good evening</string>
+    <string name="roomlist_greeting_night">Good night</string>
+    <string name="roomlist_dock_search">Search everything</string>
+    <string name="roomlist_favourites_rail">Favourites</string>
+    <string name="catch_up_card_eyebrow">To catch up</string>
+    <plurals name="roomlist_dock_reminders">
+        <item quantity="one">%d due</item>
+        <item quantity="other">%d due</item>
+    </plurals>
     <string name="roomlist_offline">Offline · tap to retry</string>
     <string name="roomlist_outgoing_line">%1$s · %2$s</string>
     <string name="roomlist_outgoing_waiting">Waiting for connection</string>
@@ -542,7 +552,6 @@
     <string name="search_files">Files</string>
     <string name="search_hint">Search messages, chats, files</string>
     <string name="search_clear">Clear</string>
-    <string name="search_open">Search</string>
     <string name="search_intro">Search your chats by name, and messages, photos, videos and files by their text, caption or file name. Everything is searched on this phone; nothing is sent to the server.</string>
     <string name="search_none">No results</string>
     <string name="search_scope">Only messages this phone has received since search was turned on can be found.</string>

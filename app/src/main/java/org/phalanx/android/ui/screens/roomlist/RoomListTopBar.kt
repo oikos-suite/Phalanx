@@ -32,7 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -42,7 +44,7 @@ import org.phalanx.android.ui.screens.room.ConnectionViewModel
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The title row, then the network tabs. Once the list scrolls under them the whole block turns one
+ * The greeting, then the network tabs. Once the list scrolls under them the whole block turns one
  * tone deeper, the M3 way of marking the edge, instead of a line drawn under the tabs. Under the
  * title, a word on the connection whenever the list may be behind.
  */
@@ -66,15 +68,19 @@ internal fun RoomListTopBar(
             title = {
                 Column {
                     Text(
-                        text = stringResource(R.string.roomlist_title),
-                        style = MaterialTheme.typography.headlineLarge
+                        text = stringResource(rememberGreeting()),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontSize = GreetingSize,
+                        lineHeight = GreetingLine,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1
                     )
                     ConnectionLine()
                 }
             },
             navigationIcon = navigationIcon,
             actions = { actions() },
-            expandedHeight = 72.dp,
+            expandedHeight = 84.dp,
             // The column behind draws the colour, so the title row and the tabs change as one.
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
@@ -129,3 +135,7 @@ private fun ConnectionLine(viewModel: ConnectionViewModel = hiltViewModel()) {
 
 // Most starts connect within this; a shorter wait would flash the line on every launch.
 private const val CONNECTING_GRACE_MILLIS = 1_500L
+
+// The greeting is the screen's headline, as in Wanda: larger than an app bar title, one line.
+private val GreetingSize = 36.sp
+private val GreetingLine = 44.sp
