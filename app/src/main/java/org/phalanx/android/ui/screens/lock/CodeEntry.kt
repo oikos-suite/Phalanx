@@ -47,6 +47,7 @@ private val PressedCorner = 22.dp
 private val DotSize = 14.dp
 private val ShakeReach = 16.dp
 private const val SHAKES = 4
+private const val KEYS_PER_ROW = 3
 private val DIGITS = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9")
 
 /**
@@ -122,7 +123,7 @@ private fun Dot(modifier: Modifier) {
 @Composable
 private fun Keypad(onDigit: (String) -> Unit, onErase: () -> Unit, onSubmit: () -> Unit, canSubmit: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        DIGITS.chunked(3).forEach { row ->
+        DIGITS.chunked(KEYS_PER_ROW).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 row.forEach { digit -> Key(onClick = { onDigit(digit) }) { KeyText(digit) } }
             }

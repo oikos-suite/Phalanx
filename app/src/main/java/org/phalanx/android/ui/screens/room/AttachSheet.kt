@@ -45,26 +45,27 @@ internal fun AttachSheet(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
+            var order = 0
             Choice(
                 Symbols.PhotoLibrary, R.string.composer_attach_gallery, MaterialShapes.Cookie9Sided.toShape(),
-                colors.primaryContainer, colors.onPrimaryContainer, onGallery, 0
+                colors.primaryContainer, colors.onPrimaryContainer, onGallery, order++
             )
             Choice(
                 Symbols.PhotoCamera, R.string.composer_attach_camera, MaterialShapes.Sunny.toShape(),
-                colors.secondaryContainer, colors.onSecondaryContainer, onPhoto, 1
+                colors.secondaryContainer, colors.onSecondaryContainer, onPhoto, order++
             )
             Choice(
                 Symbols.Videocam, R.string.composer_attach_video, MaterialShapes.Pill.toShape(),
-                colors.tertiaryContainer, colors.onTertiaryContainer, onVideo, 2
+                colors.tertiaryContainer, colors.onTertiaryContainer, onVideo, order++
             )
             Choice(
                 Symbols.InsertDriveFile, R.string.composer_attach_file,
-                MaterialShapes.Clover4Leaf.toShape(), colors.surfaceContainerHighest, colors.onSurface, onFile, 3
+                MaterialShapes.Clover4Leaf.toShape(), colors.surfaceContainerHighest, colors.onSurface, onFile, order++
             )
             if (onSticker != null) {
                 Choice(
                     Symbols.Sticker, R.string.composer_attach_sticker, MaterialShapes.Puffy.toShape(),
-                    colors.errorContainer, colors.onErrorContainer, onSticker, 4
+                    colors.errorContainer, colors.onErrorContainer, onSticker, order
                 )
             }
         }
