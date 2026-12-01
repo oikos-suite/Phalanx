@@ -5,18 +5,22 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -24,8 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,6 +43,7 @@ import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.avatarTone
 
 @Composable
 fun AccountScreen(
@@ -57,13 +61,21 @@ fun AccountScreen(
     val scroll = rememberScrollState()
     OpenBrowser(state.browserUrl, viewModel::onBrowserOpened)
     Scaffold(
-        // The theme's own colour washes down behind the photo, as a chat's does behind its title.
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(MaterialTheme.colorScheme.primary),
+        // The face's own colour washes down behind it, as a chat's does behind its title.
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.surface)
+            .roomTint(profile?.let { avatarTone(it.label) } ?: MaterialTheme.colorScheme.primary),
         containerColor = Color.Transparent,
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.account_title)) },
+                    title = {
+                        Text(
+                            stringResource(R.string.account_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    },
                     navigationIcon = { BackButton(onBack) },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
@@ -140,17 +152,7 @@ fun AccountScreen(
                     }
                 }
             }
-            val colors = MaterialTheme.colorScheme
-            SegmentedSection(stringResource(R.string.account_section_app)) {
-                SegmentedRow(
-                    headline = stringResource(R.string.account_sign_out),
-                    shape = segmentedShape(0, 1),
-                    headlineColor = colors.error,
-                    leading = { IconTile(Symbols.ExitToApp, colors.errorContainer, colors.onErrorContainer) },
-                    interaction = Modifier.clickable(enabled = !state.signingOut, onClick = viewModel::askSignOut)
-                )
-            }
-            DangerZone(viewModel::startDeactivation)
+            Leave(state.signingOut, onSignOut = viewModel::askSignOut, onDeactivate = viewModel::startDeactivation)
         }
     }
     state.deactivation?.let { draft ->
@@ -167,26 +169,25 @@ fun AccountScreen(
     }
 }
 
-/** Closing the account, apart in the error colour, so nothing everyday sits next to it. */
+/** Signing out on a large tonal pill, and closing the account under it, quieter, in the error colour. */
 @Composable
-private fun DangerZone(onDeactivate: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Text(
-        text = stringResource(R.string.account_section_danger),
-        style = MaterialTheme.typography.labelLarge,
-        color = colors.error,
-        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }
-    )
-    Surface(
-        onClick = onDeactivate,
-        shape = RoundedCornerShape(24.dp),
-        color = colors.errorContainer,
-        contentColor = colors.onErrorContainer,
-        modifier = Modifier.fillMaxWidth()
+private fun Leave(signingOut: Boolean, onSignOut: () -> Unit, onDeactivate: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(stringResource(R.string.account_deactivate), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.account_deactivate_summary), style = MaterialTheme.typography.bodyMedium)
+        FilledTonalButton(
+            onClick = onSignOut,
+            enabled = !signingOut,
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Icon(Symbols.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.account_sign_out), modifier = Modifier.padding(start = 8.dp))
         }
+        TextButton(
+            onClick = onDeactivate,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.fillMaxWidth().height(44.dp)
+        ) { Text(stringResource(R.string.account_deactivate)) }
     }
 }

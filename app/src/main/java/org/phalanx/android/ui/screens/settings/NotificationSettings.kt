@@ -94,7 +94,7 @@ internal fun NotificationSettings(viewModel: NotificationsViewModel = hiltViewMo
             SwitchGroup(
                 listOf(
                     SwitchSetting(
-                        Symbols.AddReaction, R.string.push_reactions,
+                        R.string.push_reactions,
                         if (reactionsFailed) R.string.push_reactions_failed else R.string.push_reactions_summary,
                         on, viewModel::setReactions
                     )

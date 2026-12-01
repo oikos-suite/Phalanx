@@ -69,7 +69,6 @@
     <string name="account_manage_summary">Mot de passe, e-mail et plus, sur le site de votre serveur</string>
     <string name="account_devices">Appareils</string>
     <string name="account_devices_summary">Voir et déconnecter vos autres sessions</string>
-    <string name="account_section_app">Application</string>
     <string name="account_sign_out">Se déconnecter</string>
     <string name="account_sign_out_title">Se déconnecter ?</string>
     <string name="account_sign_out_body">Cet appareil oubliera votre compte et ses messages. Les messages chiffrés ne pourront être relus qu’avec votre clé de récupération ou un autre appareil connecté.</string>
@@ -78,9 +77,7 @@
     <string name="account_photo_remove">Supprimer la photo</string>
     <string name="account_photo_failed">Impossible de mettre à jour votre photo. Réessayez.</string>
     <string name="account_wrong_password">Mot de passe incorrect.</string>
-    <string name="account_section_danger">Zone de danger</string>
     <string name="account_deactivate">Désactiver le compte</string>
-    <string name="account_deactivate_summary">Fermer définitivement ce compte. Action irréversible</string>
     <string name="account_deactivate_title">Désactiver votre compte ?</string>
     <string name="account_deactivate_body">Votre compte sera fermé définitivement : plus personne ne pourra s’y connecter, son identifiant ne pourra pas être réutilisé et vous quitterez toutes les discussions. Action irréversible.</string>
     <string name="account_deactivate_erase">Demander aussi au serveur d’oublier mes messages</string>
@@ -209,6 +206,9 @@
     <string name="action_edit">Modifier</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Taille du texte des messages</string>
+    <string name="settings_theme_label">Thème</string>
+    <string name="settings_colours_motion">Couleurs et mouvement</string>
+    <string name="settings_preview_chat">Club du coucher de soleil</string>
     <string name="settings_preview">Aperçu d’une conversation</string>
     <string name="settings_preview_sender">Léa</string>
     <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir ?</string>
@@ -241,6 +241,7 @@
     <string name="settings_ai_model_checking">Téléchargement et vérification…</string>
     <string name="settings_ai_model_installed">Installé · %1$s</string>
     <string name="settings_ai_model_download">Télécharger · %1$s</string>
+    <string name="settings_ai_download">Télécharger</string>
     <string name="settings_ai_model_cancel">Annuler</string>
     <string name="settings_ai_model_from_file">Depuis un fichier</string>
     <string name="model_role_lighter">Plus léger · recommandé</string>
@@ -461,7 +462,7 @@
     <string name="ok">OK</string>
     <string name="settings_profile_summary">Profil, photo et compte</string>
     <string name="settings_security">Sécurité et récupération</string>
-    <string name="settings_security_summary">Vérifier cette session, clé de récupération, appareils</string>
+    <string name="settings_security_summary">Verrouillage, clés et code de contrainte</string>
     <string name="settings_appearance_summary">Thème, couleurs, animations</string>
     <string name="settings_conversations_summary">Taille du texte, envoi, mise en forme</string>
     <string name="settings_media_summary">Téléchargements et qualité des photos</string>
@@ -615,6 +616,8 @@
     <string name="settings_duress_off">Un code qui, tapé sur l’écran de verrouillage, efface Phalanx de ce téléphone</string>
     <string name="settings_duress_on">Activé. Tapé sur l’écran de verrouillage, il efface Phalanx de ce téléphone</string>
     <string name="duress_title">Code de contrainte</string>
+    <string name="duress_set">Définir un code</string>
+    <string name="duress_change">Modifier le code</string>
     <string name="duress_body">Si quelqu’un vous force à ouvrir Phalanx, tapez ce code sur l’écran de verrouillage à la place. Phalanx se déconnecte, efface ses messages, ses clés et ses réglages de ce téléphone, puis se ferme, comme s’il n’avait jamais été configuré. Votre compte est conservé : reconnectez-vous avec votre clé de récupération pour retrouver votre historique. Choisissez un code différent de celui du téléphone.</string>
     <string name="duress_code">Code de contrainte</string>
     <string name="duress_code_again">Retapez-le</string>
@@ -790,7 +793,7 @@
         <item quantity="many">Les %d discussions lues</item>
         <item quantity="other">Les %d discussions lues</item>
     </plurals>
-    <string name="account_how_others_see">Ce que voient les autres</string>
+    <string name="account_how_others_see">Comment les autres vous voient</string>
     <string name="account_preview_bubble">Votre nom et votre photo, tels qu’une discussion les montre.</string>
     <string name="account_copy_id">Copier votre identifiant Matrix</string>
     <string name="account_edit_name">Modifier votre nom affiché</string>

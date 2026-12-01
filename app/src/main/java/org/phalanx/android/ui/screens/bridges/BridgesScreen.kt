@@ -189,13 +189,20 @@ private fun LetterTile(letter: String, tone: Color) {
 }
 
 private fun toneOf(network: BridgeNetwork): Color = when (network) {
-    BridgeNetwork.WhatsApp -> Color(0xFF25D366)
-    BridgeNetwork.Discord -> Color(0xFF5865F2)
-    BridgeNetwork.Instagram -> Color(0xFFE1306C)
-    BridgeNetwork.Messenger -> Color(0xFF0A7CFF)
-    BridgeNetwork.Telegram -> Color(0xFF29A9EB)
-    BridgeNetwork.Signal -> Color(0xFF3A76F0)
+    BridgeNetwork.WhatsApp -> BrandWhatsApp
+    BridgeNetwork.Discord -> BrandDiscord
+    BridgeNetwork.Instagram -> BrandInstagram
+    BridgeNetwork.Messenger -> BrandMessenger
+    BridgeNetwork.Telegram -> BrandTelegram
+    BridgeNetwork.Signal -> BrandSignal
 }
+
+private val BrandWhatsApp = Color(0xFF25D366)
+private val BrandDiscord = Color(0xFF5865F2)
+private val BrandInstagram = Color(0xFFE1306C)
+private val BrandMessenger = Color(0xFF0A7CFF)
+private val BrandTelegram = Color(0xFF29A9EB)
+private val BrandSignal = Color(0xFF3A76F0)
 
 @StringRes
 private fun titleOf(network: BridgeNetwork): Int = when (network) {

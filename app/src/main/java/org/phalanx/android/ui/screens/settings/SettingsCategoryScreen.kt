@@ -62,7 +62,7 @@ fun SettingsCategoryScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
         ) {
             if (category == SettingsCategory.Security) {
-                SecuritySettings(onOpenDevices)
+                SecuritySettings(onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
                 return@Column
             }
             if (category == SettingsCategory.Notifications) {
@@ -76,7 +76,6 @@ fun SettingsCategoryScreen(
                 SettingsCategory.Media -> MediaSettings(current, viewModel)
                 SettingsCategory.Privacy -> {
                     PrivacySettings(current, viewModel)
-                    ScreenPrivacySection(current, viewModel)
                     MessageHistorySection(current, viewModel, onOpenDeletedMessages)
                     BlockedUsersSection(blocked, viewModel::unblock)
                 }

@@ -169,8 +169,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_chat)
     val ArrowBack: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_arrow_back)
-    val ExitToApp: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_logout)
     val History: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_history)
     val DeleteHistory: ImageVector

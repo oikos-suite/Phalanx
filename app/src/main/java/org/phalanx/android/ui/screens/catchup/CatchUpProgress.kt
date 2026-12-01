@@ -10,24 +10,18 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.GradientBar
 import org.phalanx.android.ui.theme.LocalReducedMotion
 
 /**
@@ -57,22 +51,7 @@ internal fun CatchUpProgress(cards: List<CatchUpCard>, modifier: Modifier = Modi
         1f
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(BarShape)
-                .background(colors.surfaceContainerHigh)
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(filled.coerceIn(0f, 1f))
-                    .height(8.dp)
-                    .graphicsLayer { this.alpha = alpha }
-                    .clip(BarShape)
-                    .background(Brush.horizontalGradient(listOf(colors.primary, colors.tertiary)))
-            )
-        }
+        GradientBar(filled, 8.dp, alpha = { alpha })
         AnimatedContent(
             targetState = read == total,
             transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.defaultEffectsSpec()) },
@@ -91,6 +70,5 @@ internal fun CatchUpProgress(cards: List<CatchUpCard>, modifier: Modifier = Modi
     }
 }
 
-private val BarShape = RoundedCornerShape(4.dp)
 private const val PULSE_LOW = 0.55f
 private const val PULSE_MILLIS = 700
