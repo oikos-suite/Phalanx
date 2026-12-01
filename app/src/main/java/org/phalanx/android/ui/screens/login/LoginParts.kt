@@ -59,6 +59,8 @@ import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 private val FieldShape = RoundedCornerShape(16.dp)
+private val BlobShiftX = (-80).dp
+private val BlobShiftY = (-60).dp
 
 /**
  * A soft blot of the primary and tertiary colours, blurred, that slowly turns and changes shape
@@ -80,7 +82,7 @@ internal fun LoginBackdrop() {
     }
     Box(
         Modifier
-            .offset((-80).dp, (-60).dp)
+            .offset(BlobShiftX, BlobShiftY)
             .size(360.dp)
             .graphicsLayer {
                 rotationZ = turn

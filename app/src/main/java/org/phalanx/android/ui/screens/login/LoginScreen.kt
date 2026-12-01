@@ -132,12 +132,10 @@ private fun CredentialsStep(state: LoginUiState, viewModel: LoginViewModel) {
         if (state.methods.oidc) OrDivider(R.string.login_or_password)
         PasswordFields(state, viewModel)
     }
-    TextButton(
-        onClick = viewModel::changeServer,
-        enabled = !state.busy,
-        modifier = Modifier.align(Alignment.CenterHorizontally)
-    ) {
-        Text(stringResource(R.string.login_back))
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        TextButton(onClick = viewModel::changeServer, enabled = !state.busy) {
+            Text(stringResource(R.string.login_back))
+        }
     }
 }
 
