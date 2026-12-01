@@ -3,6 +3,7 @@ package org.phalanx.android.ui.screens.room
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -207,9 +208,12 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
         own -> tint
         else -> colors.surfaceContainerHigh
     }
+    // A chat theme paints the user's bubbles with its gradient instead of one colour.
+    val gradient = LocalChatTheme.current?.bubble?.takeIf { own && container != Color.Transparent }
     Surface(
         shape = shape,
-        color = container,
+        // Under a gradient, drawn behind the content by the modifier, the Surface itself stays clear.
+        color = if (gradient != null) Color.Transparent else container,
         contentColor = when {
             layout == BubbleLayout.Bare -> colors.onSurface
             own -> inkOn(tint)
@@ -222,6 +226,7 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
                 scaleY = scale
             }
             .clip(shape)
+            .then(if (gradient != null) Modifier.background(gradient) else Modifier)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
