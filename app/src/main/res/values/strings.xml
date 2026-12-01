@@ -428,6 +428,8 @@
     <string name="reminders_cancel">Cancel reminder</string>
     <string name="action_bookmark">Bookmark</string>
     <string name="action_unbookmark">Remove bookmark</string>
+    <string name="action_copy_short">Copy</string>
+    <string name="action_bookmark_short">Save</string>
     <string name="bookmark_failed">Couldn’t update your bookmarks. Check your connection and try again.</string>
     <string name="bookmarks_title">Bookmarks</string>
     <string name="bookmarks_empty">No bookmarks yet. Save a message from its menu to find it here, on all your devices.</string>
@@ -821,4 +823,21 @@
     <string name="profile_mention">Mention</string>
     <string name="profile_copy_their_id">Copy their Matrix ID</string>
     <string name="profile_close">Close the profile</string>
+    <string name="room_search_hint">Search in this conversation</string>
+    <string name="room_search_clear">Clear</string>
+    <string name="room_search_scope">Searches the messages this phone has seen, encrypted ones included. Nothing leaves the phone.</string>
+    <string name="room_search_none">No message matches</string>
+    <string name="chat_theme_title">Theme</string>
+    <string name="chat_theme_auto">Avatar</string>
+    <string name="chat_theme_failed">The theme could not be saved</string>
+    <string name="chat_theme_sunset">Sunset</string>
+    <string name="chat_theme_ocean">Ocean</string>
+    <string name="chat_theme_forest">Forest</string>
+    <string name="chat_theme_lavender">Lavender</string>
+    <string name="chat_theme_citrus">Citrus</string>
+    <string name="chat_theme_berry">Berry</string>
+    <string name="chat_theme_aurora">Aurora</string>
+    <string name="chat_theme_candy">Candy</string>
+    <string name="chat_theme_midnight">Midnight</string>
+    <string name="chat_theme_graphite">Graphite</string>
 </resources>

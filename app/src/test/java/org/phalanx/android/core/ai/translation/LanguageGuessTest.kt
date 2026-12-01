@@ -30,6 +30,18 @@ class LanguageGuessTest {
     }
 
     @Test
+    fun `a message in the user's own language is known as such`() {
+        assertTrue(readsOnlyAs("Je ne sais pas si c'est possible demain", "fr"))
+        assertFalse(readsOnlyAs("Are you coming to the party tonight?", "fr"))
+    }
+
+    @Test
+    fun `an unclear message or language keeps translating offered`() {
+        assertFalse(readsOnlyAs("ok 12:30", "fr"))
+        assertFalse(readsOnlyAs("Je ne sais pas", "nl"))
+    }
+
+    @Test
     fun `a pair round-trips through its settings key`() {
         assertEquals(LanguagePair("en", "fr"), LanguagePair.ofKey(LanguagePair("en", "fr").key))
         assertNull(LanguagePair.ofKey("enfr"))

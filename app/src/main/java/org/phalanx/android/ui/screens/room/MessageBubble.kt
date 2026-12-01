@@ -3,6 +3,7 @@ package org.phalanx.android.ui.screens.room
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -78,7 +79,13 @@ internal fun MessageBubble(
         time = time,
         canReply = message.canReply,
         onReply = { actions.onReply(message) },
-        modifier = modifier.padding(top = if (startsRun) 10.dp else 0.dp)
+        modifier = modifier.padding(top = if (startsRun) 10.dp else 0.dp),
+        // Sent, delivered and read are quiet news: they come with the time, not beside every bubble.
+        status = if (own && !message.statusNeedsAttention()) {
+            { SendStatus(message, onTap = { actions.onRetry(message) }) }
+        } else {
+            null
+        }
     ) {
         Row(
             modifier = Modifier
@@ -129,7 +136,7 @@ internal fun MessageBubble(
                     )
                 }
             }
-            if (own) {
+            if (own && message.statusNeedsAttention()) {
                 SendStatus(
                     message = message,
                     onTap = { actions.onRetry(message) },
@@ -201,9 +208,12 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
         own -> tint
         else -> colors.surfaceContainerHigh
     }
+    // A chat theme paints the user's bubbles with its gradient instead of one colour.
+    val gradient = LocalChatTheme.current?.bubble?.takeIf { own && container != Color.Transparent }
     Surface(
         shape = shape,
-        color = container,
+        // Under a gradient, drawn behind the content by the modifier, the Surface itself stays clear.
+        color = if (gradient != null) Color.Transparent else container,
         contentColor = when {
             layout == BubbleLayout.Bare -> colors.onSurface
             own -> inkOn(tint)
@@ -216,6 +226,7 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
                 scaleY = scale
             }
             .clip(shape)
+            .then(if (gradient != null) Modifier.background(gradient) else Modifier)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,

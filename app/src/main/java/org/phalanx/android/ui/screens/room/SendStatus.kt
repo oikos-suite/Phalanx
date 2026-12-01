@@ -17,9 +17,8 @@ import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The mark to the right of each of this account's messages, beside where the time slides in:
- * pending, waiting for the network, failed, sent, delivered by a bridge, or read. [onTap] retries
- * a failure, or explains one that retrying can't fix.
+ * The mark of one of this account's messages: pending, waiting for the network, failed, sent,
+ * delivered by a bridge, or read. [onTap] retries a failure, or explains one that retrying can't fix.
  */
 @Composable
 internal fun SendStatus(message: TimelineEntry.Message, onTap: () -> Unit, modifier: Modifier = Modifier) {
@@ -41,6 +40,13 @@ internal fun SendStatus(message: TimelineEntry.Message, onTap: () -> Unit, modif
         SendState.Sent -> SentMark(message, onTap, modifier)
     }
 }
+
+/**
+ * Whether the mark must show beside the bubble at all times: while it is on its way, and when it
+ * failed. Sent, delivered and read show only with the time, when the conversation is dragged left.
+ */
+internal fun TimelineEntry.Message.statusNeedsAttention(): Boolean =
+    sendState != SendState.Sent || bridgeDelivery is BridgeDelivery.Failed
 
 /**
  * A sent message always has a mark: read by someone once a receipt reaches it, delivered once a
