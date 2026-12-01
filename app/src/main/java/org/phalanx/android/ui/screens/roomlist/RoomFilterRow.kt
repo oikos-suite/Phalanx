@@ -21,10 +21,16 @@ import org.phalanx.android.ui.theme.Symbols
  * again goes back to it. Archived says how many rooms it holds.
  */
 @Composable
-internal fun RoomFilterRow(selected: RoomFilter, archivedCount: Int, onSelect: (RoomFilter) -> Unit) {
+internal fun RoomFilterRow(
+    selected: RoomFilter,
+    archivedCount: Int,
+    onSelect: (RoomFilter) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyRow(
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
         items(RoomFilter.entries.filter { it != RoomFilter.All }, key = { it.name }) { filter ->
             val isSelected = filter == selected

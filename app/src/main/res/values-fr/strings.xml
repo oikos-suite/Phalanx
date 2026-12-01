@@ -23,19 +23,13 @@
     <string name="login_error_rate_limited">Trop de tentatives. Patientez un instant puis réessayez.</string>
     <string name="login_error_unknown">Connexion impossible. Réessayez.</string>
 
+    <string name="roomlist_title">Discussions</string>
     <string name="roomlist_connecting">Connexion…</string>
-    <string name="roomlist_greeting_morning">Bonjour</string>
-    <string name="roomlist_greeting_afternoon">Bon après-midi</string>
-    <string name="roomlist_greeting_evening">Bonsoir</string>
-    <string name="roomlist_greeting_night">Bonne nuit</string>
-    <string name="roomlist_dock_search">Rechercher partout</string>
     <string name="roomlist_favourites_rail">Favoris</string>
-    <string name="catch_up_card_eyebrow">À rattraper</string>
-    <plurals name="roomlist_dock_reminders">
-        <item quantity="one">%d à venir</item>
-        <item quantity="many">%d à venir</item>
-        <item quantity="other">%d à venir</item>
-    </plurals>
+    <string name="roomlist_swipe_archive">Archiver</string>
+    <string name="roomlist_swipe_unarchive">Désarchiver</string>
+    <string name="roomlist_swipe_read">Lu</string>
+    <string name="roomlist_swipe_unread">Non lu</string>
     <string name="roomlist_offline">Hors ligne · touchez pour réessayer</string>
     <string name="roomlist_outgoing_line">%1$s · %2$s</string>
     <string name="roomlist_outgoing_waiting">En attente de connexion</string>
@@ -558,6 +552,7 @@
     <string name="search_files">Fichiers</string>
     <string name="search_hint">Rechercher messages, conversations, fichiers</string>
     <string name="search_clear">Effacer</string>
+    <string name="search_open">Rechercher</string>
     <string name="search_intro">Cherchez vos conversations par nom, et les messages, photos, vidéos et fichiers par leur texte, légende ou nom de fichier. Tout est cherché sur ce téléphone ; rien n’est envoyé au serveur.</string>
     <string name="search_none">Aucun résultat</string>
     <string name="search_scope">Seuls les messages reçus par ce téléphone depuis l’activation de la recherche peuvent être trouvés.</string>
