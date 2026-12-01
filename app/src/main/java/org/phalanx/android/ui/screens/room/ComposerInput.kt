@@ -25,8 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
@@ -55,11 +57,18 @@ import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.theme.Symbols
 
 private const val MAX_LINES = 6
-private val ButtonSize = 48.dp
+private val ButtonSize = 52.dp
+private val SendShape = RoundedCornerShape(18.dp)
 
 /** Attach, the text, then send, which is a microphone while there is nothing to send. */
 @Composable
-internal fun InputRow(state: ComposerState, actions: ComposerActions, enterToSend: Boolean, parts: Int = 1) {
+internal fun InputRow(
+    state: ComposerState,
+    actions: ComposerActions,
+    enterToSend: Boolean,
+    parts: Int = 1,
+    attaching: Boolean = false
+) {
     // Replying to or editing a message means typing next: focusing the field brings the keyboard up.
     val focus = remember { FocusRequester() }
     LaunchedEffect(state.mode) {
@@ -68,28 +77,20 @@ internal fun InputRow(state: ComposerState, actions: ComposerActions, enterToSen
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom
     ) {
         // Centred on the field's single-line height, and stays at the bottom as the field grows.
         Box(Modifier.height(TextFieldHeight), contentAlignment = Alignment.Center) {
-            val interaction = remember { MutableInteractionSource() }
-            FilledTonalIconButton(
-                onClick = actions.onAttach,
-                enabled = state.mode !is ComposerMode.Edit,
-                modifier = Modifier.size(ButtonSize).pressShrink(interaction),
-                interactionSource = interaction
-            ) {
-                Icon(Symbols.Add, contentDescription = stringResource(R.string.composer_attach))
-            }
+            AttachButton(attaching, enabled = state.mode !is ComposerMode.Edit, onClick = actions.onAttach)
         }
         TextField(
             value = state.input,
             onValueChange = actions.onDraftChange,
             modifier = Modifier.weight(1f).focusRequester(focus),
             placeholder = { Text(stringResource(R.string.composer_hint)) },
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(26.dp),
             maxLines = MAX_LINES,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -99,7 +100,9 @@ internal fun InputRow(state: ComposerState, actions: ComposerActions, enterToSen
             colors = TextFieldDefaults.colors(
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
+                disabledIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
         )
         Box(Modifier.height(TextFieldHeight), contentAlignment = Alignment.Center) {
@@ -120,8 +123,11 @@ private fun SendOrRecord(state: ComposerState, actions: ComposerActions, parts: 
     ) { mic ->
         if (mic) {
             val interaction = remember { MutableInteractionSource() }
-            FilledTonalIconButton(
+            // The chat's own colour, like the user's bubbles: speaking is sending too.
+            val tint = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
+            FilledIconButton(
                 onClick = actions.onRecord,
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = tint, contentColor = inkOn(tint)),
                 modifier = Modifier.size(ButtonSize).pressShrink(interaction),
                 interactionSource = interaction
             ) {
@@ -158,13 +164,13 @@ private fun SendButton(
     val motion = MaterialTheme.motionScheme
     Box {
         Surface(
-            shape = CircleShape,
+            shape = SendShape,
             color = if (enabled) colors.primary else colors.onSurface.copy(alpha = DISABLED_ALPHA),
             contentColor = if (enabled) colors.onPrimary else colors.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
             modifier = Modifier
                 .size(ButtonSize)
                 .pressShrink(interaction)
-                .clip(CircleShape)
+                .clip(SendShape)
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = LocalIndication.current,

@@ -6,10 +6,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +33,7 @@ internal fun EmoteReactions(message: TimelineEntry.Message, emotes: List<CustomE
             val mine = message.reactions.any { it.key == emote.url && it.byMe }
             Surface(
                 onClick = { onReact(emote.url) },
-                shape = MaterialShapes.Cookie6Sided.toShape(),
+                shape = CircleShape,
                 color = if (mine) colors.secondaryContainer else colors.surfaceContainerHigh,
                 modifier = Modifier.size(44.dp)
             ) {

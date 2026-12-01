@@ -93,7 +93,7 @@ fun RoomDetailsScreen(
 
     val list = rememberLazyListState()
     // The chat's own colour washes down from the top, as it does in the chat itself.
-    val tint = rememberRoomTint(room?.avatar)
+    val tint = rememberRoomTint(room?.avatar, room?.name.orEmpty())
     Scaffold(
         modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
         containerColor = Color.Transparent,

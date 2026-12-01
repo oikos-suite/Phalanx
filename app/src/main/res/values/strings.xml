@@ -173,6 +173,7 @@
     <string name="composer_reply_cancel">Cancel reply</string>
     <string name="media_viewer_close">Close</string>
     <string name="composer_attach">Attach</string>
+    <string name="composer_attach_close">Close attachments</string>
     <string name="composer_attach_camera">Camera</string>
     <string name="composer_attach_video">Video</string>
     <string name="composer_attach_gallery">Gallery</string>
@@ -276,6 +277,7 @@
     <string name="settings_translation_rejected">That file is not a supported translation model, so it was not kept.</string>
     <string name="transcript_action">Transcribe</string>
     <string name="composer_dictating">Writing out your voice message…</string>
+    <string name="transcript_quoted">“%1$s”</string>
     <string name="transcript_writing">Transcribing…</string>
     <string name="transcript_empty">No speech heard</string>
     <string name="transcript_partial">Only the first 10 minutes were transcribed</string>

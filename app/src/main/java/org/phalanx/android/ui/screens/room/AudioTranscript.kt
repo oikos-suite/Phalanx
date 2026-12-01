@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
@@ -38,7 +42,6 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
     val states by transcripts.states.collectAsStateWithLifecycle()
     val auto by transcripts.auto.collectAsStateWithLifecycle()
     LaunchedEffect(key, auto) { if (auto) transcripts.transcribeOnSight(key, body) else transcripts.restore(key) }
-    val padding = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
     when (val state = states[key]) {
         null -> if (available) {
             TextButton(onClick = { transcripts.transcribe(key, body) }, modifier = Modifier.padding(start = 4.dp)) {
@@ -47,20 +50,34 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
             }
         }
         is TranscriptState.Writing -> Row(
-            padding,
+            Modifier.padding(top = 6.dp, start = 12.dp, end = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // The bubble's own content colour: an own message's bubble is not the surface.
             LoadingIndicator(Modifier.size(20.dp), color = LocalContentColor.current)
             Muted(state.text.ifEmpty { stringResource(R.string.transcript_writing) }, Modifier.weight(1f))
         }
-        is TranscriptState.Done -> Column(padding, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                state.transcript.text.ifEmpty { stringResource(R.string.transcript_empty) },
-                style = MaterialTheme.typography.bodyMedium
-            )
-            if (state.transcript.partial) Muted(stringResource(R.string.transcript_partial), Modifier)
+        is TranscriptState.Done -> Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp).widthIn(max = 260.dp)
+        ) {
+            Column(
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                val text = state.transcript.text
+                Text(
+                    if (text.isEmpty()) {
+                        stringResource(R.string.transcript_empty)
+                    } else {
+                        stringResource(R.string.transcript_quoted, text)
+                    },
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp)
+                )
+                if (state.transcript.partial) Muted(stringResource(R.string.transcript_partial), Modifier)
+            }
         }
         is TranscriptState.Failed -> TextButton(
             onClick = { transcripts.transcribe(key, body) },

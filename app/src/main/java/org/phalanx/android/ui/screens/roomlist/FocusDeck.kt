@@ -87,8 +87,10 @@ internal fun FocusDeck(
         AnimatedContent(
             targetState = deck.size,
             transitionSpec = {
-                val enter = slideInVertically(motion.defaultSpatialSpec()) { it / 2 } + fadeIn(motion.defaultEffectsSpec())
-                val exit = slideOutVertically(motion.fastSpatialSpec()) { -it / 2 } + fadeOut(motion.fastEffectsSpec())
+                val enter = slideInVertically(motion.defaultSpatialSpec()) { it / 2 } +
+                    fadeIn(motion.defaultEffectsSpec())
+                val exit = slideOutVertically(motion.fastSpatialSpec()) { -it / 2 } +
+                    fadeOut(motion.fastEffectsSpec())
                 enter togetherWith exit
             }
         ) { waiting ->

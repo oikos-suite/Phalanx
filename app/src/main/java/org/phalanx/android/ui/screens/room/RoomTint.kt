@@ -24,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MediaRequest
+import org.phalanx.android.ui.theme.avatarTone
 
 // Colours already read from avatars, so reopening a chat tints at once instead of fading in again.
 private val tintCache: MutableMap<MediaRef, Int> = Collections.synchronizedMap(
@@ -35,10 +36,11 @@ private val tintCache: MutableMap<MediaRef, Int> = Collections.synchronizedMap(
 /**
  * The room's own colour, read from its avatar as Wanda reads a cover: a tiny thumbnail through the
  * app's image loader (the same fetcher and cache as the avatar itself), then [dominantColor] off
- * the main thread. The theme's primary colour while that runs, and for rooms without an avatar.
+ * the main thread. The tone of the room's face ([avatarTone] of its [name]) while that runs, and for
+ * rooms without an avatar, so the chat wears the colour its face shows in the list.
  */
 @Composable
-internal fun rememberRoomTint(avatar: MediaRef?): Color {
+internal fun rememberRoomTint(avatar: MediaRef?, name: String): Color {
     val context = LocalContext.current
     var read by remember(avatar) { mutableStateOf(avatar?.let { tintCache[it] }) }
     LaunchedEffect(avatar) {
@@ -58,7 +60,7 @@ internal fun rememberRoomTint(avatar: MediaRef?): Color {
         tintCache[avatar] = found
         read = found
     }
-    val target = read?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
+    val target = read?.let { Color(it) } ?: avatarTone(name)
     val tint by animateColorAsState(target, MaterialTheme.motionScheme.slowEffectsSpec())
     return tint
 }
