@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -55,7 +59,9 @@ internal fun MessageLiftStage(
     onReact: (String) -> Unit,
     onMoreReactions: () -> Unit,
     onReactWithMix: (() -> Unit)?,
-    onEntityAction: (EntityAction) -> Unit
+    onEntityAction: (EntityAction) -> Unit,
+    /** What can be done with it: a card under the message, unfolding from its corner. */
+    menu: @Composable () -> Unit
 ) {
     val align = if (message.isOwn) Alignment.End else Alignment.Start
     Column(Modifier.fillMaxWidth(), horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -70,6 +76,16 @@ internal fun MessageLiftStage(
         }
         LiftedBubble(message, found)
         SmartChips(found, onEntityAction)
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shadowElevation = 12.dp,
+            modifier = Modifier
+                .width(MenuWidth)
+                .riseIn(MENU_DELAY, 0.dp, MENU_FROM, TransformOrigin(if (message.isOwn) 1f else 0f, 0f))
+        ) {
+            Column(Modifier.padding(top = 6.dp)) { menu() }
+        }
     }
 }
 
@@ -93,23 +109,42 @@ private fun ReactionPill(
 ) {
     val colors = MaterialTheme.colorScheme
     // The mix button leaves each a little less room on a narrow phone.
-    val size = if (onMix != null) 40.dp else 44.dp
-    Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerHigh, shadowElevation = 6.dp) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(4.dp)) {
+    val size = if (onMix != null) 36.dp else 40.dp
+    Surface(
+        shape = RoundedCornerShape(26.dp),
+        color = colors.surfaceContainer,
+        shadowElevation = 6.dp,
+        modifier = Modifier.riseIn(0L, rise = 10.dp, from = BAR_FROM)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+        ) {
             QuickReactions.forEachIndexed { index, key ->
                 val mine = message.reactions.any { it.key == key && it.byMe }
+                // Each face pops from nothing a beat after the one before it.
                 Surface(
                     onClick = { onReact(key) },
                     shape = CircleShape,
                     color = if (mine) colors.secondaryContainer else Color.Transparent,
-                    modifier = Modifier.size(size).riseIn(stagger(index, REACT_FIRST, REACT_STEP), from = REACT_FROM)
+                    modifier = Modifier.size(size).riseIn(stagger(index, REACT_FIRST, REACT_STEP), 0.dp, from = 0f)
                 ) {
-                    Box(contentAlignment = Alignment.Center) { Text(key, fontSize = 23.sp) }
+                    Box(contentAlignment = Alignment.Center) { Text(key, fontSize = 24.sp) }
                 }
             }
-            Surface(onClick = onMore, shape = CircleShape, color = Color.Transparent, modifier = Modifier.size(size)) {
+            Surface(
+                onClick = onMore,
+                shape = CircleShape,
+                color = colors.surfaceContainerHighest,
+                modifier = Modifier.size(size)
+            ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Symbols.Add, contentDescription = stringResource(R.string.reaction_more))
+                    Icon(
+                        Symbols.Add,
+                        contentDescription = stringResource(R.string.reaction_more),
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
             onMix?.let { onClick ->
@@ -133,26 +168,40 @@ private fun ReactionPill(
 private fun LiftedBubble(message: TimelineEntry.Message, found: List<FoundEntity>) {
     val colors = MaterialTheme.colorScheme
     val own = message.isOwn
-    // Tertiary on the user's own primary bubble would hardly show: their underline is the text colour.
-    val highlight = if (own) colors.onPrimary else colors.tertiary
+    val tint = LocalRoomTint.current.takeOrElse { colors.primary }
+    // Tertiary on the user's own tinted bubble would hardly show: their underline is the text colour.
+    val highlight = if (own) inkOn(tint) else colors.tertiary
     val text = when (val body = message.body) {
         is MessageBody.Text -> remember(body.text, found, highlight) { underlined(body.text, found, highlight) }
         else -> AnnotatedString(summaryOf(body))
     }
+    // The message itself, its tail still pointing at its sender, held a little bigger.
+    val foot = TransformOrigin(if (own) 1f else 0f, 1f)
+    val shape = RoundedCornerShape(
+        topStart = 20.dp,
+        topEnd = 20.dp,
+        bottomStart = if (own) 20.dp else 6.dp,
+        bottomEnd = if (own) 6.dp else 20.dp
+    )
     Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = if (own) colors.primary else colors.surfaceContainerHigh,
-        contentColor = if (own) colors.onPrimary else colors.onSurface,
+        shape = shape,
+        color = if (own) tint else colors.surfaceContainerHigh,
+        contentColor = if (own) inkOn(tint) else colors.onSurface,
         shadowElevation = 8.dp,
-        modifier = Modifier.widthIn(max = 320.dp)
+        modifier = Modifier
+            .widthIn(max = 320.dp)
+            .graphicsLayer {
+                scaleX = LIFT_SCALE
+                scaleY = LIFT_SCALE
+                transformOrigin = foot
+            }
     ) {
         Text(
             text,
-            fontSize = 18.sp,
-            lineHeight = 26.sp,
+            style = MaterialTheme.typography.bodyLarge,
             maxLines = MAX_LINES,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
         )
     }
 }
@@ -170,6 +219,10 @@ private fun underlined(text: String, found: List<FoundEntity>, color: Color): An
 // The meta line sits on the scrim, which is dark in both themes.
 private const val META_ALPHA = 0.85f
 private const val MAX_LINES = 8
-private const val REACT_FIRST = 60L
-private const val REACT_STEP = 30L
-private const val REACT_FROM = 0.3f
+private const val REACT_FIRST = 80L
+private const val REACT_STEP = 40L
+private const val BAR_FROM = 0.8f
+private const val MENU_DELAY = 120L
+private const val MENU_FROM = 0.85f
+private const val LIFT_SCALE = 1.04f
+private val MenuWidth = 250.dp

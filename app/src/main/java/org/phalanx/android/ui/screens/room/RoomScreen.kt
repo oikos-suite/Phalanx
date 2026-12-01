@@ -107,7 +107,7 @@ fun RoomScreen(
                 kitchen.send(mix) { viewModel.notify(R.string.composer_send_failed) }
             },
             onCancelMode = composer::cancelMode,
-            onAttach = { attaching = true },
+            onAttach = { attaching = !attaching },
             onRemoveAttachment = composer::removeAttachment,
             onEditAttachment = { editingImage = it },
             onRecord = launchers.record,
@@ -127,91 +127,114 @@ fun RoomScreen(
 
     val ready = state as? RoomUiState.Ready
     val prefs = settings?.timelinePrefs() ?: TimelinePrefs()
-    val tint = rememberRoomTint(header?.avatar)
-    Scaffold(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
-        containerColor = Color.Transparent,
-        topBar = {
-            RoomTopBar(
-                header, ready?.title, onBack,
-                onOpenDetails = { onOpenDetails(viewModel.roomId) },
-                onSummarize = if (settings?.aiSummaries == true) summary::start else null,
-                thread = thread
-            )
-        },
-        bottomBar = {
-            if (ready != null) {
-                ComposerBar(
-                    draft = composerState.draft,
-                    mode = composerState.mode,
-                    settings = settings,
-                    room = header,
+    val tint = rememberRoomTint(header?.avatar, header?.name ?: ready?.title.orEmpty())
+    CompositionLocalProvider(LocalRoomTint provides tint) {
+        Scaffold(
+            modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
+            containerColor = Color.Transparent,
+            topBar = {
+                RoomTopBar(
+                    header, ready?.title, onBack,
+                    onOpenDetails = { onOpenDetails(viewModel.roomId) },
+                    onSummarize = if (settings?.aiSummaries == true) summary::start else null,
                     thread = thread,
-                    roomOf = { id -> viewModel.originOf(id).first },
-                    onChooseNetwork = viewModel::chooseNetwork
-                ) { parts ->
-                    Composer(
-                        composerState,
-                        composerActions,
-                        enterToSend = settings?.enterToSend == true,
-                        scheduled = scheduled,
-                        canDictate = canDictate,
-                        dictating = dictating,
-                        parts = parts
-                    )
+                    typing = ready?.typing?.takeIf { it.isNotEmpty() }?.let { typingText(it, !ready.isDirect) }
+                )
+            },
+            bottomBar = {
+                if (ready != null) {
+                    ComposerBar(
+                        draft = composerState.draft,
+                        mode = composerState.mode,
+                        settings = settings,
+                        room = header,
+                        thread = thread,
+                        roomOf = { id -> viewModel.originOf(id).first },
+                        onChooseNetwork = viewModel::chooseNetwork
+                    ) { parts ->
+                        Composer(
+                            composerState,
+                            composerActions,
+                            enterToSend = settings?.enterToSend == true,
+                            scheduled = scheduled,
+                            canDictate = canDictate,
+                            dictating = dictating,
+                            parts = parts,
+                            attaching = attaching
+                        ) {
+                            // Each choice leaves the tray for a picker, the scheduler or the stickers.
+                            fun pick(open: () -> Unit): () -> Unit = {
+                                attaching = false
+                                open()
+                            }
+                            AttachTray(
+                                visible = attaching,
+                                choices = attachChoices(
+                                    photo = pick(launchers.photo),
+                                    video = pick(launchers.video),
+                                    gallery = pick(launchers.gallery),
+                                    // Emoji Kitchen is the only sticker source, so it shows only once on.
+                                    sticker = pick { stickering = true }.takeIf { settings?.emojiKitchen == true },
+                                    file = pick(launchers.file),
+                                    later = pick { scheduling = true }
+                                ),
+                                onDismiss = { attaching = false }
+                            )
+                        }
+                    }
                 }
             }
-        }
-    ) { padding ->
-        val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-        AnimatedContent(
-            targetState = state,
-            contentKey = { it::class },
-            transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }
-        ) { current ->
-            when (current) {
-                RoomUiState.Loading -> TimelinePlaceholder(padding)
-                RoomUiState.Unavailable -> Centered(padding) {
-                    Text(
-                        text = stringResource(R.string.room_unavailable),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                is RoomUiState.Ready -> CompositionLocalProvider(
-                    LocalTimelinePrefs provides prefs,
-                    LocalTranscripts provides transcripts,
-                    LocalLinkPreviews provides linkPreviews,
-                    LocalAutoTranslations provides autoTranslations,
-                    LocalPersonThread provides thread,
-                    LocalLiftedMessage provides selected?.id
-                ) {
-                    Box(Modifier.fillMaxSize()) {
-                        val checkpoints by summary.marks.collectAsStateWithLifecycle()
-                        val marks = remember(checkpoints) { SummaryMarks(checkpoints, summary::show) }
-                        TimelineList(
-                            current, padding, actions, marks, viewModel::loadOlder, focus, viewModel::onFocused
+        ) { padding ->
+            val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+            AnimatedContent(
+                targetState = state,
+                contentKey = { it::class },
+                transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }
+            ) { current ->
+                when (current) {
+                    RoomUiState.Loading -> TimelinePlaceholder(padding)
+                    RoomUiState.Unavailable -> Centered(padding) {
+                        Text(
+                            text = stringResource(R.string.room_unavailable),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        val offer by unread.offer.collectAsStateWithLifecycle()
-                        Column(
-                            modifier = Modifier.align(Alignment.TopCenter)
-                                .padding(top = padding.calculateTopPadding() + 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OfflineBanner()
-                            BridgeLoginBanner(header?.bridge, onOpenBotChat = onOpenRoom)
-                            SummaryCard(summary, viewModel)
-                            UnreadJump(
-                                offer,
-                                onJump = {
-                                    unread.jump(viewModel::jumpTo) {
-                                        viewModel.notify(R.string.timeline_focus_not_found)
-                                    }
-                                },
-                                onDismiss = unread::dismiss,
-                                onSummarize = if (settings?.aiSummaries == true) summary::start else null
+                    }
+                    is RoomUiState.Ready -> CompositionLocalProvider(
+                        LocalTimelinePrefs provides prefs,
+                        LocalTranscripts provides transcripts,
+                        LocalLinkPreviews provides linkPreviews,
+                        LocalAutoTranslations provides autoTranslations,
+                        LocalPersonThread provides thread,
+                        LocalLiftedMessage provides selected?.id
+                    ) {
+                        Box(Modifier.fillMaxSize()) {
+                            val checkpoints by summary.marks.collectAsStateWithLifecycle()
+                            val marks = remember(checkpoints) { SummaryMarks(checkpoints, summary::show) }
+                            TimelineList(
+                                current, padding, actions, marks, viewModel::loadOlder, focus, viewModel::onFocused
                             )
+                            val offer by unread.offer.collectAsStateWithLifecycle()
+                            Column(
+                                modifier = Modifier.align(Alignment.TopCenter)
+                                    .padding(top = padding.calculateTopPadding() + 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OfflineBanner()
+                                BridgeLoginBanner(header?.bridge, onOpenBotChat = onOpenRoom)
+                                SummaryCard(summary, viewModel)
+                                UnreadJump(
+                                    offer,
+                                    onJump = {
+                                        unread.jump(viewModel::jumpTo) {
+                                            viewModel.notify(R.string.timeline_focus_not_found)
+                                        }
+                                    },
+                                    onDismiss = unread::dismiss,
+                                    onSummarize = if (settings?.aiSummaries == true) summary::start else null
+                                )
+                            }
                         }
                     }
                 }
@@ -220,7 +243,9 @@ fun RoomScreen(
     }
     TopNoticeHost(notice, onDismiss = viewModel::dismissNotice)
 
-    MessageMenu(selected, onDismiss = { selected = null }, viewModel)
+    CompositionLocalProvider(LocalRoomTint provides tint) {
+        MessageMenu(selected, onDismiss = { selected = null }, viewModel)
+    }
     ProfileMenu(profileOf, onDismiss = { profileOf = null }, onOpenRoom, viewModel)
     val reactors by reactorsModel.reactors.collectAsStateWithLifecycle()
     reactors?.let { ReactorsSheet(it, onDismiss = reactorsModel::dismiss) }
@@ -246,33 +271,11 @@ fun RoomScreen(
     if (scheduling) {
         ScheduleSheet(
             exact = viewModel.canScheduleExactly(),
+            preview = composerState.draft.takeIf { it.isNotBlank() },
             onDismiss = { scheduling = false },
             onPick = { at ->
                 scheduling = false
                 viewModel.scheduleDraft(at)
-            }
-        )
-    }
-    if (attaching) {
-        // Each choice leaves the app for a picker, so the sheet closes first.
-        fun pick(launch: () -> Unit): () -> Unit = {
-            attaching = false
-            launch()
-        }
-        AttachSheet(
-            onDismiss = { attaching = false },
-            onPhoto = pick(launchers.photo),
-            onVideo = pick(launchers.video),
-            onGallery = pick(launchers.gallery),
-            onFile = pick(launchers.file),
-            // Emoji Kitchen is the only sticker source, so the choice shows only once it is on.
-            onSticker = if (settings?.emojiKitchen == true) {
-                {
-                    attaching = false
-                    stickering = true
-                }
-            } else {
-                null
             }
         )
     }

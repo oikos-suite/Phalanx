@@ -1,107 +1,127 @@
 package org.phalanx.android.ui.screens.room
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.Symbols
 
-/** The composer's "+": each choice closes the sheet and hands over to the system picker or camera. */
+/** One way to add something to a message: its icon, its word, its tone and what it opens. */
+internal class AttachChoice(val icon: ImageVector, @StringRes val label: Int, val tone: Color, val onClick: () -> Unit)
+
+/**
+ * The composer's "+", opened in place: the composer grows a tray of choices, three to a row, each
+ * on a tone of its own, popping in one after another. Each choice hands over to the system picker,
+ * the camera or the scheduler; the "+" (turned into a cross) or back closes it.
+ */
 @Composable
-internal fun AttachSheet(
-    onDismiss: () -> Unit,
-    onPhoto: () -> Unit,
-    onVideo: () -> Unit,
-    onGallery: () -> Unit,
-    onFile: () -> Unit,
-    /** Null hides the choice: Emoji Kitchen is off. */
-    onSticker: (() -> Unit)?
-) {
-    val colors = MaterialTheme.colorScheme
-    ModalSheet(onDismissRequest = onDismiss) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+internal fun AttachTray(visible: Boolean, choices: List<AttachChoice>, onDismiss: () -> Unit) {
+    BackHandler(enabled = visible, onBack = onDismiss)
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+        exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 12.dp)
         ) {
-            var order = 0
-            Choice(
-                Symbols.PhotoLibrary, R.string.composer_attach_gallery, MaterialShapes.Cookie9Sided.toShape(),
-                colors.primaryContainer, colors.onPrimaryContainer, onGallery, order++
-            )
-            Choice(
-                Symbols.PhotoCamera, R.string.composer_attach_camera, MaterialShapes.Sunny.toShape(),
-                colors.secondaryContainer, colors.onSecondaryContainer, onPhoto, order++
-            )
-            Choice(
-                Symbols.Videocam, R.string.composer_attach_video, MaterialShapes.Pill.toShape(),
-                colors.tertiaryContainer, colors.onTertiaryContainer, onVideo, order++
-            )
-            Choice(
-                Symbols.InsertDriveFile, R.string.composer_attach_file,
-                MaterialShapes.Clover4Leaf.toShape(), colors.surfaceContainerHighest, colors.onSurface, onFile, order++
-            )
-            if (onSticker != null) {
-                Choice(
-                    Symbols.Sticker, R.string.composer_attach_sticker, MaterialShapes.Puffy.toShape(),
-                    colors.errorContainer, colors.onErrorContainer, onSticker, order
-                )
+            choices.chunked(PER_ROW).forEachIndexed { row, three ->
+                Row(Modifier.fillMaxWidth()) {
+                    three.forEachIndexed { column, choice ->
+                        Choice(choice, row * PER_ROW + column, Modifier.weight(1f))
+                    }
+                    repeat(PER_ROW - three.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun Choice(
-    icon: ImageVector,
-    @StringRes label: Int,
-    shape: Shape,
-    container: Color,
-    content: Color,
-    onClick: () -> Unit,
-    order: Int
-) {
-    // The choices pop out one after another as the sheet rises, left to right.
+private fun Choice(choice: AttachChoice, order: Int, modifier: Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.riseIn(stagger(order, first = CHOICE_DELAY), rise = 20.dp, from = POP_FROM)
+        modifier = modifier.riseIn(stagger(order, first = CHOICE_DELAY), rise = 20.dp, from = POP_FROM)
     ) {
         Surface(
-            onClick = onClick,
-            shape = shape,
-            color = container,
-            contentColor = content,
-            modifier = Modifier.size(64.dp)
+            onClick = choice.onClick,
+            shape = TileShape,
+            color = choice.tone,
+            contentColor = AvatarInk,
+            modifier = Modifier.size(TileSize)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
+                Icon(choice.icon, contentDescription = null, modifier = Modifier.size(26.dp))
             }
         }
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        Text(
+            stringResource(choice.label),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
-private const val CHOICE_DELAY = 80L
-private const val POP_FROM = 0.6f
+private const val PER_ROW = 3
+private const val CHOICE_DELAY = 60L
+private const val POP_FROM = 0.5f
+private val TileSize = 62.dp
+private val TileShape = RoundedCornerShape(22.dp)
+
+/** The tray's tones, in its order: photo, video, gallery, sticker, file, later. */
+internal val AttachTones = listOf(
+    Color(0xFFF2A679),
+    Color(0xFFE8A0B4),
+    Color(0xFF9FD3C7),
+    Color(0xFFE6C77A),
+    Color(0xFF8EC5E8),
+    Color(0xFFB39DDB)
+)
+
+/** The tray's choices in the mockup's order, each with its tone; no sticker without a [sticker]. */
+internal fun attachChoices(
+    photo: () -> Unit,
+    video: () -> Unit,
+    gallery: () -> Unit,
+    sticker: (() -> Unit)?,
+    file: () -> Unit,
+    later: () -> Unit
+): List<AttachChoice> = listOfNotNull(
+    AttachChoice(Symbols.PhotoCamera, R.string.composer_attach_camera, AttachTones[0], photo),
+    AttachChoice(Symbols.Videocam, R.string.composer_attach_video, AttachTones[1], video),
+    AttachChoice(Symbols.PhotoLibrary, R.string.composer_attach_gallery, AttachTones[2], gallery),
+    sticker?.let { AttachChoice(Symbols.Sticker, R.string.composer_attach_sticker, AttachTones[3], it) },
+    AttachChoice(Symbols.InsertDriveFile, R.string.composer_attach_file, AttachTones[4], file),
+    AttachChoice(Symbols.Schedule, R.string.schedule_action, AttachTones[5], later)
+)

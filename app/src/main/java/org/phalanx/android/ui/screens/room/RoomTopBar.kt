@@ -18,9 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.BackButton
@@ -39,7 +43,9 @@ internal fun RoomTopBar(
     /** Null hides the button: summaries are off in settings. */
     onSummarize: (() -> Unit)?,
     /** A person's thread over several networks: named under the title, so it is clear it is one. */
-    thread: PersonThread? = null
+    thread: PersonThread? = null,
+    /** "Léa is typing…" while someone is, in the chat's colour, in place of the subtitle. */
+    typing: String? = null
 ) {
     val title = header?.name ?: fallbackTitle.orEmpty()
     TopAppBar(
@@ -53,21 +59,24 @@ internal fun RoomTopBar(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (title.isNotEmpty()) MatrixAvatar(title, header?.avatar, 40.dp)
+                if (title.isNotEmpty()) MatrixAvatar(title, header?.avatar, 42.dp)
                 Column {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (thread != null && thread.chats.size > 1) {
-                        val networks = thread.chats.map { stringResource(sourceOf(it).label) }
-                        val joined = ListFormatter.getInstance().format(networks)
+                    val subtitle = typing ?: subtitleOf(header, thread)
+                    if (subtitle != null) {
+                        val tint = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
                         Text(
-                            text = stringResource(R.string.room_thread_subtitle, joined),
+                            text = subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (typing != null) FontWeight.SemiBold else null,
+                            color = if (typing != null) tint else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -82,6 +91,9 @@ internal fun RoomTopBar(
                     Icon(Symbols.Summarize, contentDescription = stringResource(R.string.summary_action))
                 }
             }
+            IconButton(onClick = onOpenDetails) {
+                Icon(Symbols.MoreVert, contentDescription = stringResource(R.string.room_action_details))
+            }
         },
         // Clear, so the room's tint shows through behind the title as well as the timeline.
         colors = TopAppBarDefaults.topAppBarColors(
@@ -89,4 +101,22 @@ internal fun RoomTopBar(
             scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     )
+}
+
+/**
+ * Under the name: the networks of a person's thread; else how many are in a group and where it
+ * is ("4 members · WhatsApp"); else, for a one-to-one chat, its network when it is bridged.
+ */
+@Composable
+private fun subtitleOf(room: RoomSummary?, thread: PersonThread?): String? {
+    if (thread != null && thread.chats.size > 1) {
+        val networks = thread.chats.map { stringResource(sourceOf(it).label) }
+        return stringResource(R.string.room_thread_subtitle, ListFormatter.getInstance().format(networks))
+    }
+    if (room == null) return null
+    val network = room.bridge?.let { stringResource(it.label) }
+    if (room.isDirect) return network
+    val count = room.memberCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    val members = pluralStringResource(R.plurals.details_members, count, count)
+    return listOfNotNull(members, network).joinToString(" · ")
 }

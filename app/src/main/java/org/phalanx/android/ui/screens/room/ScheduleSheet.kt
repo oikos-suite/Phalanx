@@ -4,153 +4,195 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.theme.Symbols
 
 /**
  * A time in the future: a few one-tap choices, or any date and time. When to send the message
- * being typed, or when to be reminded of one, as [title] says.
+ * being typed, or when to be reminded of one, as [title] says; [preview] quotes what it is about.
+ * A tapped choice lights up and ticks before the sheet goes, so the pick is seen to land.
  */
 @Composable
 internal fun ScheduleSheet(
     exact: Boolean,
     onDismiss: () -> Unit,
     onPick: (Long) -> Unit,
-    @StringRes title: Int = R.string.schedule_title
+    @StringRes title: Int = R.string.schedule_title,
+    preview: String? = null
 ) {
     val zone = ZoneId.systemDefault()
     val now = ZonedDateTime.now(zone)
     var picking by remember { mutableStateOf(false) }
-    ModalSheet(onDismissRequest = onDismiss) {
-        Text(
-            text = stringResource(title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(start = 24.dp, bottom = 8.dp)
-        )
-        TimePreset.available(now).forEach { preset ->
-            Choice(preset.icon, stringResource(preset.label)) { onPick(preset.at(now)) }
+    var chosen by remember { mutableStateOf<TimePreset?>(null) }
+    LaunchedEffect(chosen) {
+        chosen?.let {
+            delay(SEEN_MILLIS)
+            onPick(it.at(now))
         }
-        Choice(Symbols.EditCalendar, stringResource(R.string.schedule_pick)) { picking = true }
-        if (!exact) ExactTimingRow()
-        Spacer(Modifier.height(16.dp))
+    }
+    ModalSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+            )
+            preview?.let {
+                Text(
+                    stringResource(R.string.transcript_quoted, it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimePreset.available(now).forEach { preset ->
+                    Choice(Symbols.Schedule, stringResource(preset.label), selected = preset == chosen) {
+                        if (chosen == null) chosen = preset
+                    }
+                }
+                Choice(Symbols.EditCalendar, stringResource(R.string.schedule_pick), selected = false) {
+                    picking = true
+                }
+            }
+            ExactTimingRow(exact)
+        }
     }
     if (picking) DateTimeDialog(onDismiss = { picking = false }, onPick = onPick)
 }
 
-private val TimePreset.icon: ImageVector
-    @Composable get() = when (this) {
-        TimePreset.InAnHour -> Symbols.Timer
-        TimePreset.Tonight -> Symbols.Bedtime
-        TimePreset.TomorrowMorning -> Symbols.WbSunny
-    }
-
+/** A 48dp outlined choice; picked, it fills with the primary container and a tick slides in. */
 @Composable
-private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(label) },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.clickable(onClick = onClick)
+private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
+    val container by animateColorAsState(
+        if (selected) colors.primaryContainer else Color.Transparent,
+        motion.defaultEffectsSpec()
     )
+    val ink by animateColorAsState(
+        if (selected) colors.onPrimaryContainer else colors.onSurface,
+        motion.defaultEffectsSpec()
+    )
+    val edge by animateColorAsState(
+        if (selected) colors.primaryContainer else colors.outlineVariant,
+        motion.defaultEffectsSpec()
+    )
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = container,
+        contentColor = ink,
+        border = BorderStroke(1.dp, edge),
+        modifier = Modifier.fillMaxWidth().height(48.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            AnimatedContent(
+                targetState = selected,
+                transitionSpec = {
+                    (scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()))
+                        .togetherWith(fadeOut(motion.fastEffectsSpec()))
+                }
+            ) { ticked ->
+                Icon(
+                    if (ticked) Symbols.Check else icon,
+                    contentDescription = null,
+                    tint = if (ticked) ink else colors.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+        }
+    }
 }
 
-/** Shown when the system only allows approximate alarms; one tap opens the switch that fixes it. */
+/**
+ * Whether the system lets the message leave on the minute. Android only grants exact alarms from
+ * its own settings, so the switch opens that page; before Android 12 they are always allowed.
+ */
 @Composable
-private fun ExactTimingRow() {
+private fun ExactTimingRow(exact: Boolean) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val context = LocalContext.current
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.schedule_exact)) },
-        supportingContent = { Text(stringResource(R.string.schedule_exact_summary)) },
-        leadingContent = { Icon(Symbols.AlarmOn, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.clickable {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                context.startActivity(
-                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())
+    fun open() {
+        context.startActivity(
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())
+        )
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp)
+            .toggleable(value = exact, role = Role.Switch, onValueChange = { open() })
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(
+                stringResource(R.string.schedule_exact),
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
+            )
+            if (!exact) {
+                Text(
+                    stringResource(R.string.schedule_exact_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-    )
-}
-
-/** A date, then a time; only future days can be chosen. */
-@Composable
-private fun DateTimeDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
-    val today = LocalDate.now()
-    val dateState = rememberDatePickerState(
-        initialSelectedDateMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isBefore(today)
-        }
-    )
-    var date by remember { mutableStateOf<LocalDate?>(null) }
-    val chosen = date
-    if (chosen == null) {
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                TextButton(onClick = {
-                    date = dateState.selectedDateMillis?.let {
-                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
-                }) { Text(stringResource(R.string.schedule_next)) }
-            },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
-        ) { DatePicker(dateState) }
-        return
+        Switch(checked = exact, onCheckedChange = null)
     }
-    val next = LocalTime.now().plusHours(1)
-    val timeState = rememberTimePickerState(initialHour = next.hour, initialMinute = 0)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.schedule_pick)) },
-        text = { TimePicker(timeState) },
-        confirmButton = {
-            TextButton(onClick = {
-                val at = chosen.atTime(timeState.hour, timeState.minute).atZone(ZoneId.systemDefault())
-                // A time already past today means the user wants it now rather than never.
-                onPick(maxOf(at.millis(), System.currentTimeMillis()))
-                onDismiss()
-            }) { Text(stringResource(R.string.schedule_action)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
-    )
 }
 
-private fun ZonedDateTime.millis(): Long = toInstant().toEpochMilli()
+// Long enough to see the choice light up and tick before the sheet goes.
+private const val SEEN_MILLIS = 280L

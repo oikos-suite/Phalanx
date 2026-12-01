@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.room
 
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -39,7 +43,7 @@ import org.phalanx.android.ui.theme.Symbols
 private val ReplyThreshold = 64.dp
 private val RevealWidth = 72.dp
 private const val RESISTANCE = 0.6f
-private const val MIN_ICON_SCALE = 0.6f
+private const val MIN_ICON_SCALE = 0.4f
 
 /** How far the whole conversation is dragged left to show message times; shared by every row. */
 @Stable
@@ -113,16 +117,20 @@ internal fun MessageSwipe(
     ) {
         val replyProgress = (reply / threshold).coerceIn(0f, 1f)
         val revealProgress = (-reveal.offset / revealWidth).coerceIn(0f, 1f)
-        Icon(
-            Symbols.Reply,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+        // A round badge in the chat's colour grows in under the finger as the reply comes due.
+        val tint = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = 8.dp)
+                .padding(start = 4.dp)
                 .alpha(replyProgress)
                 .scale(MIN_ICON_SCALE + (1f - MIN_ICON_SCALE) * replyProgress)
-        )
+                .size(36.dp)
+                .background(tint, CircleShape)
+        ) {
+            Icon(Symbols.Reply, contentDescription = null, tint = inkOn(tint), modifier = Modifier.size(18.dp))
+        }
         Box(Modifier.offset { IntOffset((reply + reveal.offset).roundToInt(), 0) }) { content() }
         Text(
             text = time,

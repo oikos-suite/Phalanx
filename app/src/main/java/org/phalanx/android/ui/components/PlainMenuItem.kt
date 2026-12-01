@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -29,7 +30,9 @@ internal fun PlainMenuItem(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
     height: Dp = 48.dp,
-    inset: Dp = 24.dp
+    inset: Dp = 24.dp,
+    iconSize: Dp = 22.dp,
+    style: TextStyle = MaterialTheme.typography.bodyLarge
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -40,7 +43,7 @@ internal fun PlainMenuItem(
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = inset)
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = tint)
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
+        Text(label, style = style, fontWeight = FontWeight.SemiBold, color = tint)
     }
 }

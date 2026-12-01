@@ -6,17 +6,18 @@ import android.media.MediaPlayer
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.IOException
 import kotlinx.coroutines.delay
@@ -52,8 +55,6 @@ private const val FLAT_LEVEL = 0.25f
 @Composable
 internal fun AudioContent(
     entryId: String,
-    /** What its transcript is kept under: the event, which outlives this timeline item. */
-    transcriptKey: String,
     body: MessageBody.Audio,
     resolve: suspend (MediaRef, String, String?) -> Uri?,
     modifier: Modifier = Modifier
@@ -103,10 +104,7 @@ internal fun AudioContent(
         }
     }
 
-    Column(modifier) {
-        AudioPlayerRow(::toggle, loading, playing, progress, body)
-        AudioTranscript(transcriptKey, body)
-    }
+    AudioPlayerRow(::toggle, loading, playing, progress, body, modifier)
 }
 
 @Composable
@@ -115,18 +113,25 @@ private fun AudioPlayerRow(
     loading: Boolean,
     playing: Boolean,
     progress: Float,
-    body: MessageBody.Audio
+    body: MessageBody.Audio,
+    modifier: Modifier
 ) {
+    // The bubble's ink fills the play disc, and the bubble's colour cuts the icon out of it.
+    val ink = LocalContentColor.current
+    val ground = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
     Row(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+        modifier = modifier.padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FilledTonalIconButton(onClick = onToggle) {
-            when {
-                loading -> LoadingIndicator(Modifier.size(24.dp))
-                playing -> Icon(Symbols.Pause, contentDescription = stringResource(R.string.timeline_pause))
-                else -> Icon(Symbols.PlayArrow, contentDescription = stringResource(R.string.timeline_play))
+        Surface(onClick = onToggle, shape = CircleShape, color = ink, contentColor = ground) {
+            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                val icon = Modifier.size(18.dp)
+                when {
+                    loading -> LoadingIndicator(icon, color = ground)
+                    playing -> Icon(Symbols.Pause, stringResource(R.string.timeline_pause), icon)
+                    else -> Icon(Symbols.PlayArrow, stringResource(R.string.timeline_play), icon)
+                }
             }
         }
         // Every audio message gets the same bars; senders that include no waveform get a flat one,
@@ -134,10 +139,11 @@ private fun AudioPlayerRow(
         val bars = remember(body.waveform) {
             body.waveform?.takeIf { it.isNotEmpty() }?.let { downsample(it, BARS) } ?: List(BARS) { FLAT_LEVEL }
         }
-        Waveform(bars, progress, Modifier.width(140.dp).height(32.dp))
+        Waveform(bars, progress, Modifier.width(140.dp).height(22.dp))
         Text(
             text = body.durationMillis?.let(::formatDuration) ?: stringResource(kindLabel(body)),
-            style = MaterialTheme.typography.labelMedium
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold
         )
     }
 }
