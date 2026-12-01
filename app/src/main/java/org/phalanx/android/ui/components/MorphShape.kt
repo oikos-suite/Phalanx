@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.util.lerp
 import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 
@@ -32,7 +31,7 @@ internal fun rememberMorphShape(): Shape {
     val from = Forms[step]
     val to = Forms[(step + 1) % Forms.size]
     val t = FastOutSlowInEasing.transform(at - step)
-    fun corner(i: Int) = lerp(from[i].toFloat(), to[i].toFloat(), t).toInt()
+    fun corner(i: Int) = (from[i] + (to[i] - from[i]) * t).toInt()
     return RoundedCornerShape(
         topStartPercent = corner(TOP_START),
         topEndPercent = corner(TOP_END),
