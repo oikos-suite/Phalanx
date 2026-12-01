@@ -128,8 +128,9 @@ fun RoomScreen(
 
     val ready = state as? RoomUiState.Ready
     val prefs = settings?.timelinePrefs() ?: TimelinePrefs()
-    val tint = rememberRoomTint(header?.avatar, header?.name ?: ready?.title.orEmpty())
-    CompositionLocalProvider(LocalRoomTint provides tint) {
+    val chatTheme by hiltViewModel<ChatThemeViewModel>().theme.collectAsStateWithLifecycle()
+    val tint = chatTint(rememberRoomTint(header?.avatar, header?.name ?: ready?.title.orEmpty()), chatTheme)
+    CompositionLocalProvider(LocalRoomTint provides tint, LocalChatTheme provides chatTheme) {
         Scaffold(
             modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
             containerColor = Color.Transparent,

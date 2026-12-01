@@ -49,7 +49,9 @@ import org.phalanx.android.ui.components.ScrollHairline
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.screens.room.ChatThemeViewModel
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
+import org.phalanx.android.ui.screens.room.chatTint
 import org.phalanx.android.ui.screens.room.rememberRoomTint
 import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
@@ -103,7 +105,9 @@ fun RoomDetailsScreen(
     val translator: RoomTranslateViewModel = hiltViewModel()
     val translation by translator.state.collectAsStateWithLifecycle()
     // The chat's own colour washes down from the top, as it does in the chat itself.
-    val tint = rememberRoomTint(room?.avatar, room?.name.orEmpty())
+    val avatarTint = rememberRoomTint(room?.avatar, room?.name.orEmpty())
+    val chatTheme by hiltViewModel<ChatThemeViewModel>().theme.collectAsStateWithLifecycle()
+    val tint = chatTint(avatarTint, chatTheme)
     Scaffold(
         modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
         containerColor = Color.Transparent,
@@ -168,6 +172,7 @@ fun RoomDetailsScreen(
             }
             item { AlsoOnSection(onOpenRoom) }
             item { DetailsNotifySection(current.notifyMode, viewModel::setNotifyMode) }
+            item { ChatThemeSection(avatarTint) }
             mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
             membersSection(members, showAllMembers) { showAllMembers = true }
             item { DetailsPrivacySection(prefs, viewModel) }
