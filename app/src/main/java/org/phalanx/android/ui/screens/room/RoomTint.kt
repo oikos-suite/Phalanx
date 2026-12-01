@@ -89,20 +89,12 @@ internal fun dominantColor(pixels: IntArray): Int? {
     val green = FloatArray(HUE_BUCKETS)
     val blue = FloatArray(HUE_BUCKETS)
     for (pixel in pixels) {
-        if (pixel ushr ALPHA_SHIFT < OPAQUE_ENOUGH) continue
-        val r = (pixel shr RED_SHIFT and BYTE) / MAX_CHANNEL
-        val g = (pixel shr GREEN_SHIFT and BYTE) / MAX_CHANNEL
-        val b = (pixel and BYTE) / MAX_CHANNEL
-        val max = maxOf(r, g, b)
-        val min = minOf(r, g, b)
-        val saturation = if (max == 0f) 0f else (max - min) / max
-        if (saturation < MIN_SATURATION || max < MIN_VALUE) continue
-        val bucket = (hueOf(r, g, b, max, min) / FULL_HUE * HUE_BUCKETS).toInt().coerceIn(0, HUE_BUCKETS - 1)
-        val w = saturation * max
-        weight[bucket] += w
-        red[bucket] += r * w
-        green[bucket] += g * w
-        blue[bucket] += b * w
+        val vivid = vividness(pixel) ?: continue
+        val bucket = (vivid.hue / FULL_HUE * HUE_BUCKETS).toInt().coerceIn(0, HUE_BUCKETS - 1)
+        weight[bucket] += vivid.weight
+        red[bucket] += vivid.r * vivid.weight
+        green[bucket] += vivid.g * vivid.weight
+        blue[bucket] += vivid.b * vivid.weight
     }
     val best = weight.indices.maxBy { weight[it] }
     val total = weight[best]
@@ -114,6 +106,20 @@ internal fun dominantColor(pixels: IntArray): Int? {
             ((green[best] / total * MAX_CHANNEL).toInt() shl GREEN_SHIFT) or
             (blue[best] / total * MAX_CHANNEL).toInt()
     }
+}
+
+/** A pixel's channels (0 to 1), hue, and how much it counts; null when it is clear, grey or dark. */
+private class Vivid(val r: Float, val g: Float, val b: Float, val hue: Float, val weight: Float)
+
+private fun vividness(pixel: Int): Vivid? {
+    val r = (pixel shr RED_SHIFT and BYTE) / MAX_CHANNEL
+    val g = (pixel shr GREEN_SHIFT and BYTE) / MAX_CHANNEL
+    val b = (pixel and BYTE) / MAX_CHANNEL
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val saturation = if (max == 0f) 0f else (max - min) / max
+    val counts = pixel ushr ALPHA_SHIFT >= OPAQUE_ENOUGH && saturation >= MIN_SATURATION && max >= MIN_VALUE
+    return if (counts) Vivid(r, g, b, hueOf(r, g, b, max, min), saturation * max) else null
 }
 
 private fun hueOf(r: Float, g: Float, b: Float, max: Float, min: Float): Float {
