@@ -60,14 +60,14 @@ fun AccountScreen(
     }
     val scroll = rememberScrollState()
     OpenBrowser(state.browserUrl, viewModel::onBrowserOpened)
+    // The face's own colour washes down behind it, as a chat's does behind its title.
+    val wash = profile?.let { avatarTone(it.label) } ?: MaterialTheme.colorScheme.primary
     Scaffold(
-        // The face's own colour washes down behind it, as a chat's does behind its title.
-        modifier = Modifier
-            .background(MaterialTheme.colorScheme.surface)
-            .roomTint(profile?.let { avatarTone(it.label) } ?: MaterialTheme.colorScheme.primary),
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash),
         containerColor = Color.Transparent,
         topBar = {
-            Column {
+            // The bar paints the same ground and wash, so the page scrolls under it, not through it.
+            Column(Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash)) {
                 TopAppBar(
                     title = {
                         Text(

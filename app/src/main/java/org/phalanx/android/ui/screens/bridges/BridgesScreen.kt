@@ -1,5 +1,6 @@
 package org.phalanx.android.ui.screens.bridges
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,9 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -142,7 +145,7 @@ private fun BridgeRow(
         },
         shape = shape,
         modifier = modifier,
-        leading = { LetterTile(title.take(1), toneOf(status.network)) },
+        leading = { LogoTile(logoOf(status.network), toneOf(status.network)) },
         trailing = when {
             status !is BridgeStatus.Available -> null
             connecting == status.network -> { { LoadingIndicator(Modifier.size(32.dp)) } }
@@ -178,14 +181,25 @@ private fun BridgeRow(
     )
 }
 
-/** The network's initial in white on its own colour, so each reads at a glance. */
+/** The network's own logo in white on its own colour, so each reads at a glance. */
 @Composable
-private fun LetterTile(letter: String, tone: Color) {
+private fun LogoTile(@DrawableRes logo: Int, tone: Color) {
     Surface(shape = AvatarShape, color = tone, contentColor = Color.White) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-            Text(letter, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+            Icon(ImageVector.vectorResource(logo), contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }
+}
+
+/** Simple Icons' monochrome logos (CC0), the same the chat list shows for a network. */
+@DrawableRes
+private fun logoOf(network: BridgeNetwork): Int = when (network) {
+    BridgeNetwork.WhatsApp -> R.drawable.brand_whatsapp
+    BridgeNetwork.Discord -> R.drawable.brand_discord
+    BridgeNetwork.Instagram -> R.drawable.brand_instagram
+    BridgeNetwork.Messenger -> R.drawable.brand_messenger
+    BridgeNetwork.Telegram -> R.drawable.brand_telegram
+    BridgeNetwork.Signal -> R.drawable.brand_signal
 }
 
 private fun toneOf(network: BridgeNetwork): Color = when (network) {

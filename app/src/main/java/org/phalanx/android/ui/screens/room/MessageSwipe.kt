@@ -5,7 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -41,7 +43,7 @@ import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 private val ReplyThreshold = 64.dp
-private val RevealWidth = 72.dp
+private val RevealWidth = 80.dp
 private const val RESISTANCE = 0.6f
 private const val MIN_ICON_SCALE = 0.4f
 
@@ -56,7 +58,7 @@ internal val LocalTimestampReveal = staticCompositionLocalOf { TimestampReveal()
 /**
  * A message row's horizontal gestures, in one place so they never fight: dragging right replies
  * (past [ReplyThreshold], with a haptic tick) and springs back; dragging left shows every row's
- * [time], as in Google Messages, and stays open once dragged past half way, until dragged back.
+ * [time] and [status], as in Google Messages, and stays open once dragged past half way, until dragged back.
  * Every row slides over, so a wide bubble can never sit under its time.
  */
 @Composable
@@ -65,6 +67,8 @@ internal fun MessageSwipe(
     canReply: Boolean,
     onReply: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Shown after [time] once revealed, such as whether an own message was read. */
+    status: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val reveal = LocalTimestampReveal.current
@@ -132,17 +136,23 @@ internal fun MessageSwipe(
             Icon(Symbols.Reply, contentDescription = null, tint = inkOn(tint), modifier = Modifier.size(18.dp))
         }
         Box(Modifier.offset { IntOffset((reply + reveal.offset).roundToInt(), 0) }) { content() }
-        Text(
-            text = time,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            textAlign = TextAlign.End,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .width(RevealWidth)
                 .offset { IntOffset((revealWidth + reveal.offset).roundToInt(), 0) }
                 .alpha(revealProgress)
-        )
+        ) {
+            Text(
+                text = time,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                textAlign = TextAlign.End
+            )
+            status?.invoke()
+        }
     }
 }

@@ -45,7 +45,7 @@ jobs:
           echo "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75  ktlint" | sha256sum -c -
           chmod +x ktlint
           # The llama.cpp submodule ships its own Kotlin samples, which aren't ours to restyle.
-          ./ktlint --relative "app/src/**/*.kt" '!app/src/main/cpp/**'
+          ./ktlint --relative "app/src/**/*.kt" "baselineprofile/src/**/*.kt" '!app/src/main/cpp/**'
 
       # llama.cpp is the slowest part of the build: ccache reuses its objects across runs. CMake
       # picks the launcher up from these variables, which Gradle passes through to it.
@@ -74,7 +74,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew :app:detekt :app:testDebugUnitTest :app:koverVerifyDebug :app:lintDebug \
-            :app:assembleDebug --continue 2>&1 | tee gradle.log || {
+            :app:assembleDebug :baselineprofile:compileDebugKotlin --continue 2>&1 | tee gradle.log || {
             report=app/build/reports/lint-results-debug.txt
             if [ -f "$report" ]; then
               echo "=== $report ==="

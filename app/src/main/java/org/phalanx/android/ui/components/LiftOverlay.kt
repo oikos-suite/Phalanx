@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -101,6 +102,9 @@ internal fun <T : Any> LiftOverlay(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    // The stage covers the scrim, so a tap on its empty space closes the menu too;
+                    // the bubble, reactions and actions take their own taps first.
+                    .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
                     .windowInsetsPadding(if (sheet == null) WindowInsets.systemBars else WindowInsets.statusBars)
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
             ) {

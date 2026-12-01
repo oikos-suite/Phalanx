@@ -16,6 +16,13 @@ internal fun readsAs(text: String, language: String, other: String): Boolean {
     return theirs.isNotEmpty() && hits >= MIN_HITS && hits > against
 }
 
+/**
+ * Whether [text] reads as [language] rather than any other language listed here: a message already
+ * in the user's own language has nothing to translate. False when unsure, so translating stays offered.
+ */
+internal fun readsOnlyAs(text: String, language: String): Boolean =
+    language in COMMON_WORDS && COMMON_WORDS.keys.filter { it != language }.all { readsAs(text, language, it) }
+
 private val WORD = Regex("\\p{L}+(?:'\\p{L}+)?")
 private const val MIN_HITS = 1
 

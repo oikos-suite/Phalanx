@@ -431,6 +431,8 @@
     <string name="reminders_cancel">Annuler le rappel</string>
     <string name="action_bookmark">Ajouter aux favoris</string>
     <string name="action_unbookmark">Retirer des favoris</string>
+    <string name="action_copy_short">Copier</string>
+    <string name="action_bookmark_short">Favori</string>
     <string name="bookmark_failed">Impossible de mettre à jour vos favoris. Vérifiez votre connexion et réessayez.</string>
     <string name="bookmarks_title">Favoris</string>
     <string name="bookmarks_empty">Aucun favori pour l’instant. Enregistrez un message depuis son menu pour le retrouver ici, sur tous vos appareils.</string>
@@ -818,4 +820,21 @@
     <string name="profile_mention">Mentionner</string>
     <string name="profile_copy_their_id">Copier son identifiant Matrix</string>
     <string name="profile_close">Fermer le profil</string>
+    <string name="room_search_hint">Rechercher dans la conversation</string>
+    <string name="room_search_clear">Effacer</string>
+    <string name="room_search_scope">Cherche dans les messages vus sur ce téléphone, chiffrés compris. Rien ne quitte le téléphone.</string>
+    <string name="room_search_none">Aucun message ne correspond</string>
+    <string name="chat_theme_title">Thème</string>
+    <string name="chat_theme_auto">Avatar</string>
+    <string name="chat_theme_failed">Le thème n’a pas pu être enregistré</string>
+    <string name="chat_theme_sunset">Coucher de soleil</string>
+    <string name="chat_theme_ocean">Océan</string>
+    <string name="chat_theme_forest">Forêt</string>
+    <string name="chat_theme_lavender">Lavande</string>
+    <string name="chat_theme_citrus">Agrumes</string>
+    <string name="chat_theme_berry">Baies</string>
+    <string name="chat_theme_aurora">Aurore</string>
+    <string name="chat_theme_candy">Bonbon</string>
+    <string name="chat_theme_midnight">Minuit</string>
+    <string name="chat_theme_graphite">Graphite</string>
 </resources>

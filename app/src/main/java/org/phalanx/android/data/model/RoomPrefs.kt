@@ -16,5 +16,7 @@ data class RoomPrefs(
      * view, such as "en-fr" (see [org.phalanx.android.core.ai.translation.LanguagePair.key]);
      * null leaves them as they are.
      */
-    val translatePair: String? = null
+    val translatePair: String? = null,
+    /** The chat theme picked for the room, by its key; null wears the colour of the room's avatar. */
+    val theme: String? = null
 )

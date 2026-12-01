@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -19,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
+import org.phalanx.android.core.ai.translation.readsOnlyAs
 import org.phalanx.android.core.format.FoundEntity
 import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.CustomEmote
@@ -60,6 +62,7 @@ internal fun MessageMenu(
         state?.transcript?.text?.takeIf { it.isNotBlank() }
     }
     val aiOn = settings?.aiSummaries == true
+    val language = LocalConfiguration.current.locales[0].language
     val offlinePairs by assist.pairs.collectAsStateWithLifecycle()
     val emotes by produceState(emptyList<CustomEmote>(), message != null) {
         if (message != null) value = viewModel.emotes()
@@ -116,7 +119,9 @@ internal fun MessageMenu(
                             liftedText?.let(::copy)
                             viewModel.notify(R.string.text_copied, NoticeKind.Done)
                         },
-                        onTranslate = readable?.takeIf { aiOn || offlinePairs.isNotEmpty() }
+                        // Not offered for a message already in the phone's language.
+                        onTranslate = readable
+                            ?.takeIf { (aiOn || offlinePairs.isNotEmpty()) && !readsOnlyAs(it, language) }
                             ?.let { then { assist.translate(it) } },
                         onSummarize = readable?.takeIf { aiOn && it.length >= AssistViewModel.LONG_MESSAGE_CHARS }
                             ?.let { then { assist.summarize(it) } },
