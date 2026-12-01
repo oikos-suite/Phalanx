@@ -43,6 +43,7 @@ internal fun RoomTopBar(
     onOpenDetails: () -> Unit,
     /** Null hides the button: summaries are off in settings. */
     onSummarize: (() -> Unit)?,
+    onSearch: () -> Unit,
     /** A person's thread over several networks: named under the title, so it is clear it is one. */
     thread: PersonThread? = null,
     /** "Léa is typing…" while someone is, in the chat's colour, in place of the subtitle. */
@@ -95,6 +96,9 @@ internal fun RoomTopBar(
                 IconButton(onClick = onSummarize) {
                     Icon(Symbols.Summarize, contentDescription = stringResource(R.string.summary_action))
                 }
+            }
+            IconButton(onClick = onSearch) {
+                Icon(Symbols.Search, contentDescription = stringResource(R.string.room_search_hint))
             }
             IconButton(onClick = onOpenDetails) {
                 Icon(Symbols.MoreVert, contentDescription = stringResource(R.string.room_action_details))

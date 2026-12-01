@@ -821,4 +821,8 @@
     <string name="profile_mention">Mention</string>
     <string name="profile_copy_their_id">Copy their Matrix ID</string>
     <string name="profile_close">Close the profile</string>
+    <string name="room_search_hint">Search in this conversation</string>
+    <string name="room_search_clear">Clear</string>
+    <string name="room_search_scope">Searches the messages this phone has seen, encrypted ones included. Nothing leaves the phone.</string>
+    <string name="room_search_none">No message matches</string>
 </resources>

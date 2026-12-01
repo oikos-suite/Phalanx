@@ -818,4 +818,8 @@
     <string name="profile_mention">Mentionner</string>
     <string name="profile_copy_their_id">Copier son identifiant Matrix</string>
     <string name="profile_close">Fermer le profil</string>
+    <string name="room_search_hint">Rechercher dans la conversation</string>
+    <string name="room_search_clear">Effacer</string>
+    <string name="room_search_scope">Cherche dans les messages vus sur ce téléphone, chiffrés compris. Rien ne quitte le téléphone.</string>
+    <string name="room_search_none">Aucun message ne correspond</string>
 </resources>
