@@ -72,7 +72,7 @@ class RoomSearchViewModel @Inject constructor(private val searches: SearchReposi
             launch {
                 results.collect { found ->
                     val wanted = mutableQuery.value.isNotBlank() && found.hits.size < SCREENFUL
-                    if (wanted && !found.loading && !found.endReached && !found.failed) loadMore()
+                    if (wanted && found.canReadOn) loadMore()
                 }
             }
             search.value = searches.open()
@@ -110,3 +110,7 @@ class RoomSearchViewModel @Inject constructor(private val searches: SearchReposi
         const val SCREENFUL = 12
     }
 }
+
+/** Nothing in flight, nothing failed, and the index has more: another page can be asked for. */
+private val RoomSearchResults.canReadOn: Boolean
+    get() = !loading && !endReached && !failed
