@@ -38,7 +38,9 @@ internal fun RoomList(
     onLongClick: (RoomSummary) -> Unit,
     liftedId: String? = null,
     onToggleRead: (RoomSummary) -> Unit = {},
-    onToggleArchived: (RoomSummary) -> Unit = {}
+    onToggleArchived: (RoomSummary) -> Unit = {},
+    /** Null outside Focus mode. */
+    focus: FocusActions? = null
 ) {
     // A new tab or chip is a new list: it starts at the top and its rows rise in again, in order.
     key(state.filter, state.source) {
@@ -53,7 +55,8 @@ internal fun RoomList(
             onLongClick,
             liftedId,
             onToggleRead,
-            onToggleArchived
+            onToggleArchived,
+            focus
         )
     }
 }
@@ -70,11 +73,21 @@ private fun RoomListBody(
     onLongClick: (RoomSummary) -> Unit,
     liftedId: String?,
     onToggleRead: (RoomSummary) -> Unit,
-    onToggleArchived: (RoomSummary) -> Unit
+    onToggleArchived: (RoomSummary) -> Unit,
+    focus: FocusActions?
 ) {
     val motion = MaterialTheme.motionScheme
     val rooms = state.rooms
     val rail = remember(rooms) { railRooms(rooms) }
+    // In Focus mode the chats waiting on an answer leave the list for the deck above it.
+    val focusing = focus != null && state.filter == RoomFilter.All
+    val deck = remember(rooms, focus?.later, focusing) {
+        if (focusing) focusDeck(rooms, focus?.later.orEmpty()) else emptyList()
+    }
+    val listed = remember(rooms, deck) {
+        val waiting = deck.mapTo(HashSet()) { it.id }
+        rooms.filterNot { it.id in waiting }
+    }
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
     var intro by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
@@ -101,7 +114,20 @@ private fun RoomListBody(
                 )
             }
         }
-        if (state.filter == RoomFilter.All && rail.isNotEmpty()) {
+        if (focus != null && focusing) {
+            item(key = FOCUS_KEY, contentType = FOCUS_KEY) {
+                FocusDeck(
+                    deck,
+                    focus,
+                    onOpenRoom,
+                    Modifier.padding(bottom = 16.dp).animateItem(
+                        fadeInSpec = motion.defaultEffectsSpec(),
+                        placementSpec = motion.defaultSpatialSpec(),
+                        fadeOutSpec = motion.defaultEffectsSpec()
+                    )
+                )
+            }
+        } else if (state.filter == RoomFilter.All && rail.isNotEmpty()) {
             item(key = RAIL_KEY, contentType = RAIL_KEY) {
                 FavouritesRail(
                     rail,
@@ -117,6 +143,20 @@ private fun RoomListBody(
         }
         item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
             RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 6.dp))
+        }
+        if (focusing && deck.isNotEmpty() && listed.isNotEmpty()) {
+            item(key = CALM_KEY, contentType = CALM_KEY) {
+                Text(
+                    text = stringResource(R.string.focus_calm),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp).animateItem(
+                        fadeInSpec = motion.defaultEffectsSpec(),
+                        placementSpec = motion.defaultSpatialSpec(),
+                        fadeOutSpec = motion.defaultEffectsSpec()
+                    )
+                )
+            }
         }
         if (rooms.isEmpty()) {
             item(key = EMPTY_KEY, contentType = EMPTY_KEY) {
@@ -139,7 +179,7 @@ private fun RoomListBody(
                 )
             }
         }
-        itemsIndexed(rooms, key = { _, room -> room.id }, contentType = { _, _ -> ROOM_ROW }) { index, room ->
+        itemsIndexed(listed, key = { _, room -> room.id }, contentType = { _, _ -> ROOM_ROW }) { index, room ->
             RowSwipe(
                 start = readSwipe(room, onToggleRead),
                 end = archiveSwipe(room, onToggleArchived),
@@ -175,6 +215,8 @@ private fun RoomListBody(
 private const val ROOM_ROW = 0
 private const val FILTERS_KEY = "filters"
 private const val RAIL_KEY = "favourites_rail"
+private const val FOCUS_KEY = "focus_deck"
+private const val CALM_KEY = "focus_calm"
 private const val CATCH_UP_KEY = "catch_up"
 private const val EMPTY_KEY = "empty"
 private const val INTRO_MILLIS = 600L

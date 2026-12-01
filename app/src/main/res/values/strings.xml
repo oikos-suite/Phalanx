@@ -30,6 +30,17 @@
     <string name="roomlist_swipe_unarchive">Unarchive</string>
     <string name="roomlist_swipe_read">Read</string>
     <string name="roomlist_swipe_unread">Unread</string>
+    <string name="focus_mode_on">Focus mode</string>
+    <string name="focus_mode_off">Leave Focus mode</string>
+    <string name="focus_clear">Nothing waits for an answer</string>
+    <plurals name="focus_waiting">
+        <item quantity="one">%d chat waits for you</item>
+        <item quantity="other">%d chats wait for you</item>
+    </plurals>
+    <string name="focus_read">Read</string>
+    <string name="focus_later">Later</string>
+    <string name="focus_open">Open</string>
+    <string name="focus_calm">Quiet</string>
     <string name="roomlist_offline">Offline · tap to retry</string>
     <string name="roomlist_outgoing_line">%1$s · %2$s</string>
     <string name="roomlist_outgoing_waiting">Waiting for connection</string>
