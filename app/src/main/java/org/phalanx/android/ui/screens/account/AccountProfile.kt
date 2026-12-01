@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -23,14 +24,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -49,12 +48,12 @@ import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.CopyIdChip
-import org.phalanx.android.ui.components.HaloAvatar
 import org.phalanx.android.ui.components.InitialAvatar
+import org.phalanx.android.ui.components.rememberMorphShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The account's face: the photo on its halo, the name, edited where it stands, and the Matrix ID,
+ * The account's face: the photo, slowly changing shape, the name, edited where it stands, and the Matrix ID,
  * which copies itself. Tapping the photo picks a new one; the camera badge says so.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -77,33 +76,32 @@ internal fun ProfileHeader(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(
-            Modifier.clickable(
-                enabled = !state.avatarBusy,
-                onClickLabel = stringResource(R.string.account_photo_change),
-                onClick = onPickPhoto
-            )
-        ) {
-            HaloAvatar(haloSize = 148.dp, halo = colors.primaryContainer) {
-                InitialAvatar(
-                    name = profile.label,
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    size = 108.dp,
-                    container = colors.primary,
-                    content = colors.onPrimary,
-                    image = avatar,
-                    textStyle = MaterialTheme.typography.displaySmall
+            Modifier
+                .padding(bottom = 4.dp)
+                .clickable(
+                    enabled = !state.avatarBusy,
+                    onClickLabel = stringResource(R.string.account_photo_change),
+                    onClick = onPickPhoto
                 )
-                if (state.avatarBusy) LoadingIndicator(Modifier.size(48.dp))
-            }
+        ) {
+            // The face slowly changes shape, as the page's one living thing.
+            InitialAvatar(
+                name = profile.label,
+                size = 112.dp,
+                shape = rememberMorphShape(),
+                image = avatar,
+                textStyle = MaterialTheme.typography.displaySmall
+            )
+            if (state.avatarBusy) LoadingIndicator(Modifier.align(Alignment.Center).size(48.dp))
             Surface(
                 shape = CircleShape,
                 color = colors.primary,
                 contentColor = colors.onPrimary,
                 border = BorderStroke(3.dp, colors.surface),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 10.dp).size(38.dp)
+                modifier = Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(40.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Symbols.PhotoCamera, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Symbols.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -125,7 +123,7 @@ internal fun ProfileHeader(
         } else {
             NameEditor(draft, state.savingName, state.nameFailed, onNameChange, onSaveName, onCancelName)
         }
-        CopyIdChip(profile.userId, stringResource(R.string.account_copy_id), outlined = true)
+        CopyIdChip(profile.userId, stringResource(R.string.account_copy_id))
     }
 }
 
@@ -150,9 +148,9 @@ private fun NameButton(profile: AccountProfile, onEdit: () -> Unit) {
         ) { name ->
             Text(
                 name,
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                lineHeight = 34.sp,
+                fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center
             )
         }

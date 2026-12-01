@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -21,10 +20,7 @@ internal fun AccountButton(label: String, avatar: ImageBitmap?, onClick: () -> U
     IconButton(onClick = onClick, modifier = Modifier.padding(end = 8.dp).size(48.dp)) {
         InitialAvatar(
             name = label,
-            shape = CircleShape,
             size = 40.dp,
-            container = MaterialTheme.colorScheme.secondaryContainer,
-            content = MaterialTheme.colorScheme.onSecondaryContainer,
             image = avatar,
             textStyle = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { contentDescription = description }

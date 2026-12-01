@@ -8,10 +8,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -33,14 +31,10 @@ internal fun CollapsedTitle(room: RoomSummary, shown: Boolean) {
         exit = fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { it / 2 }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val colors = MaterialTheme.colorScheme
             MatrixAvatar(
                 name = room.name,
                 media = room.avatar,
-                size = 32.dp,
-                shape = (if (room.isDirect) MaterialShapes.Cookie9Sided else MaterialShapes.Cookie4Sided).toShape(),
-                container = if (room.isDirect) colors.tertiaryContainer else colors.primaryContainer,
-                content = if (room.isDirect) colors.onTertiaryContainer else colors.onPrimaryContainer
+                size = 32.dp
             )
             Text(room.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

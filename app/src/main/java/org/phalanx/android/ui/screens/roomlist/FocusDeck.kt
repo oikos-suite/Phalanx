@@ -6,6 +6,8 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -73,17 +79,31 @@ internal fun FocusDeck(
 ) {
     val top = deck.firstOrNull()
     LaunchedEffect(top?.id) { top?.let { focus.onPeek(it.id) } }
+    // The buttons throw the top card as a fling would: 1 to the right (later), -1 to the left (read).
+    var thrown by remember(top?.id) { mutableIntStateOf(0) }
     val motion = MaterialTheme.motionScheme
     Column(modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            text = if (top == null) {
-                stringResource(R.string.focus_clear)
-            } else {
-                pluralStringResource(R.plurals.focus_waiting, deck.size, deck.size)
-            },
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold
-        )
+        // The count rolls over as a card leaves: the old line lifts away, the new one rises.
+        AnimatedContent(
+            targetState = deck.size,
+            transitionSpec = {
+                val enter = slideInVertically(motion.defaultSpatialSpec()) { it / 2 } +
+                    fadeIn(motion.defaultEffectsSpec())
+                val exit = slideOutVertically(motion.fastSpatialSpec()) { -it / 2 } +
+                    fadeOut(motion.fastEffectsSpec())
+                enter togetherWith exit
+            }
+        ) { waiting ->
+            Text(
+                text = if (waiting == 0) {
+                    stringResource(R.string.focus_clear)
+                } else {
+                    pluralStringResource(R.plurals.focus_waiting, waiting, waiting)
+                },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
         if (top == null) return@Column
         AnimatedContent(
             targetState = top,
@@ -99,15 +119,23 @@ internal fun FocusDeck(
                 FlingCard(
                     onFlingRight = { focus.onLater(room) },
                     onFlingLeft = { focus.onRead(room) },
-                    onClick = { onOpenRoom(room.id) }
-                ) { PeekCard(room, focus.lines) }
+                    onClick = { onOpenRoom(room.id) },
+                    thrown = if (room.id == top.id) thrown else 0
+                ) {
+                    PeekCard(
+                        room,
+                        focus.lines,
+                        subtitle = peekMeta(room),
+                        container = MaterialTheme.colorScheme.surfaceContainer
+                    )
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { focus.onLater(top) }) {
+            OutlinedButton(onClick = { thrown = 1 }) {
                 ButtonLabel(Symbols.Schedule, R.string.focus_later)
             }
-            FilledTonalButton(onClick = { focus.onRead(top) }) {
+            FilledTonalButton(onClick = { thrown = -1 }) {
                 ButtonLabel(Symbols.MarkChatRead, R.string.focus_read)
             }
             Button(onClick = { onOpenRoom(top.id) }) {

@@ -65,10 +65,9 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
     val pill = colors.primary
     LazyRow(
         state = listState,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
         contentPadding = PaddingValues(horizontal = TrackInset),
         modifier = Modifier
-            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
             .height(TrackHeight)
             .clip(CircleShape)
             .background(colors.surfaceContainer)
@@ -83,14 +82,20 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
                 )
             }
     ) {
+        // A few networks share the track evenly; more than that scroll at their own widths.
+        val even = sources.size <= EVEN_TABS
         items(sources, key = { it.source.toString() }) { count ->
-            NetworkTab(count, count.source == selected) { onSelect(count.source) }
+            NetworkTab(
+                count,
+                count.source == selected,
+                if (even) Modifier.fillParentMaxWidth(1f / sources.size) else Modifier
+            ) { onSelect(count.source) }
         }
     }
 }
 
 @Composable
-private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> Unit) {
+private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val content by animateColorAsState(
         if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
@@ -109,7 +114,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> U
         shape = CircleShape,
         color = Color.Transparent,
         contentColor = content,
-        modifier = Modifier
+        modifier = modifier
             .height(TrackHeight - TrackInset * 2)
             .semantics(mergeDescendants = true) {
                 role = Role.Tab
@@ -119,13 +124,14 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> U
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            modifier = Modifier.padding(horizontal = 12.dp)
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
             )
             if (unread > 0) TabCount(unread, isSelected)
         }
@@ -134,6 +140,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> U
 
 private val TrackHeight = 48.dp
 private val TrackInset = 4.dp
+private const val EVEN_TABS = 4
 
 @Composable
 private fun TabCount(unread: Int, isSelected: Boolean) {

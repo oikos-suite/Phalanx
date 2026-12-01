@@ -1,7 +1,9 @@
 package org.phalanx.android.ui.screens.settings
 
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,19 +20,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -38,18 +38,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
-import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.InitialAvatar
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.Symbols
 
 /** The settings home: who is signed in, then one row per page of settings. */
@@ -63,13 +65,13 @@ fun SettingsScreen(
 ) {
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val avatar by viewModel.avatar.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = { BackButton(onBack) },
+            ScreenTopBar(
+                title = stringResource(R.string.settings_title),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior
             )
         }
@@ -102,7 +104,6 @@ fun SettingsScreen(
                     pair.forEach { (index, category) ->
                         CategoryTile(
                             category,
-                            index,
                             onClick = { onOpenCategory(category) },
                             modifier = Modifier.weight(1f).fillMaxHeight().riseIn(stagger(index, step = TILE_STAGGER))
                         )
@@ -132,10 +133,7 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
         ) {
             InitialAvatar(
                 name = profile?.label.orEmpty(),
-                shape = MaterialShapes.Cookie9Sided.toShape(),
                 size = 72.dp,
-                container = colors.primary,
-                content = colors.onPrimary,
                 image = avatar,
                 textStyle = MaterialTheme.typography.headlineMedium
             )
@@ -164,14 +162,14 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
     }
 }
 
-private const val ACCENTS = 3
 private const val TILE_STAGGER = 40L
 private val TileGap = 10.dp
 
 /** One page of settings as a tile: its shape and accent, its name, and what it holds. */
 @Composable
-private fun CategoryTile(category: SettingsCategory, index: Int, onClick: () -> Unit, modifier: Modifier) {
+private fun CategoryTile(category: SettingsCategory, onClick: () -> Unit, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
@@ -180,10 +178,10 @@ private fun CategoryTile(category: SettingsCategory, index: Int, onClick: () -> 
         modifier = modifier.pressShrink(interaction, TILE_PRESSED_SCALE)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            CategoryIcon(category, index)
+            CategoryIcon(category, pressed)
             Text(
                 text = stringResource(category.title),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
                 fontWeight = FontWeight.Bold
             )
             Text(
@@ -199,22 +197,42 @@ private fun CategoryTile(category: SettingsCategory, index: Int, onClick: () -> 
 
 private const val TILE_PRESSED_SCALE = 0.95f
 
-/** Each page gets its own shape and accent, so the list scans by shape as much as by word. */
+/**
+ * Each page gets its own pastel, the icon on a rounded square in it; pressed, the square rounds
+ * further towards a circle, so the tile answers the finger.
+ */
 @Composable
-private fun CategoryIcon(category: SettingsCategory, index: Int) {
-    val colors = MaterialTheme.colorScheme
-    val shapes = listOf(
-        MaterialShapes.Cookie9Sided, MaterialShapes.Sunny, MaterialShapes.Pill,
-        MaterialShapes.Clover4Leaf, MaterialShapes.Cookie6Sided, MaterialShapes.Circle
+private fun CategoryIcon(category: SettingsCategory, pressed: Boolean) {
+    val round by animateIntAsState(
+        if (pressed) PRESSED_ROUND else REST_ROUND,
+        MaterialTheme.motionScheme.fastSpatialSpec()
     )
-    val (container, content) = when (index % ACCENTS) {
-        0 -> colors.primaryContainer to colors.onPrimaryContainer
-        1 -> colors.secondaryContainer to colors.onSecondaryContainer
-        else -> colors.tertiaryContainer to colors.onTertiaryContainer
-    }
-    Surface(shape = shapes[index % shapes.size].toShape(), color = container, contentColor = content) {
+    Surface(shape = RoundedCornerShape(percent = round), color = toneOf(category), contentColor = AvatarInk) {
         Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
             Icon(painterResource(category.icon), contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }
 }
+
+internal fun toneOf(category: SettingsCategory): Color = when (category) {
+    SettingsCategory.Security -> ToneSecurity
+    SettingsCategory.Notifications -> ToneNotifications
+    SettingsCategory.Appearance -> ToneAppearance
+    SettingsCategory.Conversations -> ToneConversations
+    SettingsCategory.Media -> ToneMedia
+    SettingsCategory.Privacy -> TonePrivacy
+    SettingsCategory.Ai -> ToneAi
+    SettingsCategory.About -> ToneAbout
+}
+
+private val ToneSecurity = Color(0xFFE6C77A)
+private val ToneNotifications = Color(0xFFF2A679)
+private val ToneAppearance = Color(0xFFB39DDB)
+private val ToneConversations = Color(0xFF8EC5E8)
+private val ToneMedia = Color(0xFF9FD3C7)
+private val TonePrivacy = Color(0xFFC5D98F)
+private val ToneAi = Color(0xFFE8A0B4)
+private val ToneAbout = Color(0xFFCFC5B4)
+
+private const val REST_ROUND = 40
+private const val PRESSED_ROUND = 50

@@ -2,22 +2,27 @@ package org.phalanx.android.ui.screens.room
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -31,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
@@ -51,12 +57,21 @@ internal fun Composer(
     dictating: Boolean,
     modifier: Modifier = Modifier,
     /** How many messages the draft goes out as, when a network splits it. */
-    parts: Int = 1
+    parts: Int = 1,
+    /** The "+" is open: the composer rises into a panel holding [tray]. */
+    attaching: Boolean = false,
+    tray: @Composable () -> Unit = {}
 ) {
     val motion = MaterialTheme.motionScheme
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) {
+    // On the chat's own background, until the "+" opens it into a panel of its own.
+    val ground by animateColorAsState(
+        if (attaching) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+        motion.defaultEffectsSpec()
+    )
+    Surface(color = ground, shape = PanelShape, modifier = modifier) {
         val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
         Column(Modifier.windowInsetsPadding(insets)) {
+            tray()
             AnimatedVisibility(
                 visible = scheduled.isNotEmpty(),
                 enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
@@ -109,27 +124,30 @@ internal fun Composer(
                         onDictate = actions.onDictateRecording.takeIf { canDictate }
                     )
                 } else {
-                    InputRow(state, actions, enterToSend, parts)
+                    InputRow(state, actions, enterToSend, parts, attaching)
                 }
             }
         }
     }
 }
 
-/** While a recording turns into text: the words land in the draft as they are written. */
+/** While a recording turns into text, a tag over the field: the words land in the draft as written. */
 @Composable
 private fun DictatingRow() {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        LoadingIndicator(Modifier.size(24.dp))
-        Text(
-            text = stringResource(R.string.composer_dictating),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+            Row(
+                modifier = Modifier.height(32.dp).padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LoadingIndicator(Modifier.size(18.dp))
+                Text(
+                    text = stringResource(R.string.composer_dictating),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
     }
 }
 
@@ -155,14 +173,20 @@ private fun ModeBanner(mode: ComposerMode, onCancel: () -> Unit) {
                 target.message.body
             ) to R.string.composer_edit_cancel
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // A card of its own over the chat's background, as the composer has none.
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)
         ) {
-            ReplyQuote(preview, Modifier.weight(1f))
-            IconButton(onClick = onCancel) {
-                Icon(Symbols.Close, contentDescription = stringResource(cancel))
+            Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                ReplyQuote(preview, Modifier.weight(1f))
+                IconButton(onClick = onCancel) {
+                    Icon(Symbols.Close, contentDescription = stringResource(cancel))
+                }
             }
         }
     }
 }
+
+private val PanelShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)

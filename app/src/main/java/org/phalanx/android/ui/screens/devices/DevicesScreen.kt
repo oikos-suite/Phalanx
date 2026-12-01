@@ -4,31 +4,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -47,7 +40,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Device
-import org.phalanx.android.ui.components.BackButton
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
@@ -58,13 +51,13 @@ import org.phalanx.android.ui.theme.Symbols
 @Composable
 fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.account_devices)) },
-                navigationIcon = { BackButton(onBack) },
+            ScreenTopBar(
+                title = stringResource(R.string.account_devices),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior
             )
         }
@@ -106,18 +99,33 @@ private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: 
         verticalArrangement = Arrangement.spacedBy(SegmentGap)
     ) {
         items(current, key = { it.id }) { device ->
-            CurrentDevice(device, Modifier.padding(bottom = 14.dp).listEntrance(0, intro))
+            CurrentDevice(device, Modifier.padding(top = 8.dp).listEntrance(0, intro))
+        }
+        if (others.isNotEmpty()) {
+            item(key = "others") {
+                Text(
+                    stringResource(R.string.devices_others),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 4.dp, top = 18.dp, bottom = 6.dp)
+                )
+            }
         }
         itemsIndexed(others, key = { _, device -> device.id }) { index, device ->
             SegmentedRow(
                 headline = device.name?.takeIf { it.isNotBlank() } ?: device.id,
                 supporting = deviceSummary(device),
                 shape = segmentedShape(index, others.size),
-                leading = { Icon(Symbols.Devices, contentDescription = null) },
+                leading = { IconTile(Symbols.Devices) },
                 // This device is signed out from the Account screen, which also cleans up locally.
                 trailing = {
                     IconButton(onClick = { onRemove(device) }) {
-                        Icon(Symbols.Logout, contentDescription = stringResource(R.string.devices_remove))
+                        Icon(
+                            Symbols.Logout,
+                            contentDescription = stringResource(R.string.devices_remove),
+                            tint = MaterialTheme.colorScheme.error
+                        )
                     }
                 },
                 modifier = Modifier
@@ -132,44 +140,8 @@ private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: 
     }
 }
 
-/** The phone in hand, on the accent colour so it reads apart from the sessions that can be ended. */
 @Composable
-private fun CurrentDevice(device: Device, modifier: Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(18.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = MaterialShapes.Cookie9Sided.toShape(),
-                color = colors.primary,
-                contentColor = colors.onPrimary
-            ) {
-                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-                    Icon(Symbols.PhonelinkLock, contentDescription = null)
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = device.name?.takeIf { it.isNotBlank() } ?: device.id,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(deviceSummary(device), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-@Composable
-private fun deviceSummary(device: Device): String {
+internal fun deviceSummary(device: Device): String {
     if (device.isCurrent) return stringResource(R.string.devices_this_device, device.id)
     val seen = device.lastSeenMillis?.let {
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)

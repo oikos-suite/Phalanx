@@ -35,7 +35,6 @@ internal fun DetailsTranslateSection(viewModel: RoomTranslateViewModel = hiltVie
         SwitchGroup(
             listOf(
                 SwitchSetting(
-                    Symbols.Translate,
                     R.string.details_auto_translate,
                     if (state.installed.isEmpty()) {
                         R.string.details_auto_translate_needs_pair

@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,8 +26,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bookmark
-import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.SavedMessageCard
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.Symbols
@@ -42,15 +41,15 @@ fun BookmarksScreen(
 ) {
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.bookmarks_title)) },
-                navigationIcon = { BackButton(onBack) },
+            ScreenTopBar(
+                title = stringResource(R.string.bookmarks_title),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior
             )
         }
@@ -87,13 +86,15 @@ fun BookmarksScreen(
             }
             itemsIndexed(bookmarks, key = { _, bookmark -> bookmark.eventId }) { index, bookmark ->
                 SavedMessageCard(
-                    place = placeOf(bookmark),
+                    face = bookmark.roomName.ifBlank { bookmark.senderName },
+                    place = bookmark.roomName.ifBlank { stringResource(R.string.bookmarks_title) },
                     text = bookmark.preview.ifBlank { stringResource(R.string.bookmarks_other_device) },
-                    meta = savedAt(bookmark),
+                    meta = listOf(bookmark.senderName, savedAt(bookmark)).filter { it.isNotBlank() }
+                        .joinToString(" ${stringResource(R.string.dot_separator)} "),
                     action = {
                         IconButton(onClick = { viewModel.remove(bookmark.eventId) }) {
                             Icon(
-                                Symbols.BookmarkFilled,
+                                Symbols.Star,
                                 contentDescription = stringResource(R.string.bookmarks_remove),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -114,12 +115,7 @@ fun BookmarksScreen(
     }
 }
 
-@Composable
-private fun placeOf(bookmark: Bookmark): String =
-    listOf(bookmark.roomName, bookmark.senderName).filter { it.isNotBlank() }.joinToString(" · ")
-        .ifEmpty { stringResource(R.string.bookmarks_title) }
-
 private fun savedAt(bookmark: Bookmark): String {
-    val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     return formatter.format(Instant.ofEpochMilli(bookmark.savedAtMillis).atZone(ZoneId.systemDefault()))
 }

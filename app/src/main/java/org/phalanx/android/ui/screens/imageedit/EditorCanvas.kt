@@ -31,7 +31,8 @@ import org.phalanx.android.core.media.Mark
 import org.phalanx.android.core.media.UnitPoint
 import org.phalanx.android.core.media.UnitRect
 
-private val HandleRadius = 9.dp
+private val BracketLength = 22.dp
+private val BracketWidth = 5.dp
 private val GrabSlop = 28.dp
 private const val DIM_ALPHA = 0.55f
 private const val INK_FRACTION = 0.012f
@@ -141,8 +142,15 @@ private fun DrawScope.drawCrop(crop: UnitRect, fit: Fit, showHandles: Boolean) {
     drawRect(dim, Offset(right, top), Size(fit.left + fit.width - right, bottom - top))
     if (!showHandles) return
     drawRect(Color.White, Offset(left, top), Size(right - left, bottom - top), style = Stroke(2.dp.toPx()))
-    listOf(left, right).forEach { x ->
-        listOf(top, bottom).forEach { y -> drawCircle(Color.White, HandleRadius.toPx(), Offset(x, y)) }
+    // A bracket at each corner, the parts to grab, running inward along both edges.
+    val reach = BracketLength.toPx()
+    val width = BracketWidth.toPx()
+    listOf(left to 1f, right to -1f).forEach { (x, inX) ->
+        listOf(top to 1f, bottom to -1f).forEach { (y, inY) ->
+            val corner = Offset(x, y)
+            drawLine(Color.White, corner, Offset(x + reach * inX, y), width, StrokeCap.Square)
+            drawLine(Color.White, corner, Offset(x, y + reach * inY), width, StrokeCap.Square)
+        }
     }
 }
 

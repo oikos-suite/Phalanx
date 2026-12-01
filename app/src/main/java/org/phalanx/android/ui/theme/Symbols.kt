@@ -85,8 +85,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_sunny)
     val Videocam: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_videocam)
-    val Timer: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_timer)
     val Shield: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_shield)
     val Share: ImageVector
@@ -149,8 +147,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_contrast)
     val CheckCircle: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_check_circle_filled)
-    val Bedtime: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_bedtime)
     val Archive: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_archive)
     val Animation: ImageVector
@@ -173,8 +169,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_chat)
     val ArrowBack: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_arrow_back)
-    val ExitToApp: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_logout)
     val History: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_history)
     val DeleteHistory: ImageVector
@@ -213,4 +207,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_settings)
     val Menu: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_menu)
+    val MoreVert: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_more_vert)
 }

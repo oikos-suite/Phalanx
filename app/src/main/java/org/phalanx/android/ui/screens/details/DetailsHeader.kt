@@ -1,91 +1,103 @@
 package org.phalanx.android.ui.screens.details
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
-import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.CopyIdChip
-import org.phalanx.android.ui.components.HaloAvatar
 import org.phalanx.android.ui.components.MatrixAvatar
-import org.phalanx.android.ui.components.MenuAction
-import org.phalanx.android.ui.components.QuickButton
-import org.phalanx.android.ui.components.icon
-import org.phalanx.android.ui.components.toggleLabel
-import org.phalanx.android.ui.components.toggled
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The conversation's face: its avatar on a halo, the name, whether the person is verified and the
- * chat encrypted, the person's Matrix ID to copy, then the quick toggles that stay on screen.
+ * The conversation's face: its avatar large, the name, who is in it and whether it is encrypted on
+ * one line, whether the person is verified, their Matrix ID to copy, then four quick tiles.
  */
 @Composable
 internal fun DetailsHeader(
     room: RoomSummary,
     trust: UserTrust?,
+    translating: Boolean?,
     onFavourite: (Boolean) -> Unit,
     onUnread: (Boolean) -> Unit,
-    onNotifyMode: (NotifyMode) -> Unit
+    onPinned: () -> Unit,
+    onTranslate: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val person = room.isDirect
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        HaloAvatar(haloSize = 148.dp, halo = if (person) colors.tertiaryContainer else colors.primaryContainer) {
-            MatrixAvatar(
-                name = room.name,
-                media = room.avatar,
-                size = 108.dp,
-                shape = (if (person) MaterialShapes.Cookie9Sided else MaterialShapes.Cookie4Sided).toShape(),
-                container = if (person) colors.tertiary else colors.primary,
-                content = if (person) colors.onTertiary else colors.onPrimary,
-                textStyle = MaterialTheme.typography.displayMedium
-            )
-        }
+        MatrixAvatar(
+            name = room.name,
+            media = room.avatar,
+            size = 112.dp,
+            textStyle = MaterialTheme.typography.displaySmall
+        )
         Text(
             text = room.name,
-            fontSize = 30.sp,
-            lineHeight = 36.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.4).sp,
+            fontSize = 28.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp)
+            modifier = Modifier.padding(top = 6.dp, start = 24.dp, end = 24.dp)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            trust?.let { TrustChip(it) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val line = MaterialTheme.typography.bodyMedium
             if (!person) {
                 val count = room.memberCount
-                InfoChip(Symbols.Chat, pluralStringResource(R.plurals.details_members, count.toInt(), count))
+                Text(
+                    pluralStringResource(R.plurals.details_members, count.toInt(), count),
+                    style = line,
+                    color = colors.onSurfaceVariant
+                )
+                if (room.isEncrypted) {
+                    Text(stringResource(R.string.dot_separator), style = line, color = colors.onSurfaceVariant)
+                }
             }
-            if (room.isEncrypted) InfoChip(Symbols.Lock, stringResource(R.string.details_encrypted))
+            if (room.isEncrypted) {
+                Icon(
+                    Symbols.Lock,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(stringResource(R.string.details_encrypted), style = line, color = colors.onSurfaceVariant)
+            }
         }
+        trust?.let { TrustChip(it) }
         room.dmUserId?.let { CopyIdChip(it, stringResource(R.string.profile_copy_their_id), outlined = true) }
         room.topic?.let {
             Text(
@@ -97,32 +109,49 @@ internal fun DetailsHeader(
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-        ) {
-            val toggles = listOf(
-                MenuAction(
-                    if (room.isFavourite) Symbols.Star else Symbols.StarOutline,
-                    R.string.details_favourite,
-                    { onFavourite(!room.isFavourite) },
-                    room.isFavourite
-                ),
-                MenuAction(
-                    if (room.hasUnread) Symbols.MarkChatUnread else Symbols.MarkChatRead,
-                    R.string.details_unread,
-                    { onUnread(!room.hasUnread) },
-                    room.hasUnread
-                ),
-                MenuAction(
-                    room.notifyMode.icon,
-                    room.notifyMode.toggleLabel,
-                    { onNotifyMode(room.notifyMode.toggled()) },
-                    room.isQuiet
-                )
-            )
-            toggles.forEach { QuickButton(it, lead = false, height = 80.dp) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+            QuickTile(
+                if (room.isFavourite) Symbols.Star else Symbols.StarOutline,
+                R.string.details_favourite,
+                room.isFavourite
+            ) { onFavourite(!room.isFavourite) }
+            QuickTile(
+                if (room.hasUnread) Symbols.MarkChatUnread else Symbols.MarkChatRead,
+                R.string.details_unread,
+                room.hasUnread
+            ) { onUnread(!room.hasUnread) }
+            QuickTile(Symbols.PushPin, R.string.details_pinned_tile, on = false, onClick = onPinned)
+            // Null when no language pair is downloaded: there is nothing to translate with yet.
+            translating?.let { on ->
+                QuickTile(Symbols.Translate, R.string.action_translate, on) { onTranslate(!on) }
+            }
         }
+    }
+}
+
+/** A 56 by 48 tile over its word: lit in the primary container while what it toggles is on. */
+@Composable
+private fun QuickTile(icon: ImageVector, @StringRes label: Int, on: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
+    val container by animateColorAsState(
+        if (on) colors.primaryContainer else colors.surfaceContainer,
+        motion.defaultEffectsSpec()
+    )
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .width(76.dp)
+            .toggleable(value = on, role = Role.Button, onValueChange = { onClick() })
+    ) {
+        Box(
+            Modifier.size(width = 56.dp, height = 48.dp).background(container, RoundedCornerShape(18.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = if (on) colors.onPrimaryContainer else colors.onSurface)
+        }
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 

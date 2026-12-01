@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,8 @@ import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
+import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -99,11 +100,11 @@ fun CatchUpScreen(
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item(key = "progress") { CatchUpProgress(cards, Modifier.padding(bottom = 20.dp).riseIn(0L)) }
+            item(key = "progress") { CatchUpProgress(cards, Modifier.riseIn(0L)) }
             item(key = "needs") {
-                SectionTitle(stringResource(R.string.catch_up_needs, needs.size), needsColour = true)
+                SectionTitle(stringResource(R.string.catch_up_needs, needs.size))
             }
             if (needs.isEmpty()) {
                 item(key = "nothing") { NothingWaiting() }
@@ -112,8 +113,6 @@ fun CatchUpScreen(
                 val key = needKey(need)
                 NeedCard(
                     need = need,
-                    index = index,
-                    count = needs.size,
                     reminding = reminding[key] ?: Reminding.Idle,
                     onReply = { onOpenRoom(need.card.room.id) },
                     onRemind = { reminding = reminding + (key to it) },
@@ -136,23 +135,28 @@ fun CatchUpScreen(
                             }
                         }
                     },
-                    modifier = Modifier.animateItem(
-                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec()
-                    )
+                    modifier = Modifier
+                        .animateItem(
+                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+                        )
+                        .riseIn(stagger(index, CARD_FIRST, CARD_STEP), CardRise, CARD_FROM)
                 )
             }
             item(key = "happened") {
-                SectionTitle(stringResource(R.string.catch_up_what_happened), needsColour = false)
+                SectionTitle(stringResource(R.string.catch_up_what_happened))
             }
             itemsIndexed(cards, key = { _, card -> card.room.id }) { index, card ->
                 HappenedCard(
                     card = card,
-                    index = index,
-                    count = cards.size,
                     onOpen = { onOpenRoom(card.room.id) },
-                    onMarkRead = { viewModel.markRead(card.room.id, it) }
+                    onMarkRead = { viewModel.markRead(card.room.id, it) },
+                    modifier = Modifier.riseIn(
+                        stagger(needs.size + index, CARD_FIRST, CARD_STEP),
+                        CardRise,
+                        CARD_FROM
+                    )
                 )
             }
             item(key = "more") {
@@ -179,22 +183,27 @@ fun CatchUpScreen(
     }
 }
 
+private const val CARD_FIRST = 100L
+private const val CARD_STEP = 80L
+private const val CARD_FROM = 0.95f
+private val CardRise = 26.dp
+
 private fun needKey(need: Need) = "${need.card.room.id} ${need.kind}"
 
 @Composable
-private fun SectionTitle(text: String, needsColour: Boolean) {
+private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = if (needsColour) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 6.dp)
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
     )
 }
 
 @Composable
 private fun NothingWaiting() {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Text(
             stringResource(R.string.catch_up_nothing_waiting),
             style = MaterialTheme.typography.bodyMedium,

@@ -71,7 +71,7 @@ internal fun SummaryCard(summary: SummaryViewModel, room: RoomViewModel, modifie
     ) {
         Surface(
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             shadowElevation = 3.dp,
             modifier = Modifier
                 .padding(horizontal = 12.dp)
@@ -102,8 +102,8 @@ private fun CardHeader(state: SummaryState, expanded: Boolean, onToggle: () -> U
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.summary_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold
             )
             val line = when (state) {
                 is SummaryState.Done -> stringResource(scopeText(state.scope), state.count)
@@ -202,7 +202,7 @@ private fun Point(point: SummaryPoint, onJump: (String) -> Unit) {
             }
         }
     }
-    val shape = MaterialTheme.shapes.large
+    val shape = RoundedCornerShape(16.dp)
     val color = MaterialTheme.colorScheme.surfaceContainerHighest
     if (eventId == null) {
         Surface(shape = shape, color = color, modifier = Modifier.fillMaxWidth(), content = content)
