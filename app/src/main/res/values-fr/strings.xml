@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">Phalanx</string>
 
-    <string name="login_title">Connexion</string>
     <string name="login_server_label">Serveur</string>
+    <string name="login_welcome">Bienvenue\nsur Phalanx</string>
+    <string name="login_tagline">Vos discussions Matrix, chiffrées, sans Google.</string>
+    <string name="login_server_placeholder">exemple.org</string>
     <string name="login_server_supporting">Un nom de serveur comme exemple.org, ou son adresse complète</string>
     <string name="login_continue">Continuer</string>
     <string name="login_username">Identifiant</string>
@@ -69,7 +71,6 @@
     <string name="account_manage_summary">Mot de passe, e-mail et plus, sur le site de votre serveur</string>
     <string name="account_devices">Appareils</string>
     <string name="account_devices_summary">Voir et déconnecter vos autres sessions</string>
-    <string name="account_section_app">Application</string>
     <string name="account_sign_out">Se déconnecter</string>
     <string name="account_sign_out_title">Se déconnecter ?</string>
     <string name="account_sign_out_body">Cet appareil oubliera votre compte et ses messages. Les messages chiffrés ne pourront être relus qu’avec votre clé de récupération ou un autre appareil connecté.</string>
@@ -78,9 +79,7 @@
     <string name="account_photo_remove">Supprimer la photo</string>
     <string name="account_photo_failed">Impossible de mettre à jour votre photo. Réessayez.</string>
     <string name="account_wrong_password">Mot de passe incorrect.</string>
-    <string name="account_section_danger">Zone de danger</string>
     <string name="account_deactivate">Désactiver le compte</string>
-    <string name="account_deactivate_summary">Fermer définitivement ce compte. Action irréversible</string>
     <string name="account_deactivate_title">Désactiver votre compte ?</string>
     <string name="account_deactivate_body">Votre compte sera fermé définitivement : plus personne ne pourra s’y connecter, son identifiant ne pourra pas être réutilisé et vous quitterez toutes les discussions. Action irréversible.</string>
     <string name="account_deactivate_erase">Demander aussi au serveur d’oublier mes messages</string>
@@ -90,6 +89,7 @@
     <string name="devices_load_failed">Impossible de charger vos appareils.</string>
     <string name="devices_retry">Réessayer</string>
     <string name="devices_this_device">Cet appareil · %1$s</string>
+    <string name="devices_others">Autres sessions</string>
     <string name="devices_remove">Déconnecter</string>
     <string name="devices_remove_title">Déconnecter %1$s ?</string>
     <string name="devices_remove_body">Cet appareil perdra l’accès à votre compte et à ses clés de chiffrement. Saisissez votre mot de passe pour confirmer.</string>
@@ -174,6 +174,7 @@
     <string name="composer_reply_cancel">Annuler la réponse</string>
     <string name="media_viewer_close">Fermer</string>
     <string name="composer_attach">Joindre</string>
+    <string name="composer_attach_close">Fermer les pièces jointes</string>
     <string name="composer_attach_camera">Photo</string>
     <string name="composer_attach_video">Vidéo</string>
     <string name="composer_attach_gallery">Galerie</string>
@@ -183,7 +184,7 @@
     <string name="composer_camera_missing">Aucune application d’appareil photo disponible.</string>
     <string name="composer_edit_image">Modifier l’image</string>
     <string name="editor_cancel">Annuler les modifications</string>
-    <string name="editor_done">Appliquer</string>
+    <string name="editor_done">Terminé</string>
     <string name="editor_undo">Annuler</string>
     <string name="editor_crop">Recadrer</string>
     <string name="editor_draw">Dessiner</string>
@@ -207,6 +208,9 @@
     <string name="action_edit">Modifier</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Taille du texte des messages</string>
+    <string name="settings_theme_label">Thème</string>
+    <string name="settings_colours_motion">Couleurs et mouvement</string>
+    <string name="settings_preview_chat">Club du coucher de soleil</string>
     <string name="settings_preview">Aperçu d’une conversation</string>
     <string name="settings_preview_sender">Léa</string>
     <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir ?</string>
@@ -239,6 +243,7 @@
     <string name="settings_ai_model_checking">Téléchargement et vérification…</string>
     <string name="settings_ai_model_installed">Installé · %1$s</string>
     <string name="settings_ai_model_download">Télécharger · %1$s</string>
+    <string name="settings_ai_download">Télécharger</string>
     <string name="settings_ai_model_cancel">Annuler</string>
     <string name="settings_ai_model_from_file">Depuis un fichier</string>
     <string name="model_role_lighter">Plus léger · recommandé</string>
@@ -277,6 +282,7 @@
     <string name="settings_translation_rejected">Ce fichier n’est pas un modèle de traduction pris en charge, il n’a donc pas été gardé.</string>
     <string name="transcript_action">Retranscrire</string>
     <string name="composer_dictating">Retranscription de votre message vocal…</string>
+    <string name="transcript_quoted">«\u00A0%1$s\u00A0»</string>
     <string name="transcript_writing">Retranscription…</string>
     <string name="transcript_empty">Aucune parole entendue</string>
     <string name="transcript_partial">Seules les 10 premières minutes ont été retranscrites</string>
@@ -360,6 +366,8 @@
     <string name="menu_mark_read">Marquer lu</string>
     <string name="menu_mark_unread">Marquer non lu</string>
     <string name="menu_favorite">Favori</string>
+    <string name="drawer_footer">Phalanx · chiffré de bout en bout</string>
+    <string name="menu_unfavorite">Retirer des favoris</string>
     <string name="menu_mute">Sourdine</string>
     <string name="menu_archive">Archiver</string>
     <string name="room_action_details">Détails de la conversation</string>
@@ -380,6 +388,7 @@
     <string name="notify_mentions_summary">Seuls les messages qui vous mentionnent notifient. Laissé hors de « Me mettre à jour ». Une discussion mise en sourdine sur WhatsApp ou un autre réseau ponté apparaît ici.</string>
     <string name="notify_muted_summary">Rien ne vous notifie ici, mentions comprises, sur tous vos appareils. Laissé hors de « Me mettre à jour ».</string>
     <string name="roomlist_mentions_only">Mentions seules</string>
+    <string name="details_pinned_tile">Épinglés</string>
     <string name="details_pinned">Messages épinglés</string>
     <string name="details_pinned_none">Aucun message épinglé</string>
     <string name="details_media">Photos et vidéos</string>
@@ -416,6 +425,9 @@
     <string name="remind_failed">Le rappel n’a pas pu être enregistré</string>
     <string name="reminders_title">Rappels</string>
     <string name="reminders_empty">Aucun rappel à venir. Créez-en un depuis le menu d’un message ou depuis Me mettre à jour.</string>
+    <string name="reminders_today">Aujourd’hui</string>
+    <string name="reminders_tomorrow">Demain</string>
+    <string name="reminders_cancelled">Rappel annulé</string>
     <string name="reminders_cancel">Annuler le rappel</string>
     <string name="action_bookmark">Ajouter aux favoris</string>
     <string name="action_unbookmark">Retirer des favoris</string>
@@ -427,6 +439,7 @@
     <string name="bookmarks_sync_failed">Impossible de joindre votre compte, cette liste est peut-être périmée.</string>
     <string name="people_title">Contacts</string>
     <string name="people_empty">Rien n’est encore lié. Quand une même personne a des discussions sur deux réseaux, elles vous sont proposées ici pour confirmation. Vous pouvez aussi lier vous-même n’importe quelles discussions, à deux ou en groupe, depuis les détails d’une discussion, avec « Lier une discussion ».</string>
+    <string name="people_section">Personnes</string>
     <string name="people_suggested">La même personne ?</string>
     <string name="people_same_name">Même nom sur deux réseaux</string>
     <string name="people_same_phone">Même numéro sur deux réseaux</string>
@@ -451,7 +464,7 @@
     <string name="ok">OK</string>
     <string name="settings_profile_summary">Profil, photo et compte</string>
     <string name="settings_security">Sécurité et récupération</string>
-    <string name="settings_security_summary">Vérifier cette session, clé de récupération, appareils</string>
+    <string name="settings_security_summary">Verrouillage, clés et code de contrainte</string>
     <string name="settings_appearance_summary">Thème, couleurs, animations</string>
     <string name="settings_conversations_summary">Taille du texte, envoi, mise en forme</string>
     <string name="settings_media_summary">Téléchargements et qualité des photos</string>
@@ -605,6 +618,8 @@
     <string name="settings_duress_off">Un code qui, tapé sur l’écran de verrouillage, efface Phalanx de ce téléphone</string>
     <string name="settings_duress_on">Activé. Tapé sur l’écran de verrouillage, il efface Phalanx de ce téléphone</string>
     <string name="duress_title">Code de contrainte</string>
+    <string name="duress_set">Définir un code</string>
+    <string name="duress_change">Modifier le code</string>
     <string name="duress_body">Si quelqu’un vous force à ouvrir Phalanx, tapez ce code sur l’écran de verrouillage à la place. Phalanx se déconnecte, efface ses messages, ses clés et ses réglages de ce téléphone, puis se ferme, comme s’il n’avait jamais été configuré. Votre compte est conservé : reconnectez-vous avec votre clé de récupération pour retrouver votre historique. Choisissez un code différent de celui du téléphone.</string>
     <string name="duress_code">Code de contrainte</string>
     <string name="duress_code_again">Retapez-le</string>
@@ -760,14 +775,15 @@
     <string name="catch_up_needs">Vous attend · %1$d</string>
     <string name="catch_up_nothing_waiting">Rien ne vous attend.</string>
     <string name="catch_up_what_happened">Ce qui s’est passé</string>
+    <string name="catch_up_tag_question">Question</string>
+    <string name="catch_up_tag_promised">Vous l’avez promis</string>
+    <string name="catch_up_done_short">C’est fait</string>
     <string name="catch_up_reply">Répondre</string>
-    <string name="catch_up_mark_done">Marquer comme fait</string>
     <string name="catch_up_marked_done">Marqué comme fait</string>
     <string name="catch_up_mark_read">Marquer comme lu</string>
     <string name="catch_up_marked_read">Marqué comme lu</string>
     <string name="catch_up_open_chat">Ouvrir la discussion</string>
     <string name="catch_up_cancel_reminder">Annuler le rappel</string>
-    <string name="catch_up_need_label">%1$s · %2$s</string>
     <string name="catch_up_card_meta">%1$s · %2$s</string>
     <plurals name="catch_up_progress">
         <item quantity="one">%1$d discussion lue sur %2$d</item>
@@ -779,7 +795,7 @@
         <item quantity="many">Les %d discussions lues</item>
         <item quantity="other">Les %d discussions lues</item>
     </plurals>
-    <string name="account_how_others_see">Ce que voient les autres</string>
+    <string name="account_how_others_see">Comment les autres vous voient</string>
     <string name="account_preview_bubble">Votre nom et votre photo, tels qu’une discussion les montre.</string>
     <string name="account_copy_id">Copier votre identifiant Matrix</string>
     <string name="account_edit_name">Modifier votre nom affiché</string>
@@ -789,7 +805,8 @@
     <string name="menu_close">Fermer le menu</string>
     <string name="roomlist_archived">%1$s archivée</string>
     <string name="roomlist_left">Vous avez quitté %1$s</string>
-    <string name="peek_caption">Aperçu. Regarder ici ne marque pas comme lu.</string>
+    <string name="peek_caption">Aperçu, sans marquer lu</string>
+    <string name="peek_you">Vous</string>
     <string name="peek_marked_unread">marquée non lue</string>
     <string name="details_leave_title">Quitter cette discussion ?</string>
     <string name="text_copied">Texte copié</string>

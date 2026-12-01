@@ -5,33 +5,40 @@ import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.core.ai.KnownModel
 import org.phalanx.android.core.ai.ModelTransfer
+import org.phalanx.android.ui.components.GradientBar
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.theme.AvatarShape
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -77,8 +84,8 @@ internal class ModelActions(
 )
 
 /**
- * One downloadable model, or language pair: what it is for first, the file below, filled and
- * checked once installed, with its size on the download button.
+ * One downloadable model, or language pair, on a card: its icon on a tile, what it is for, the file,
+ * and whether it is installed (in the tertiary colour) or how big it is to download.
  */
 @Composable
 internal fun ModelCard(
@@ -93,39 +100,36 @@ internal fun ModelCard(
 ) {
     val size = Formatter.formatShortFileSize(LocalContext.current, bytes)
     val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = if (installed) colors.primaryContainer else colors.surfaceContainer,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (installed) Symbols.Check else icon, contentDescription = null, modifier = Modifier.size(32.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (installed) {
-                        Text(
-                            stringResource(R.string.settings_ai_model_installed, size),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = colors.primary
-                        )
-                    }
+    Surface(shape = CardShape, color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(shape = AvatarShape, color = colors.surfaceContainerHigh, contentColor = colors.primary) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
                 }
             }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(
+                    stringResource(
+                        if (installed) R.string.settings_ai_model_installed else R.string.settings_ai_model_download,
+                        size
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (installed) colors.tertiary else colors.onSurfaceVariant
+                )
+            }
             if (installed) {
-                OutlinedButton(onClick = onRemove, enabled = !busy, shapes = ButtonDefaults.shapes()) {
-                    Icon(Symbols.Delete, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text(stringResource(R.string.settings_ai_model_remove), Modifier.padding(start = 8.dp))
+                IconButton(onClick = onRemove, enabled = !busy) {
+                    Icon(Symbols.Delete, contentDescription = stringResource(R.string.settings_ai_model_remove))
                 }
             } else {
-                Button(onClick = onDownload, enabled = !busy, shapes = ButtonDefaults.shapes()) {
-                    Icon(Symbols.Download, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text(stringResource(R.string.settings_ai_model_download, size), Modifier.padding(start = 8.dp))
+                Button(onClick = onDownload, enabled = !busy, modifier = Modifier.height(36.dp)) {
+                    Text(stringResource(R.string.settings_ai_download))
                 }
             }
         }
@@ -142,13 +146,18 @@ internal fun TransferStatus(
 ) {
     when (transfer) {
         is ModelTransfer.Copying -> Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = CardShape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.settings_ai_model_checking), style = MaterialTheme.typography.titleSmall)
-                LinearWavyProgressIndicator(progress = { transfer.progress }, modifier = Modifier.fillMaxWidth())
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.settings_ai_model_checking),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                val progress by animateFloatAsState(transfer.progress, MaterialTheme.motionScheme.slowSpatialSpec())
+                GradientBar(progress, 6.dp, track = MaterialTheme.colorScheme.surfaceContainerHighest)
                 TextButton(
                     onClick = onCancel,
                     shapes = ButtonDefaults.shapes(),

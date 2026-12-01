@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.BackButton
+import org.phalanx.android.ui.components.ScreenTopBar
 
 /** One page of settings, titled with its category. */
 @Composable
@@ -44,13 +42,13 @@ fun SettingsCategoryScreen(
             viewModel.dismissFailure()
         }
     }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(category.title)) },
-                navigationIcon = { BackButton(onBack) },
+            ScreenTopBar(
+                title = stringResource(category.title),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior
             )
         },
@@ -64,7 +62,7 @@ fun SettingsCategoryScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
         ) {
             if (category == SettingsCategory.Security) {
-                SecuritySettings(onOpenDevices)
+                SecuritySettings(onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
                 return@Column
             }
             if (category == SettingsCategory.Notifications) {
@@ -78,7 +76,6 @@ fun SettingsCategoryScreen(
                 SettingsCategory.Media -> MediaSettings(current, viewModel)
                 SettingsCategory.Privacy -> {
                     PrivacySettings(current, viewModel)
-                    ScreenPrivacySection(current, viewModel)
                     MessageHistorySection(current, viewModel, onOpenDeletedMessages)
                     BlockedUsersSection(blocked, viewModel::unblock)
                 }

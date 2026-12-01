@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">Phalanx</string>
 
-    <string name="login_title">Sign in</string>
     <string name="login_server_label">Homeserver</string>
+    <string name="login_welcome">Welcome\nto Phalanx</string>
+    <string name="login_tagline">Your Matrix chats, encrypted, without Google.</string>
+    <string name="login_server_placeholder">example.org</string>
     <string name="login_server_supporting">A server name like example.org, or its full address</string>
     <string name="login_continue">Continue</string>
     <string name="login_username">Username</string>
@@ -69,7 +71,6 @@
     <string name="account_manage_summary">Password, email and more, on your server’s site</string>
     <string name="account_devices">Devices</string>
     <string name="account_devices_summary">See and sign out your other sessions</string>
-    <string name="account_section_app">App</string>
     <string name="account_sign_out">Sign out</string>
     <string name="account_sign_out_title">Sign out?</string>
     <string name="account_sign_out_body">This device will forget your account and its messages. Encrypted messages can only be read again with your recovery key or another signed-in device.</string>
@@ -78,9 +79,7 @@
     <string name="account_photo_remove">Remove photo</string>
     <string name="account_photo_failed">Couldn’t update your photo. Try again.</string>
     <string name="account_wrong_password">Wrong password.</string>
-    <string name="account_section_danger">Danger zone</string>
     <string name="account_deactivate">Deactivate account</string>
-    <string name="account_deactivate_summary">Permanently close this account. This can’t be undone</string>
     <string name="account_deactivate_title">Deactivate your account?</string>
     <string name="account_deactivate_body">Your account will be closed for good: no one can sign in to it again, its ID can’t be reused, and you’ll leave every chat. This can’t be undone.</string>
     <string name="account_deactivate_erase">Also ask the server to forget my messages</string>
@@ -90,6 +89,7 @@
     <string name="devices_load_failed">Couldn’t load your devices.</string>
     <string name="devices_retry">Retry</string>
     <string name="devices_this_device">This device · %1$s</string>
+    <string name="devices_others">Other sessions</string>
     <string name="devices_remove">Sign out</string>
     <string name="devices_remove_title">Sign out %1$s?</string>
     <string name="devices_remove_body">That device loses access to your account and its encryption keys. Enter your password to confirm.</string>
@@ -173,6 +173,7 @@
     <string name="composer_reply_cancel">Cancel reply</string>
     <string name="media_viewer_close">Close</string>
     <string name="composer_attach">Attach</string>
+    <string name="composer_attach_close">Close attachments</string>
     <string name="composer_attach_camera">Camera</string>
     <string name="composer_attach_video">Video</string>
     <string name="composer_attach_gallery">Gallery</string>
@@ -182,7 +183,7 @@
     <string name="composer_camera_missing">No camera app is available.</string>
     <string name="composer_edit_image">Edit picture</string>
     <string name="editor_cancel">Discard changes</string>
-    <string name="editor_done">Apply</string>
+    <string name="editor_done">Done</string>
     <string name="editor_undo">Undo</string>
     <string name="editor_crop">Crop</string>
     <string name="editor_draw">Draw</string>
@@ -206,6 +207,9 @@
     <string name="action_edit">Edit</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Message text size</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_colours_motion">Colours and motion</string>
+    <string name="settings_preview_chat">Sunset club</string>
     <string name="settings_preview">Preview of a conversation</string>
     <string name="settings_preview_sender">Léa</string>
     <string name="settings_preview_incoming">Sunset at the viewpoint tonight?</string>
@@ -238,6 +242,7 @@
     <string name="settings_ai_model_checking">Downloading and checking…</string>
     <string name="settings_ai_model_installed">Installed · %1$s</string>
     <string name="settings_ai_model_download">Download · %1$s</string>
+    <string name="settings_ai_download">Download</string>
     <string name="settings_ai_model_cancel">Cancel</string>
     <string name="settings_ai_model_from_file">From a file</string>
     <string name="model_role_lighter">Lighter · recommended</string>
@@ -276,6 +281,7 @@
     <string name="settings_translation_rejected">That file is not a supported translation model, so it was not kept.</string>
     <string name="transcript_action">Transcribe</string>
     <string name="composer_dictating">Writing out your voice message…</string>
+    <string name="transcript_quoted">“%1$s”</string>
     <string name="transcript_writing">Transcribing…</string>
     <string name="transcript_empty">No speech heard</string>
     <string name="transcript_partial">Only the first 10 minutes were transcribed</string>
@@ -357,6 +363,8 @@
     <string name="menu_mark_read">Mark read</string>
     <string name="menu_mark_unread">Mark unread</string>
     <string name="menu_favorite">Favorite</string>
+    <string name="drawer_footer">Phalanx · end-to-end encrypted</string>
+    <string name="menu_unfavorite">Remove from favorites</string>
     <string name="menu_mute">Mute</string>
     <string name="menu_archive">Archive</string>
     <string name="room_action_details">Conversation details</string>
@@ -377,6 +385,8 @@
     <string name="notify_mentions_summary">Only messages that mention you notify. Left out of “Catch me up”. A chat muted on WhatsApp or another bridged network shows here.</string>
     <string name="notify_muted_summary">Nothing notifies you here, mentions included, on any of your devices. Left out of “Catch me up”.</string>
     <string name="roomlist_mentions_only">Mentions only</string>
+    <string name="details_pinned_tile">Pinned</string>
+    <string name="dot_separator" translatable="false">·</string>
     <string name="details_pinned">Pinned messages</string>
     <string name="details_pinned_none">No pinned messages</string>
     <string name="details_media">Photos and videos</string>
@@ -412,6 +422,9 @@
     <string name="remind_failed">The reminder couldn’t be saved</string>
     <string name="reminders_title">Reminders</string>
     <string name="reminders_empty">No reminders to come. Set one from a message’s menu or from Catch me up.</string>
+    <string name="reminders_today">Today</string>
+    <string name="reminders_tomorrow">Tomorrow</string>
+    <string name="reminders_cancelled">Reminder cancelled</string>
     <string name="reminders_cancel">Cancel reminder</string>
     <string name="action_bookmark">Bookmark</string>
     <string name="action_unbookmark">Remove bookmark</string>
@@ -423,6 +436,7 @@
     <string name="bookmarks_sync_failed">Couldn’t reach your account, so this list may be out of date.</string>
     <string name="people_title">People</string>
     <string name="people_empty">Nothing linked yet. When the same person has chats on two networks, they are suggested here for you to confirm. You can also link any chats yourself, one-to-one or group, from a chat’s details, with “Link a chat”.</string>
+    <string name="people_section">People</string>
     <string name="people_suggested">Same person?</string>
     <string name="people_same_name">Same name on two networks</string>
     <string name="people_same_phone">Same phone number on two networks</string>
@@ -447,7 +461,7 @@
     <string name="ok">OK</string>
     <string name="settings_profile_summary">Profile, photo and account</string>
     <string name="settings_security">Security and recovery</string>
-    <string name="settings_security_summary">Verify this session, recovery key, devices</string>
+    <string name="settings_security_summary">Lock, keys and duress code</string>
     <string name="settings_appearance_summary">Theme, colors, motion</string>
     <string name="settings_conversations_summary">Text size, sending, formatting</string>
     <string name="settings_media_summary">Downloads and photo quality</string>
@@ -600,6 +614,8 @@
     <string name="settings_duress_off">A code that, typed on the lock screen, erases Phalanx from this phone</string>
     <string name="settings_duress_on">On. Typed on the lock screen, it erases Phalanx from this phone</string>
     <string name="duress_title">Duress code</string>
+    <string name="duress_set">Set a code</string>
+    <string name="duress_change">Change the code</string>
     <string name="duress_body">If someone forces you to open Phalanx, type this code on the lock screen instead. Phalanx signs out, erases its messages, keys and settings from this phone, and closes, as if it had never been set up. Your account is kept: sign in again with your recovery key to get your history back. Pick a code unlike your phone’s.</string>
     <string name="duress_code">Duress code</string>
     <string name="duress_code_again">Type it again</string>
@@ -764,14 +780,15 @@
     <string name="catch_up_needs">Needs you · %1$d</string>
     <string name="catch_up_nothing_waiting">Nothing is waiting on you.</string>
     <string name="catch_up_what_happened">What happened</string>
+    <string name="catch_up_tag_question">Question</string>
+    <string name="catch_up_tag_promised">Promised</string>
+    <string name="catch_up_done_short">Done</string>
     <string name="catch_up_reply">Reply</string>
-    <string name="catch_up_mark_done">Mark as done</string>
     <string name="catch_up_marked_done">Marked as done</string>
     <string name="catch_up_mark_read">Mark as read</string>
     <string name="catch_up_marked_read">Marked as read</string>
     <string name="catch_up_open_chat">Open chat</string>
     <string name="catch_up_cancel_reminder">Cancel the reminder</string>
-    <string name="catch_up_need_label">%1$s · %2$s</string>
     <string name="catch_up_card_meta">%1$s · %2$s</string>
     <plurals name="catch_up_progress">
         <item quantity="one">%1$d of %2$d chat read</item>
@@ -791,7 +808,8 @@
     <string name="menu_close">Close the menu</string>
     <string name="roomlist_archived">%1$s archived</string>
     <string name="roomlist_left">You left %1$s</string>
-    <string name="peek_caption">Peek. Looking here doesn’t mark it read.</string>
+    <string name="peek_caption">Peek, still unread</string>
+    <string name="peek_you">You</string>
     <string name="peek_marked_unread">marked unread</string>
     <string name="details_leave_title">Leave this conversation?</string>
     <string name="text_copied">Text copied</string>

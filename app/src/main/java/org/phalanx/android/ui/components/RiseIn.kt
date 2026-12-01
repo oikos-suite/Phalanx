@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -15,10 +16,16 @@ import org.phalanx.android.ui.theme.LocalReducedMotion
 
 /**
  * Rises into place once, [delayMillis] after it first shows: give a run of items growing delays and
- * they arrive one after another, the order a reader takes them in. [from] is the starting scale.
+ * they arrive one after another, the order a reader takes them in. [from] is the starting scale,
+ * grown from [origin].
  */
 @Composable
-internal fun Modifier.riseIn(delayMillis: Long, rise: Dp = 14.dp, from: Float = 0.96f): Modifier {
+internal fun Modifier.riseIn(
+    delayMillis: Long,
+    rise: Dp = 14.dp,
+    from: Float = 0.96f,
+    origin: TransformOrigin = TransformOrigin.Center
+): Modifier {
     val reduced = LocalReducedMotion.current
     val progress = remember { Animatable(if (reduced) 1f else 0f) }
     val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -31,6 +38,7 @@ internal fun Modifier.riseIn(delayMillis: Long, rise: Dp = 14.dp, from: Float = 
     val risePx = with(LocalDensity.current) { rise.toPx() }
     return graphicsLayer {
         val value = progress.value
+        transformOrigin = origin
         alpha = value.coerceIn(0f, 1f)
         translationY = (1f - value) * risePx
         val scale = from + (1f - from) * value

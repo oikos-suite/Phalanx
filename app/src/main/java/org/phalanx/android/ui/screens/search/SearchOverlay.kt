@@ -8,18 +8,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,22 +63,10 @@ fun SearchOverlay(
     BackHandler(onBack = close)
     OpenFileEffect(openRequest, viewModel::onOpened, onNoApp = viewModel::onNoApp)
 
-    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding()) {
             SearchField(query, viewModel::onQueryChange, onBack = close)
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                modifier = Modifier.padding(vertical = 4.dp)
-            ) {
-                items(SearchCategory.entries, key = { it.name }) { entry ->
-                    FilterChip(
-                        selected = entry == category,
-                        onClick = { viewModel.onCategory(entry) },
-                        label = { Text(stringResource(entry.label)) }
-                    )
-                }
-            }
+            SearchCategoryRow(category, viewModel::onCategory)
             // A new kind of result fades through rather than swapping in place.
             val motion = MaterialTheme.motionScheme
             AnimatedContent(

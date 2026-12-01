@@ -83,6 +83,7 @@ fun PhalanxNavHost(openRoute: Any?, onRouteOpened: () -> Unit) {
                         onOpenDetails = { navController.from(entry) { navigate(RoomDetailsRoute(it)) } },
                         onOpenAccount = { navController.from(entry) { navigate(AccountRoute) } },
                         onOpenSettings = { navController.from(entry) { navigate(SettingsRoute) } },
+                        onOpenBridges = { navController.from(entry) { navigate(BridgesRoute) } },
                         onOpenCatchUp = { navController.from(entry) { navigate(CatchUpRoute) } },
                         onOpenReminders = { navController.from(entry) { navigate(RemindersRoute) } },
                         onOpenBookmarks = { navController.from(entry) { navigate(BookmarksRoute) } },

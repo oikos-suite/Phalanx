@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -38,14 +39,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.SendState
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.theme.LocalReducedMotion
+import org.phalanx.android.ui.theme.senderColor
 
-private val LargeRadius = 24.dp
+private val LargeRadius = 20.dp
 private val SeamRadius = 6.dp
-private val MediaRadius = 14.dp
+private val MediaRadius = 20.dp
 private val AvatarSize = 32.dp
 private val MaxBubbleWidth = 320.dp
 private val ReactionOverlap = 6.dp
@@ -110,7 +113,9 @@ internal fun MessageBubble(
                             .padding(start = 14.dp, bottom = 4.dp)
                     )
                 }
-                Bubble(message, startsRun, endsRun, actions)
+                Bubble(message, startsRun, actions)
+                // A voice message's words sit under it on a card of their own, kept by the event.
+                (message.body as? MessageBody.Audio)?.let { AudioTranscript(message.eventId ?: message.id, it) }
                 if (message.reactions.isNotEmpty()) {
                     ReactionRow(
                         reactions = message.reactions,
@@ -163,13 +168,14 @@ internal fun formatTime(millis: Long): String =
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, endsRun: Boolean, actions: MessageActions) {
+private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: MessageActions) {
     val own = message.isOwn
     val layout = bubbleLayout(message)
     // Pictures keep a gentler curve than text, so their corners aren't cut away.
     val outer = if (layout == BubbleLayout.Media) MediaRadius else LargeRadius
+    // The sender's side is tight at every seam and at the foot, where the bubble points to them.
     val top = if (startsRun) outer else SeamRadius
-    val bottom = if (endsRun) outer else SeamRadius
+    val bottom = SeamRadius
     val shape = RoundedCornerShape(
         topStart = if (own) outer else top,
         topEnd = if (own) top else outer,
@@ -177,6 +183,8 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, endsRun: 
         bottomStart = if (own) outer else bottom
     )
     val colors = MaterialTheme.colorScheme
+    // The user's own words wear the chat's colour, as its face does in the list.
+    val tint = LocalRoomTint.current.takeOrElse { colors.primary }
 
     // Pressing sinks the bubble a little, the Expressive cue that a long press will act on it.
     val interaction = remember { MutableInteractionSource() }
@@ -190,7 +198,7 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, endsRun: 
 
     val container = when {
         layout == BubbleLayout.Bare || layout == BubbleLayout.Media -> Color.Transparent
-        own -> colors.primary
+        own -> tint
         else -> colors.surfaceContainerHigh
     }
     Surface(
@@ -198,7 +206,7 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, endsRun: 
         color = container,
         contentColor = when {
             layout == BubbleLayout.Bare -> colors.onSurface
-            own -> colors.onPrimary
+            own -> inkOn(tint)
             else -> colors.onSurface
         },
         modifier = Modifier
@@ -221,12 +229,4 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, endsRun: 
             BubbleContent(message, layout, actions, onLongPress)
         }
     }
-}
-
-/** A stable colour per sender from the theme's accent roles, so names stay legible in any palette. */
-@Composable
-private fun senderColor(senderId: String): Color {
-    val colors = MaterialTheme.colorScheme
-    val palette = listOf(colors.primary, colors.tertiary, colors.secondary)
-    return palette[Math.floorMod(senderId.hashCode(), palette.size)]
 }

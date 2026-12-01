@@ -7,6 +7,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -35,7 +37,6 @@ import org.phalanx.android.ui.components.PhalanxSnackbarHost
 import org.phalanx.android.ui.components.RoomListPlaceholder
 import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
-import org.phalanx.android.ui.components.toggled
 import org.phalanx.android.ui.screens.search.SearchOverlay
 import org.phalanx.android.ui.theme.Symbols
 
@@ -46,6 +47,7 @@ fun RoomListScreen(
     onOpenDetails: (String) -> Unit,
     onOpenAccount: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenBridges: () -> Unit,
     onOpenCatchUp: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenBookmarks: () -> Unit,
@@ -115,6 +117,10 @@ fun RoomListScreen(
             scope.launch { drawer.close() }
             onOpenPeople()
         },
+        onOpenBridges = {
+            scope.launch { drawer.close() }
+            onOpenBridges()
+        },
         onOpenSettings = {
             scope.launch { drawer.close() }
             onOpenSettings()
@@ -131,7 +137,16 @@ fun RoomListScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = { viewModel.setFocus(!focusing) }, enabled = loaded != null) {
+                        // Lit while focusing, so the way back out is where it was turned on.
+                        IconToggleButton(
+                            checked = focusing,
+                            onCheckedChange = viewModel::setFocus,
+                            enabled = loaded != null,
+                            colors = IconButtonDefaults.iconToggleButtonColors(
+                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        ) {
                             Icon(
                                 Symbols.Stacks,
                                 contentDescription = stringResource(
@@ -207,7 +222,7 @@ fun RoomListScreen(
                 room = room,
                 onToggleRead = { viewModel.setUnread(room, !room.hasUnread) },
                 onToggleFavourite = { viewModel.setFavourite(room, !room.isFavourite) },
-                onToggleMuted = { viewModel.setNotifyMode(room, room.notifyMode.toggled()) },
+                onNotifyMode = { viewModel.setNotifyMode(room, it) },
                 onArchive = {
                     menuFor = null
                     toggleArchived(room)

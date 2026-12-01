@@ -1,48 +1,59 @@
 package org.phalanx.android.ui.screens.roomlist
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The room list's side panel, swiped in from the left: the places that gather messages from every
- * chat (the reminders still to come, the saved messages and the people linked across networks),
- * then the settings. Networks themselves are the tabs above the list.
+ * The room list's side panel, swiped in from the left: who is signed in, then the places that
+ * gather messages from every chat (the reminders still to come, the saved messages and the people
+ * linked across networks), the connected accounts and the settings. Networks themselves are the
+ * tabs above the list.
  */
 @Composable
 internal fun RoomListDrawer(
@@ -55,6 +66,7 @@ internal fun RoomListDrawer(
     onOpenReminders: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenPeople: () -> Unit,
+    onOpenBridges: () -> Unit,
     onOpenSettings: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -62,16 +74,30 @@ internal fun RoomListDrawer(
         drawerState = drawerState,
         gesturesEnabled = enabled,
         drawerContent = {
-            ModalDrawerSheet(drawerState = drawerState) {
+            ModalDrawerSheet(
+                drawerState = drawerState,
+                drawerShape = RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp),
+                drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.width(DrawerWidth)
+            ) {
                 // Each opening replays the cascade: the account first, then the places in order.
                 key(drawerState.targetValue == DrawerValue.Open) {
-                    var order = 0
-                    DrawerHeader(account, avatar, onOpenAccount, Modifier.riseIn(stagger(order++)))
-                    DrawerItem(Symbols.AlarmOn, R.string.reminders_title, onOpenReminders, order++, reminders)
-                    DrawerItem(Symbols.Bookmark, R.string.bookmarks_title, onOpenBookmarks, order++)
-                    DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, order++)
-                    HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-                    DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order)
+                    Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        var order = 0
+                        DrawerHeader(account, avatar, onOpenAccount, Modifier.riseIn(stagger(order++)))
+                        DrawerItem(Symbols.AlarmOn, R.string.reminders_title, onOpenReminders, order++, reminders)
+                        DrawerItem(Symbols.Bookmark, R.string.bookmarks_title, onOpenBookmarks, order++)
+                        DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, order++)
+                        DrawerItem(Symbols.Hub, R.string.bridges_title, onOpenBridges, order++)
+                        DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order)
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.drawer_footer),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+                        )
+                    }
                 }
             }
         },
@@ -79,15 +105,14 @@ internal fun RoomListDrawer(
     )
 }
 
-/** Who is signed in, as a large cookie and their name; opens the account page. */
+/** Who is signed in, their face and name over their address; opens the account page. */
 @Composable
 private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick: () -> Unit, modifier: Modifier) {
-    val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(28.dp),
         color = Color.Transparent,
-        modifier = modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 8.dp)
+        modifier = modifier.padding(top = 16.dp, bottom = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -96,26 +121,23 @@ private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick
         ) {
             InitialAvatar(
                 name = account?.label.orEmpty(),
-                shape = MaterialShapes.Cookie9Sided.toShape(),
                 size = 56.dp,
-                container = colors.primaryContainer,
-                content = colors.onPrimaryContainer,
                 image = avatar,
                 textStyle = MaterialTheme.typography.titleLarge
             )
             Column(Modifier.weight(1f)) {
                 Text(
                     text = account?.label ?: stringResource(R.string.loading),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                account?.takeIf { it.hasDisplayName }?.let {
+                account?.let {
                     Text(
                         text = it.userId,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -125,14 +147,51 @@ private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick
     }
 }
 
+/** A place, sliding in from the drawer's edge in its turn; [count] waits in a pill at its end. */
 @Composable
 private fun DrawerItem(icon: ImageVector, @StringRes label: Int, onClick: () -> Unit, order: Int, count: Int = 0) {
-    NavigationDrawerItem(
-        label = { Text(stringResource(label)) },
-        selected = false,
-        onClick = onClick,
-        icon = { Icon(icon, contentDescription = null, Modifier.size(24.dp)) },
-        badge = { if (count > 0) Text(count.toString()) },
-        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).riseIn(stagger(order))
-    )
+    val reduced = LocalReducedMotion.current
+    val arrival = remember { Animatable(if (reduced) 1f else 0f) }
+    val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    LaunchedEffect(Unit) {
+        delay(stagger(order))
+        arrival.animateTo(1f, spring)
+    }
+    val reach = with(LocalDensity.current) { SlideFrom.toPx() }
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .graphicsLayer {
+                alpha = arrival.value.coerceIn(0f, 1f)
+                translationX = (arrival.value - 1f) * reach
+            }
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f)
+        )
+        if (count > 0) {
+            Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
+                Text(
+                    count.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                )
+            }
+        }
+    }
 }
+
+private val DrawerWidth = 316.dp
+private val SlideFrom = 24.dp

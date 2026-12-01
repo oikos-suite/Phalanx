@@ -72,7 +72,7 @@ internal fun MessageMenu(
         scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, value))) }
     }
 
-    // Every choice closes the sheet once it has acted.
+    // Every choice closes the menu once it has acted.
     fun then(action: () -> Unit): () -> Unit = {
         action()
         onDismiss()
@@ -100,37 +100,40 @@ internal fun MessageMenu(
                 onReactWithMix = if (kitchenOn) then { mixingFor = lifted } else null,
                 onEntityAction = { action ->
                     then { if (!action.launch(context)) viewModel.notify(R.string.entity_action_failed) }()
-                }
-            )
-        },
-        sheet = { lifted ->
-            val liftedText = (lifted.body as? MessageBody.Text)?.text
-            MessageActionsContent(
-                message = lifted,
-                onReact = { key -> then { viewModel.toggleReaction(lifted, key) }() },
-                emotes = emotes,
-                onReply = then { viewModel.composer.reply(lifted) },
-                onEdit = then { liftedText?.let { viewModel.composer.edit(lifted, it) } }
-                    .takeIf { viewModel.canEditNow(lifted) },
-                onShowVersions = versionsTarget(lifted, settings)?.let { eventId -> then { versionsOf = eventId } },
-                onCopy = then {
-                    liftedText?.let(::copy)
-                    viewModel.notify(R.string.text_copied, NoticeKind.Done)
                 },
-                onTranslate = readable?.takeIf { aiOn || offlinePairs.isNotEmpty() }
-                    ?.let { then { assist.translate(it) } },
-                onSummarize = readable?.takeIf { aiOn && it.length >= AssistViewModel.LONG_MESSAGE_CHARS }
-                    ?.let { then { assist.summarize(it) } },
-                onCopyLink = { link -> then { copy(link) }() },
-                onShareLink = { link -> then { shareText(context, link) }() },
-                onForward = then { forwarding = lifted },
-                onRemind = lifted.eventId?.let { then { remindingOf = lifted } },
-                pinned = lifted.eventId in pinnedIds,
-                onTogglePin = then { viewModel.setPinned(lifted, lifted.eventId !in pinnedIds) },
-                bookmarked = lifted.eventId in bookmarked,
-                onToggleBookmark = then { bookmarks.toggle(lifted) { viewModel.notify(R.string.bookmark_failed) } },
-                onDelete = then { viewModel.redact(lifted) },
-                onBlock = then { viewModel.block(lifted.senderId) }
+                menu = {
+                    val liftedText = (lifted.body as? MessageBody.Text)?.text
+                    MessageActionsContent(
+                        message = lifted,
+                        onReact = { key -> then { viewModel.toggleReaction(lifted, key) }() },
+                        emotes = emotes,
+                        onReply = then { viewModel.composer.reply(lifted) },
+                        onEdit = then { liftedText?.let { viewModel.composer.edit(lifted, it) } }
+                            .takeIf { viewModel.canEditNow(lifted) },
+                        onShowVersions = versionsTarget(lifted, settings)
+                            ?.let { eventId -> then { versionsOf = eventId } },
+                        onCopy = then {
+                            liftedText?.let(::copy)
+                            viewModel.notify(R.string.text_copied, NoticeKind.Done)
+                        },
+                        onTranslate = readable?.takeIf { aiOn || offlinePairs.isNotEmpty() }
+                            ?.let { then { assist.translate(it) } },
+                        onSummarize = readable?.takeIf { aiOn && it.length >= AssistViewModel.LONG_MESSAGE_CHARS }
+                            ?.let { then { assist.summarize(it) } },
+                        onCopyLink = { link -> then { copy(link) }() },
+                        onShareLink = { link -> then { shareText(context, link) }() },
+                        onForward = then { forwarding = lifted },
+                        onRemind = lifted.eventId?.let { then { remindingOf = lifted } },
+                        pinned = lifted.eventId in pinnedIds,
+                        onTogglePin = then { viewModel.setPinned(lifted, lifted.eventId !in pinnedIds) },
+                        bookmarked = lifted.eventId in bookmarked,
+                        onToggleBookmark = then {
+                            bookmarks.toggle(lifted) { viewModel.notify(R.string.bookmark_failed) }
+                        },
+                        onDelete = then { viewModel.redact(lifted) },
+                        onBlock = then { viewModel.block(lifted.senderId) }
+                    )
+                }
             )
         }
     )
@@ -169,7 +172,8 @@ internal fun MessageMenu(
                     }
                 }
             },
-            title = R.string.remind_title
+            title = R.string.remind_title,
+            preview = summaryOf(target.body)
         )
     }
     val assistState by assist.state.collectAsStateWithLifecycle()

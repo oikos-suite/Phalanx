@@ -22,6 +22,11 @@ class RemindersViewModel @Inject constructor(private val repository: ReminderRep
         viewModelScope.launch { repository.cancel(id) }
     }
 
+    /** Sets a just-cancelled reminder again, as it was. */
+    fun restore(reminder: Reminder) {
+        viewModelScope.launch { repository.remind(reminder) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }

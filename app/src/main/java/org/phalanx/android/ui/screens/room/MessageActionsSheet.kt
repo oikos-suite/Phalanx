@@ -1,21 +1,29 @@
 package org.phalanx.android.ui.screens.room
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.CustomEmote
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.InlineConfirm
 import org.phalanx.android.ui.components.MenuAction
-import org.phalanx.android.ui.components.MenuActions
+import org.phalanx.android.ui.components.PlainMenuItem
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * What a long press on a message offers, under the lifted message: the most used first as big
- * buttons, the rest as a list, and blocking or deleting apart at the foot, asking in place.
+ * What a long press on a message offers, under the lifted message: one plain list, most used
+ * first, and blocking or deleting last in the error colour, asking in place.
  */
 @Composable
 internal fun MessageActionsContent(
@@ -58,46 +66,60 @@ internal fun MessageActionsContent(
             add(MenuAction(Symbols.Forward, R.string.action_forward, onForward))
         }
         if (sent) {
-            val pinLabel = if (pinned) R.string.action_unpin else R.string.action_pin
-            add(MenuAction(Symbols.PushPin, pinLabel, onTogglePin, pinned))
+            add(MenuAction(Symbols.PushPin, if (pinned) R.string.action_unpin else R.string.action_pin, onTogglePin))
+        }
+        if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
+        if (sent) {
             add(
                 MenuAction(
                     if (bookmarked) Symbols.BookmarkFilled else Symbols.Bookmark,
                     if (bookmarked) R.string.action_unbookmark else R.string.action_bookmark,
-                    onToggleBookmark,
-                    bookmarked
+                    onToggleBookmark
                 )
             )
         }
         onTranslate?.let { add(MenuAction(Symbols.Translate, R.string.action_translate, it)) }
         onSummarize?.let { add(MenuAction(Symbols.Summarize, R.string.action_summarize_message, it)) }
-        if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
         onShowVersions?.let { add(MenuAction(Symbols.History, R.string.action_edit_history, it)) }
     }
-    MenuActions(
-        actions,
-        extra = { LinkActions(remember(message.body) { linksOf(message.body) }, onCopyLink, onShareLink) },
-        footer = {
-            when {
-                !message.isOwn -> InlineConfirm(
-                    icon = Symbols.Block,
-                    label = stringResource(R.string.action_block),
-                    question = stringResource(R.string.block_title, message.senderName),
-                    body = stringResource(R.string.block_body),
-                    confirmLabel = stringResource(R.string.action_block),
-                    onConfirm = onBlock
-                )
-                live -> InlineConfirm(
-                    icon = Symbols.Delete,
-                    label = stringResource(R.string.action_delete),
-                    question = stringResource(R.string.delete_title),
-                    body = stringResource(R.string.delete_body),
-                    confirmLabel = stringResource(R.string.action_delete),
-                    onConfirm = onDelete
-                )
-            }
+    // One plain list, as a menu reads: icon and word per row, the destructive one last in red.
+    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
+    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+        actions.forEach {
+            PlainMenuItem(
+                it.icon,
+                stringResource(it.label),
+                it.onClick,
+                height = 46.dp,
+                inset = 18.dp,
+                iconSize = 20.dp,
+                style = style
+            )
         }
-    )
+        LinkActions(remember(message.body) { linksOf(message.body) }, onCopyLink, onShareLink)
+        when {
+            !message.isOwn -> InlineConfirm(
+                icon = Symbols.Block,
+                label = stringResource(R.string.action_block),
+                question = stringResource(R.string.block_title, message.senderName),
+                body = stringResource(R.string.block_body),
+                confirmLabel = stringResource(R.string.action_block),
+                onConfirm = onBlock,
+                shape = RectangleShape,
+                plain = true
+            )
+            live -> InlineConfirm(
+                icon = Symbols.Delete,
+                label = stringResource(R.string.action_delete),
+                question = stringResource(R.string.delete_title),
+                body = stringResource(R.string.delete_body),
+                confirmLabel = stringResource(R.string.action_delete),
+                onConfirm = onDelete,
+                shape = RectangleShape,
+                plain = true
+            )
+        }
+    }
 }
 
 /** Messages proper; a poll, a gallery or a message that can't be read has nothing to send on. */

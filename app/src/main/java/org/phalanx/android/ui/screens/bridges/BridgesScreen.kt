@@ -6,17 +6,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,14 +38,14 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.BridgeHealth
 import org.phalanx.android.data.model.BridgeNetwork
 import org.phalanx.android.data.model.BridgeStatus
-import org.phalanx.android.ui.components.BackButton
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
-import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.AvatarShape
 
 /**
  * Connect other chat networks, one row each: the bridges the homeserver runs can be connected,
@@ -56,13 +58,13 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     val health by viewModel.health.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.open.collect(onOpenRoom) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.bridges_title)) },
-                navigationIcon = { BackButton(onBack) },
+            ScreenTopBar(
+                title = stringResource(R.string.bridges_title),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior
             )
         }
@@ -88,7 +90,7 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
                     stringResource(if (failed) R.string.bridges_connect_failed else R.string.bridges_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 16.dp)
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 14.dp)
                 )
             }
             itemsIndexed(list, key = { _, status -> status.network.name }) { index, status ->
@@ -117,46 +119,56 @@ private fun BridgeRow(
     modifier: Modifier = Modifier
 ) {
     val roomId = (status as? BridgeStatus.Available)?.roomId
+    val colors = MaterialTheme.colorScheme
+    val loggedOut = roomId != null && health == BridgeHealth.LoggedOut
+    val connected = roomId != null && health == BridgeHealth.Connected
+    val title = stringResource(titleOf(status.network))
     SegmentedRow(
-        headline = stringResource(titleOf(status.network)),
+        headline = title,
         supporting = stringResource(
             when {
                 status is BridgeStatus.Unavailable -> R.string.bridges_unavailable
-                roomId != null && health == BridgeHealth.LoggedOut -> R.string.bridges_logged_out
-                roomId != null && health == BridgeHealth.Connected -> R.string.bridges_connected
+                loggedOut -> R.string.bridges_logged_out
+                connected -> R.string.bridges_connected
                 roomId != null -> R.string.bridges_chatting
                 else -> R.string.bridges_available
             }
         ),
-        headlineColor = if (health == BridgeHealth.LoggedOut) MaterialTheme.colorScheme.error else Color.Unspecified,
+        // Connected reads in the tertiary colour, signed out in the error one, the rest quietly.
+        supportingColor = when {
+            loggedOut -> colors.error
+            connected -> colors.tertiary
+            else -> colors.onSurfaceVariant
+        },
         shape = shape,
         modifier = modifier,
-        leading = { Icon(Symbols.Chat, contentDescription = null) },
+        leading = { LetterTile(title.take(1), toneOf(status.network)) },
         trailing = when {
             status !is BridgeStatus.Available -> null
             connecting == status.network -> { { LoadingIndicator(Modifier.size(32.dp)) } }
             else -> {
                 {
                     val interaction = remember { MutableInteractionSource() }
-                    if (roomId != null && health == BridgeHealth.LoggedOut) {
+                    val small = Modifier.height(36.dp).pressShrink(interaction)
+                    if (loggedOut) {
                         // Asks the bot to start signing in again, then opens the chat with it.
-                        Button(
+                        FilledTonalButton(
                             onClick = { onConnect(status) },
                             enabled = connecting == null,
-                            modifier = Modifier.pressShrink(interaction),
+                            modifier = small,
                             interactionSource = interaction
                         ) { Text(stringResource(R.string.bridges_reconnect)) }
                     } else if (roomId != null) {
-                        FilledTonalButton(
+                        OutlinedButton(
                             onClick = { onOpen(roomId) },
-                            modifier = Modifier.pressShrink(interaction),
+                            modifier = small,
                             interactionSource = interaction
                         ) { Text(stringResource(R.string.bridges_open)) }
                     } else {
                         Button(
                             onClick = { onConnect(status) },
                             enabled = connecting == null,
-                            modifier = Modifier.pressShrink(interaction),
+                            modifier = small,
                             interactionSource = interaction
                         ) { Text(stringResource(R.string.bridges_connect)) }
                     }
@@ -165,6 +177,32 @@ private fun BridgeRow(
         }
     )
 }
+
+/** The network's initial in white on its own colour, so each reads at a glance. */
+@Composable
+private fun LetterTile(letter: String, tone: Color) {
+    Surface(shape = AvatarShape, color = tone, contentColor = Color.White) {
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            Text(letter, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+private fun toneOf(network: BridgeNetwork): Color = when (network) {
+    BridgeNetwork.WhatsApp -> BrandWhatsApp
+    BridgeNetwork.Discord -> BrandDiscord
+    BridgeNetwork.Instagram -> BrandInstagram
+    BridgeNetwork.Messenger -> BrandMessenger
+    BridgeNetwork.Telegram -> BrandTelegram
+    BridgeNetwork.Signal -> BrandSignal
+}
+
+private val BrandWhatsApp = Color(0xFF25D366)
+private val BrandDiscord = Color(0xFF5865F2)
+private val BrandInstagram = Color(0xFFE1306C)
+private val BrandMessenger = Color(0xFF0A7CFF)
+private val BrandTelegram = Color(0xFF29A9EB)
+private val BrandSignal = Color(0xFF3A76F0)
 
 @StringRes
 private fun titleOf(network: BridgeNetwork): Int = when (network) {

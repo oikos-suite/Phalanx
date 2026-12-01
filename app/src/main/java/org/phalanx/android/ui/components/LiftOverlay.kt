@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,7 +63,8 @@ internal fun <T : Any> LiftOverlay(
     onDismiss: () -> Unit,
     closeLabel: String,
     stage: @Composable ColumnScope.(T) -> Unit,
-    sheet: @Composable ColumnScope.(T) -> Unit
+    /** Null when the choices float with the item on the stage, as a message's menu does. */
+    sheet: (@Composable ColumnScope.(T) -> Unit)? = null
 ) {
     var last by remember { mutableStateOf(item) }
     if (item != null) last = item
@@ -99,7 +101,7 @@ internal fun <T : Any> LiftOverlay(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .windowInsetsPadding(if (sheet == null) WindowInsets.systemBars else WindowInsets.statusBars)
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
             ) {
                 // Qualified: inside the Column, the ColumnScope overload would otherwise be picked.
@@ -111,15 +113,20 @@ internal fun <T : Any> LiftOverlay(
                     exit = fadeOut(motion.fastEffectsSpec()) +
                         scaleOut(motion.fastSpatialSpec(), targetScale = STAGE_FROM, transformOrigin = TopCenter)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { stage(shown) }
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.verticalScroll(rememberScrollState())
+                    ) { stage(shown) }
                 }
             }
-            AnimatedVisibility(
-                sheetShown,
-                enter = slideInVertically(motion.defaultSpatialSpec()) { it },
-                exit = slideOutVertically(motion.fastSpatialSpec()) { it }
-            ) {
-                LiftSheet(onDismiss) { sheet(shown) }
+            if (sheet != null) {
+                AnimatedVisibility(
+                    sheetShown,
+                    enter = slideInVertically(motion.defaultSpatialSpec()) { it },
+                    exit = slideOutVertically(motion.fastSpatialSpec()) { it }
+                ) {
+                    LiftSheet(onDismiss) { sheet(shown) }
+                }
             }
         }
     }

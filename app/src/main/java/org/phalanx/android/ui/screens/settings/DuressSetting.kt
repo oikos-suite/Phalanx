@@ -1,14 +1,19 @@
 package org.phalanx.android.ui.screens.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -25,23 +31,37 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.core.security.CodeHash
-import org.phalanx.android.ui.components.SegmentedRow
-import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
-/** The duress code row, shown under app lock, which it needs; its dialog sets or removes the code. */
+/** The duress code card, shown under app lock, which it needs; its dialog sets or removes the code. */
 @Composable
 internal fun DuressSetting(viewModel: DuressViewModel = hiltViewModel()) {
     val isSet by viewModel.isSet.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf(false) }
-    SegmentedRow(
-        headline = stringResource(R.string.settings_duress),
-        supporting = stringResource(if (isSet) R.string.settings_duress_on else R.string.settings_duress_off),
-        shape = segmentedShape(0, 1),
-        leading = { Icon(Symbols.Password, contentDescription = null) },
-        interaction = Modifier.clickable { editing = true }
-    )
+    // An outlined card that says what the code does, with the one button that sets or changes it.
+    Surface(
+        shape = CardShape,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(if (isSet) R.string.settings_duress_on else R.string.settings_duress_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedButton(onClick = { editing = true }) {
+                Icon(Symbols.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    stringResource(if (isSet) R.string.duress_change else R.string.duress_set),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        }
+    }
     if (editing) {
         val close = {
             editing = false

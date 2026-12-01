@@ -1,27 +1,18 @@
 package org.phalanx.android.ui.screens.media
 
-import android.text.format.DateUtils
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,21 +24,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
-import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.TopNoticeHost
-import org.phalanx.android.ui.screens.room.ForwardSheet
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
-import org.phalanx.android.ui.theme.Symbols
-
-private const val CHROME_ALPHA = 0.72f
 
 /** Swipes through the room's photos and videos, oldest to the left, starting on the one tapped. */
 @Composable
@@ -65,11 +50,12 @@ fun MediaViewerScreen(
     val open by viewModel.openRequest.collectAsStateWithLifecycle()
     OpenFileEffect(open, viewModel::onOpened, chooser = true, onNoApp = viewModel::onNoApp)
 
-    // The pages draw their own ground, so swiping them away can fade it.
-    val ground = MaterialTheme.colorScheme.surfaceContainerLowest
+    // Black in both themes, as a picture is best seen on. The pages draw it themselves, so swiping
+    // them away can fade it.
+    val ground = Color.Black
     Surface(
         color = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = Color.White,
         modifier = Modifier.fillMaxSize()
     ) {
         val list = items
@@ -77,7 +63,7 @@ fun MediaViewerScreen(
         when {
             list == null -> Box(state, Alignment.Center) { LoadingIndicator(Modifier.size(64.dp)) }
             list.isEmpty() -> Box(state, Alignment.Center) {
-                Text(stringResource(R.string.timeline_open_failed), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.timeline_open_failed))
             }
             else -> Pager(list, videos, ground, viewModel, onClose, onJumpTo)
         }
@@ -136,7 +122,7 @@ private fun Pager(
         AnimatedVisibility(visible = chrome, enter = fadeIn(fade), exit = fadeOut(fade)) {
             items.getOrNull(pager.settledPage)?.let { entry ->
                 val eventId = entry.eventId
-                ViewerTopBar(
+                ViewerChrome(
                     entry = entry,
                     viewModel = viewModel,
                     onClose = onClose,
@@ -145,91 +131,4 @@ private fun Pager(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ViewerTopBar(
-    entry: TimelineEntry.Message,
-    viewModel: MediaViewerViewModel,
-    onClose: () -> Unit,
-    onJumpTo: (() -> Unit)?
-) {
-    val context = LocalContext.current
-    var info by rememberSaveable { mutableStateOf(false) }
-    var forwarding by rememberSaveable { mutableStateOf(false) }
-    if (info) {
-        MediaInfoSheet(
-            entry = entry,
-            onDismiss = { info = false },
-            onOpenWith = {
-                info = false
-                viewModel.openWith(entry)
-            },
-            onForward = entry.eventId?.let {
-                {
-                    info = false
-                    forwarding = true
-                }
-            },
-            onJumpTo = onJumpTo
-        )
-    }
-    if (forwarding) {
-        val rooms by viewModel.rooms.collectAsStateWithLifecycle()
-        ForwardSheet(
-            rooms = rooms?.filter { it.id != viewModel.roomId },
-            onPick = {
-                forwarding = false
-                viewModel.forward(entry, it)
-            },
-            onDismiss = { forwarding = false }
-        )
-    }
-    val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
-        if (uri != null) viewModel.saveTo(entry, uri)
-    }
-    TopAppBar(
-        title = {
-            Column {
-                Text(entry.senderName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(
-                    text = DateUtils.formatDateTime(
-                        context,
-                        entry.timestampMillis,
-                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        navigationIcon = {
-            IconButton(onClick = onClose) {
-                Icon(Symbols.Close, contentDescription = stringResource(R.string.media_viewer_close))
-            }
-        },
-        actions = {
-            IconButton(onClick = { viewModel.share(entry) }) {
-                Icon(Symbols.Share, contentDescription = stringResource(R.string.media_share))
-            }
-            IconButton(
-                onClick = {
-                    if (viewModel.savesThroughPicker) {
-                        entry.body.fileOf()?.let { saveAs.launch(it.filename) }
-                    } else {
-                        viewModel.saveToGallery(entry)
-                    }
-                }
-            ) {
-                Icon(Symbols.Download, contentDescription = stringResource(R.string.media_save))
-            }
-            IconButton(onClick = { info = true }) {
-                Icon(Symbols.Info, contentDescription = stringResource(R.string.media_info))
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = CHROME_ALPHA)
-        )
-    )
 }

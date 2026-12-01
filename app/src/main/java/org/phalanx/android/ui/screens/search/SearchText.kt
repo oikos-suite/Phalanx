@@ -7,7 +7,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 
-/** [text] with every occurrence of [query] in bold, ignoring case. */
+/** [text] with every occurrence of [query] marked in bold on the accent's tone, ignoring case. */
 @Composable
 internal fun highlight(text: String, query: String) = buildAnnotatedString {
     val needle = query.trim()
@@ -15,13 +15,17 @@ internal fun highlight(text: String, query: String) = buildAnnotatedString {
         append(text)
         return@buildAnnotatedString
     }
-    val accent = MaterialTheme.colorScheme.primary
+    val mark = SpanStyle(
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        background = MaterialTheme.colorScheme.primaryContainer
+    )
     var start = 0
     while (true) {
         val at = text.indexOf(needle, start, ignoreCase = true)
         if (at < 0) break
         append(text.substring(start, at))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = accent)) {
+        withStyle(mark) {
             append(text.substring(at, at + needle.length))
         }
         start = at + needle.length

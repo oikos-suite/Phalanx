@@ -15,18 +15,6 @@ internal val NotifyMode.icon: ImageVector
         NotifyMode.Muted -> Symbols.NotificationsOff
     }
 
-/**
- * The quick toggle's label: what the room is set to when it is quiet, the action when it is not,
- * so the button never leaves the user guessing whether it says the state or the action.
- */
-@get:StringRes
-internal val NotifyMode.toggleLabel: Int
-    get() = when (this) {
-        NotifyMode.All -> R.string.menu_mute
-        NotifyMode.Mentions -> R.string.notify_mentions
-        NotifyMode.Muted -> R.string.notify_muted
-    }
-
 /** Its name as one of three choices. */
 @get:StringRes
 internal val NotifyMode.choiceLabel: Int
@@ -44,6 +32,3 @@ internal val NotifyMode.explanation: Int
         NotifyMode.Mentions -> R.string.notify_mentions_summary
         NotifyMode.Muted -> R.string.notify_muted_summary
     }
-
-/** A quiet room is brought back to every message; a room at the default is muted outright. */
-internal fun NotifyMode.toggled(): NotifyMode = if (this == NotifyMode.All) NotifyMode.Muted else NotifyMode.All

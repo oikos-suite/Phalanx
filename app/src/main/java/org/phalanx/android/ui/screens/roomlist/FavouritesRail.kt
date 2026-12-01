@@ -3,6 +3,7 @@ package org.phalanx.android.ui.screens.roomlist
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,11 +14,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.listEntrance
+import org.phalanx.android.ui.components.rememberIntro
+import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 
 /** At most this many favourites ride the rail; the Favourites chip lists them all. */
@@ -58,23 +60,29 @@ internal fun FavouritesRail(
     modifier: Modifier = Modifier
 ) {
     val label = stringResource(R.string.roomlist_favourites_rail)
+    val intro = rememberIntro()
     LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = modifier.semantics { contentDescription = label }
     ) {
-        items(rooms, key = { it.id }) { room ->
-            RailFace(room, onClick = { onOpenRoom(room.id) }, onLongClick = { onLongClick(room) })
+        itemsIndexed(rooms, key = { _, room -> room.id }) { index, room ->
+            RailFace(
+                room,
+                onClick = { onOpenRoom(room.id) },
+                onLongClick = { onLongClick(room) },
+                modifier = Modifier.animateItem().listEntrance(index, intro)
+            )
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val shape = if (room.isDirect) MaterialShapes.Cookie9Sided.toShape() else MaterialShapes.Cookie4Sided.toShape()
+    val shape = AvatarShape
     val ring by animateFloatAsState(
         if (room.hasUnread) 1f else 0f,
         MaterialTheme.motionScheme.defaultEffectsSpec()
@@ -93,7 +101,7 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
+        modifier = modifier
             .width(FaceWidth)
             .pressSink(interaction)
             .combinedClickable(
@@ -112,24 +120,24 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
                         alpha = ring
                         rotationZ = turn.value
                     }
-                    .border(RingWidth, halo, shape)
+                    .background(halo, shape)
             )
             MatrixAvatar(
                 name = room.name,
                 media = room.avatar,
                 size = FaceSize,
-                shape = shape,
-                container = if (room.isDirect) colors.tertiaryContainer else colors.primaryContainer,
-                content = if (room.isDirect) colors.onTertiaryContainer else colors.onPrimaryContainer,
-                textStyle = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(RingWidth + RingGap)
+                textStyle = MaterialTheme.typography.titleMedium,
+                modifier = Modifier
+                    .padding(RingWidth)
+                    .border(RingGap, colors.surface, shape)
+                    .padding(RingGap)
             )
         }
         Text(
             text = room.name,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (room.hasUnread) FontWeight.Bold else FontWeight.Medium,
-            color = if (room.hasUnread) colors.onSurface else colors.onSurfaceVariant,
+            color = if (room.hasUnread) colors.primary else colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -137,8 +145,8 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
     }
 }
 
-private val FaceSize = 56.dp
-private val FaceWidth = 72.dp
-private val RingWidth = 2.5.dp
+private val FaceSize = 50.dp
+private val FaceWidth = 66.dp
+private val RingWidth = 4.dp
 private val RingGap = 3.dp
 private const val FULL_TURN = 360f
