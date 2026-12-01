@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.theme.Symbols
@@ -61,9 +62,10 @@ internal fun SegmentedSection(title: String, content: @Composable ColumnScope.()
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+            .padding(start = 16.dp, top = 18.dp, bottom = 8.dp)
             .semantics { heading() }
     )
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap), content = content)

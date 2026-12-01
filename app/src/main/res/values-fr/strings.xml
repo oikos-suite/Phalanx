@@ -384,6 +384,7 @@
     <string name="notify_mentions_summary">Seuls les messages qui vous mentionnent notifient. Laissé hors de « Me mettre à jour ». Une discussion mise en sourdine sur WhatsApp ou un autre réseau ponté apparaît ici.</string>
     <string name="notify_muted_summary">Rien ne vous notifie ici, mentions comprises, sur tous vos appareils. Laissé hors de « Me mettre à jour ».</string>
     <string name="roomlist_mentions_only">Mentions seules</string>
+    <string name="details_pinned_tile">Épinglés</string>
     <string name="details_pinned">Messages épinglés</string>
     <string name="details_pinned_none">Aucun message épinglé</string>
     <string name="details_media">Photos et vidéos</string>
@@ -764,14 +765,15 @@
     <string name="catch_up_needs">Vous attend · %1$d</string>
     <string name="catch_up_nothing_waiting">Rien ne vous attend.</string>
     <string name="catch_up_what_happened">Ce qui s’est passé</string>
+    <string name="catch_up_tag_question">Question</string>
+    <string name="catch_up_tag_promised">Vous l’avez promis</string>
+    <string name="catch_up_done_short">C’est fait</string>
     <string name="catch_up_reply">Répondre</string>
-    <string name="catch_up_mark_done">Marquer comme fait</string>
     <string name="catch_up_marked_done">Marqué comme fait</string>
     <string name="catch_up_mark_read">Marquer comme lu</string>
     <string name="catch_up_marked_read">Marqué comme lu</string>
     <string name="catch_up_open_chat">Ouvrir la discussion</string>
     <string name="catch_up_cancel_reminder">Annuler le rappel</string>
-    <string name="catch_up_need_label">%1$s · %2$s</string>
     <string name="catch_up_card_meta">%1$s · %2$s</string>
     <plurals name="catch_up_progress">
         <item quantity="one">%1$d discussion lue sur %2$d</item>

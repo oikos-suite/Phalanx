@@ -108,15 +108,17 @@ internal fun RoomTopBar(
  * is ("4 members · WhatsApp"); else, for a one-to-one chat, its network when it is bridged.
  */
 @Composable
-private fun subtitleOf(room: RoomSummary?, thread: PersonThread?): String? {
-    if (thread != null && thread.chats.size > 1) {
+private fun subtitleOf(room: RoomSummary?, thread: PersonThread?): String? = when {
+    thread != null && thread.chats.size > 1 -> {
         val networks = thread.chats.map { stringResource(sourceOf(it).label) }
-        return stringResource(R.string.room_thread_subtitle, ListFormatter.getInstance().format(networks))
+        stringResource(R.string.room_thread_subtitle, ListFormatter.getInstance().format(networks))
     }
-    if (room == null) return null
-    val network = room.bridge?.let { stringResource(it.label) }
-    if (room.isDirect) return network
-    val count = room.memberCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-    val members = pluralStringResource(R.plurals.details_members, count, count)
-    return listOfNotNull(members, network).joinToString(" · ")
+    room == null -> null
+    room.isDirect -> room.bridge?.let { stringResource(it.label) }
+    else -> {
+        val count = room.memberCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val members = pluralStringResource(R.plurals.details_members, count, count)
+        val dot = stringResource(R.string.dot_separator)
+        listOfNotNull(members, room.bridge?.let { stringResource(it.label) }).joinToString(" $dot ")
+    }
 }

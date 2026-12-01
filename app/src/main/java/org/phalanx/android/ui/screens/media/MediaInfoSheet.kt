@@ -2,33 +2,31 @@ package org.phalanx.android.ui.screens.media
 
 import android.text.format.DateUtils
 import android.text.format.Formatter
-import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.PlainMenuItem
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * What the viewer's info button offers on a photo or video: other ways to use it, then what is
- * known about the file. [onJumpTo] is null while the message is still sending.
+ * What the viewer's info button shows of a photo or video: what is known about the file, then
+ * other ways to use it. [onJumpTo] is null while the message is still sending.
  */
 @Composable
 internal fun MediaInfoSheet(
@@ -39,29 +37,37 @@ internal fun MediaInfoSheet(
     onJumpTo: (() -> Unit)?
 ) {
     ModalSheet(onDismissRequest = onDismiss) {
-        Action(Symbols.OpenInNew, R.string.media_open_with, onOpenWith)
-        onForward?.let { Action(Symbols.Forward, R.string.action_forward, it) }
-        onJumpTo?.let { Action(Symbols.Chat, R.string.media_jump_to_message, it) }
-        HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Text(
+            stringResource(R.string.media_info),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp)
+        )
+        // What is known, the name of each on the left and its value on the right.
         detailsOf(entry).forEach { (label, value) ->
-            ListItem(
-                overlineContent = { Text(stringResource(label)) },
-                headlineContent = { Text(value) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    stringResource(label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
+        PlainMenuItem(Symbols.OpenInNew, stringResource(R.string.media_open_with), onOpenWith)
+        onForward?.let { PlainMenuItem(Symbols.Forward, stringResource(R.string.action_forward), it) }
+        onJumpTo?.let { PlainMenuItem(Symbols.Chat, stringResource(R.string.media_jump_to_message), it) }
+        Spacer(Modifier.height(16.dp))
     }
-}
-
-@Composable
-private fun Action(icon: ImageVector, @StringRes label: Int, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(label)) },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick)
-    )
 }
 
 /** Only what the message says; nothing is shown for what its sender left out. */
