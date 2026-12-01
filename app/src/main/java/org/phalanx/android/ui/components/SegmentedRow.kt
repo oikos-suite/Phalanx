@@ -36,13 +36,14 @@ internal fun SegmentedRow(
     interaction: Modifier = Modifier,
     supporting: String? = null,
     headlineColor: Color = Color.Unspecified,
+    supportingColor: Color = Color.Unspecified,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     ListItem(
-        headlineContent = { Text(headline, color = headlineColor) },
+        headlineContent = { Text(headline, color = headlineColor, fontWeight = FontWeight.SemiBold) },
         supportingContent = if (supporting != null) {
-            { Text(supporting) }
+            { Text(supporting, color = supportingColor) }
         } else {
             null
         },

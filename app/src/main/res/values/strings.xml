@@ -90,6 +90,7 @@
     <string name="devices_load_failed">Couldn’t load your devices.</string>
     <string name="devices_retry">Retry</string>
     <string name="devices_this_device">This device · %1$s</string>
+    <string name="devices_others">Other sessions</string>
     <string name="devices_remove">Sign out</string>
     <string name="devices_remove_title">Sign out %1$s?</string>
     <string name="devices_remove_body">That device loses access to your account and its encryption keys. Enter your password to confirm.</string>
@@ -418,6 +419,9 @@
     <string name="remind_failed">The reminder couldn’t be saved</string>
     <string name="reminders_title">Reminders</string>
     <string name="reminders_empty">No reminders to come. Set one from a message’s menu or from Catch me up.</string>
+    <string name="reminders_today">Today</string>
+    <string name="reminders_tomorrow">Tomorrow</string>
+    <string name="reminders_cancelled">Reminder cancelled</string>
     <string name="reminders_cancel">Cancel reminder</string>
     <string name="action_bookmark">Bookmark</string>
     <string name="action_unbookmark">Remove bookmark</string>
@@ -429,6 +433,7 @@
     <string name="bookmarks_sync_failed">Couldn’t reach your account, so this list may be out of date.</string>
     <string name="people_title">People</string>
     <string name="people_empty">Nothing linked yet. When the same person has chats on two networks, they are suggested here for you to confirm. You can also link any chats yourself, one-to-one or group, from a chat’s details, with “Link a chat”.</string>
+    <string name="people_section">People</string>
     <string name="people_suggested">Same person?</string>
     <string name="people_same_name">Same name on two networks</string>
     <string name="people_same_phone">Same phone number on two networks</string>
