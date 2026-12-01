@@ -201,6 +201,7 @@ fun RoomScreen(
                         ) {
                             OfflineBanner()
                             BridgeLoginBanner(header?.bridge, onOpenBotChat = onOpenRoom)
+                            SummaryCard(summary, viewModel)
                             UnreadJump(
                                 offer,
                                 onJump = {
@@ -208,7 +209,8 @@ fun RoomScreen(
                                         viewModel.notify(R.string.timeline_focus_not_found)
                                     }
                                 },
-                                onDismiss = unread::dismiss
+                                onDismiss = unread::dismiss,
+                                onSummarize = if (settings?.aiSummaries == true) summary::start else null
                             )
                         }
                     }
@@ -274,7 +276,6 @@ fun RoomScreen(
             }
         )
     }
-    SummaryHost(summary, viewModel)
     if (stickering) {
         KitchenSheet(
             onDismiss = { stickering = false },
