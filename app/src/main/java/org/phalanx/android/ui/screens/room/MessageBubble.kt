@@ -78,7 +78,13 @@ internal fun MessageBubble(
         time = time,
         canReply = message.canReply,
         onReply = { actions.onReply(message) },
-        modifier = modifier.padding(top = if (startsRun) 10.dp else 0.dp)
+        modifier = modifier.padding(top = if (startsRun) 10.dp else 0.dp),
+        // Sent, delivered and read are quiet news: they come with the time, not beside every bubble.
+        status = if (own && !message.statusNeedsAttention()) {
+            { SendStatus(message, onTap = { actions.onRetry(message) }) }
+        } else {
+            null
+        }
     ) {
         Row(
             modifier = Modifier
@@ -129,7 +135,7 @@ internal fun MessageBubble(
                     )
                 }
             }
-            if (own) {
+            if (own && message.statusNeedsAttention()) {
                 SendStatus(
                     message = message,
                     onTap = { actions.onRetry(message) },
