@@ -77,7 +77,10 @@ internal fun <T : Any> LiftOverlay(
     val sheetShown = remember { MutableTransitionState(false) }
     listOf(scrimShown, stageShown, sheetShown).forEach { it.targetState = visible }
     val shown = last ?: return
+    // Once everything has left, nothing is composed: an empty overlay would still cover the screen.
+    if (listOf(scrimShown, stageShown, sheetShown).all { it.isIdle && !it.currentState } && !visible) return
     val motion = MaterialTheme.motionScheme
+    val dismissOnTap = Modifier.pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
     BackHandler(enabled = visible, onBack = onDismiss)
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
@@ -103,8 +106,9 @@ internal fun <T : Any> LiftOverlay(
                     .weight(1f)
                     .fillMaxWidth()
                     // The stage covers the scrim, so a tap on its empty space closes the menu too;
-                    // the bubble, reactions and actions take their own taps first.
-                    .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
+                    // the bubble, reactions and actions take their own taps first. Only while shown:
+                    // as it leaves, taps go through to the screen underneath.
+                    .then(if (visible) dismissOnTap else Modifier)
                     .windowInsetsPadding(if (sheet == null) WindowInsets.systemBars else WindowInsets.statusBars)
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
             ) {
