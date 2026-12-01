@@ -12,6 +12,10 @@ internal val AvatarShape: Shape = RoundedCornerShape(percent = 40)
 /** The ink on a face with no picture: dark, as every [avatarTone] is light. */
 internal val AvatarInk = Color(0xFF1D1A14)
 
+/** The tag on something waiting on the user's answer, and on something they promised. */
+internal val QuestionTone = Color(0xFFE6C77A)
+internal val PromiseTone = Color(0xFF9FD3C7)
+
 private val Tones = listOf(
     Color(0xFFF2A679),
     Color(0xFF9FD3C7),

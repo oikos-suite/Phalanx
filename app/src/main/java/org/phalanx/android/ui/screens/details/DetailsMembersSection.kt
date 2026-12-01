@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,20 +33,12 @@ internal fun LazyListScope.membersSection(members: List<Participant>?, showAll: 
     val shown = if (showAll) members else members.take(MEMBERS_CAP)
     itemsIndexed(shown, key = { _, it -> "member-${it.member.userId}" }) { index, participant ->
         val member = participant.member
+        // The role under the name, as the person would introduce themselves.
         SegmentedRow(
             headline = member.name,
-            supporting = member.userId.takeIf { it != member.name },
+            supporting = roleLabel(participant)?.let { stringResource(it) },
             shape = segmentedShape(index, shown.size),
-            leading = { MatrixAvatar(member.name, member.avatar, 40.dp) },
-            trailing = roleLabel(participant)?.let { label ->
-                {
-                    Text(
-                        text = stringResource(label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            leading = { MatrixAvatar(member.name, member.avatar, 40.dp) }
         )
         Spacer(Modifier.height(2.dp))
     }

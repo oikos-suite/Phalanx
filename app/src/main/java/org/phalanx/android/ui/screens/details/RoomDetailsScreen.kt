@@ -1,7 +1,9 @@
 package org.phalanx.android.ui.screens.details
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,14 +25,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
@@ -92,6 +99,9 @@ fun RoomDetailsScreen(
     val members by viewModel.members.collectAsStateWithLifecycle()
 
     val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val translator: RoomTranslateViewModel = hiltViewModel()
+    val translation by translator.state.collectAsStateWithLifecycle()
     // The chat's own colour washes down from the top, as it does in the chat itself.
     val tint = rememberRoomTint(room?.avatar, room?.name.orEmpty())
     Scaffold(
@@ -99,10 +109,16 @@ fun RoomDetailsScreen(
         containerColor = Color.Transparent,
         topBar = {
             Column {
+                // Once the face has scrolled away, the bar takes a ground of its own and the name.
+                val away = list.headerScrolledAway()
+                val bar by animateColorAsState(
+                    if (away) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+                    MaterialTheme.motionScheme.defaultEffectsSpec()
+                )
                 TopAppBar(
-                    title = { room?.let { CollapsedTitle(it, list.headerScrolledAway()) } },
+                    title = { room?.let { CollapsedTitle(it, away) } },
                     navigationIcon = { BackButton(onBack) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = bar)
                 )
                 ScrollHairline(list.scrolledPastTop())
             }
@@ -121,21 +137,42 @@ fun RoomDetailsScreen(
             )
         ) {
             item {
-                DetailsHeader(
-                    current,
-                    trust,
-                    onFavourite = viewModel::setFavourite,
-                    onUnread = viewModel::setUnread,
-                    onNotifyMode = viewModel::setNotifyMode
-                )
+                // The face lifts, shrinks and fades as it scrolls under the bar.
+                Box(
+                    Modifier.graphicsLayer {
+                        val gone = if (list.firstVisibleItemIndex > 0) {
+                            1f
+                        } else {
+                            (list.firstVisibleItemScrollOffset / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        }
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                        scaleX = 1f - gone * HEADER_SHRINK
+                        scaleY = 1f - gone * HEADER_SHRINK
+                        alpha = 1f - gone
+                    }
+                ) {
+                    DetailsHeader(
+                        current,
+                        trust,
+                        translating = if (translation.installed.isEmpty()) null else translation.chosen != null,
+                        onFavourite = viewModel::setFavourite,
+                        onUnread = viewModel::setUnread,
+                        // The pinned messages sit near the foot, ahead of the last few fixed sections.
+                        onPinned = {
+                            val at = list.layoutInfo.totalItemsCount - TAIL_ITEMS - pinnedItems(pinned)
+                            scope.launch { list.animateScrollToItem(at.coerceAtLeast(0)) }
+                        },
+                        onTranslate = translator::setEnabled
+                    )
+                }
             }
             item { AlsoOnSection(onOpenRoom) }
-            pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
-            membersSection(members, showAllMembers) { showAllMembers = true }
-            mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
             item { DetailsNotifySection(current.notifyMode, viewModel::setNotifyMode) }
-            item { DetailsTranslateSection() }
+            mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
+            membersSection(members, showAllMembers) { showAllMembers = true }
             item { DetailsPrivacySection(prefs, viewModel) }
+            pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
+            item { DetailsTranslateSection(translator) }
             item { ManageSection(current.name, current.dmUserId, viewModel::block, viewModel::leave) }
         }
     }
@@ -169,6 +206,14 @@ private fun ManageSection(name: String, dmUser: String?, onBlock: (String) -> Un
     }
 }
 
+private const val HEADER_SHRINK = 0.6f
+
+// After the pinned messages: translation and managing the chat, one item each.
+private const val TAIL_ITEMS = 2
+
+/** The items [pinnedSection] adds: its title, then each message or one line saying there is none. */
+private fun pinnedItems(pinned: List<TimelineEntry.Message>?) = 1 + (pinned?.size ?: 0).coerceAtLeast(1)
+
 private fun LazyListScope.pinnedSection(pinned: List<TimelineEntry.Message>?, onOpen: (eventId: String) -> Unit) {
     item { DetailsSectionTitle(R.string.details_pinned) }
     if (pinned.isNullOrEmpty()) {
@@ -187,7 +232,8 @@ internal fun DetailsSectionTitle(@StringRes title: Int) {
     Text(
         text = stringResource(title),
         style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+        modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp)
     )
 }

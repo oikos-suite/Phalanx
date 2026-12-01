@@ -99,17 +99,16 @@ private const val POP_FROM = 0.5f
 private val TileSize = 62.dp
 private val TileShape = RoundedCornerShape(22.dp)
 
-/** The tray's tones, in its order: photo, video, gallery, sticker, file, later. */
-internal val AttachTones = listOf(
-    Color(0xFFF2A679),
-    Color(0xFFE8A0B4),
-    Color(0xFF9FD3C7),
-    Color(0xFFE6C77A),
-    Color(0xFF8EC5E8),
-    Color(0xFFB39DDB)
-)
+// The tray's tones, one per choice, in its order.
+private val PhotoTone = Color(0xFFF2A679)
+private val VideoTone = Color(0xFFE8A0B4)
+private val GalleryTone = Color(0xFF9FD3C7)
+private val StickerTone = Color(0xFFE6C77A)
+private val FileTone = Color(0xFF8EC5E8)
+private val LaterTone = Color(0xFFB39DDB)
 
 /** The tray's choices in the mockup's order, each with its tone; no sticker without a [sticker]. */
+@Composable
 internal fun attachChoices(
     photo: () -> Unit,
     video: () -> Unit,
@@ -118,10 +117,10 @@ internal fun attachChoices(
     file: () -> Unit,
     later: () -> Unit
 ): List<AttachChoice> = listOfNotNull(
-    AttachChoice(Symbols.PhotoCamera, R.string.composer_attach_camera, AttachTones[0], photo),
-    AttachChoice(Symbols.Videocam, R.string.composer_attach_video, AttachTones[1], video),
-    AttachChoice(Symbols.PhotoLibrary, R.string.composer_attach_gallery, AttachTones[2], gallery),
-    sticker?.let { AttachChoice(Symbols.Sticker, R.string.composer_attach_sticker, AttachTones[3], it) },
-    AttachChoice(Symbols.InsertDriveFile, R.string.composer_attach_file, AttachTones[4], file),
-    AttachChoice(Symbols.Schedule, R.string.schedule_action, AttachTones[5], later)
+    AttachChoice(Symbols.PhotoCamera, R.string.composer_attach_camera, PhotoTone, photo),
+    AttachChoice(Symbols.Videocam, R.string.composer_attach_video, VideoTone, video),
+    AttachChoice(Symbols.PhotoLibrary, R.string.composer_attach_gallery, GalleryTone, gallery),
+    sticker?.let { AttachChoice(Symbols.Sticker, R.string.composer_attach_sticker, StickerTone, it) },
+    AttachChoice(Symbols.InsertDriveFile, R.string.composer_attach_file, FileTone, file),
+    AttachChoice(Symbols.Schedule, R.string.schedule_action, LaterTone, later)
 )

@@ -34,13 +34,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.riseIn
-import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.label
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -50,8 +50,6 @@ import org.phalanx.android.ui.theme.Symbols
 @Composable
 internal fun HappenedCard(
     card: CatchUpCard,
-    index: Int,
-    count: Int,
     onOpen: () -> Unit,
     onMarkRead: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -59,11 +57,14 @@ internal fun HappenedCard(
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     Surface(
-        shape = segmentedShape(index, count),
-        color = colors.surfaceContainerHigh,
+        shape = CardShape,
+        color = colors.surfaceContainer,
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Header(card)
             AnimatedContent(
                 targetState = card.state,
@@ -96,16 +97,11 @@ private fun Header(card: CatchUpCard) {
     val colors = MaterialTheme.colorScheme
     val room = card.room
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        MatrixAvatar(
-            name = room.name,
-            media = room.avatar,
-            size = 32.dp,
-            textStyle = MaterialTheme.typography.labelLarge
-        )
         Column(Modifier.weight(1f)) {
             Text(
                 room.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
