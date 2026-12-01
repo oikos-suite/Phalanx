@@ -4,11 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -16,18 +20,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -42,6 +50,8 @@ import org.phalanx.android.data.model.Device
 import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.listEntrance
+import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -80,6 +90,11 @@ fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewMode
 
 @Composable
 private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: (Device) -> Unit) {
+    val motion = MaterialTheme.motionScheme
+    val intro = rememberIntro()
+    // This device leads as a card of its own; the other sessions follow as one segmented list.
+    val current = devices.filter { it.isCurrent }
+    val others = devices.filterNot { it.isCurrent }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -90,22 +105,65 @@ private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: 
         ),
         verticalArrangement = Arrangement.spacedBy(SegmentGap)
     ) {
-        itemsIndexed(devices, key = { _, device -> device.id }) { index, device ->
+        items(current, key = { it.id }) { device ->
+            CurrentDevice(device, Modifier.padding(bottom = 14.dp).listEntrance(0, intro))
+        }
+        itemsIndexed(others, key = { _, device -> device.id }) { index, device ->
             SegmentedRow(
                 headline = device.name?.takeIf { it.isNotBlank() } ?: device.id,
                 supporting = deviceSummary(device),
-                shape = segmentedShape(index, devices.size),
+                shape = segmentedShape(index, others.size),
+                leading = { Icon(Symbols.Devices, contentDescription = null) },
                 // This device is signed out from the Account screen, which also cleans up locally.
-                trailing = if (device.isCurrent) {
-                    null
-                } else {
-                    {
-                        IconButton(onClick = { onRemove(device) }) {
-                            Icon(Symbols.Delete, contentDescription = stringResource(R.string.devices_remove))
-                        }
+                trailing = {
+                    IconButton(onClick = { onRemove(device) }) {
+                        Icon(Symbols.Logout, contentDescription = stringResource(R.string.devices_remove))
                     }
-                }
+                },
+                modifier = Modifier
+                    .animateItem(
+                        fadeInSpec = motion.defaultEffectsSpec(),
+                        placementSpec = motion.defaultSpatialSpec(),
+                        fadeOutSpec = motion.fastEffectsSpec()
+                    )
+                    .listEntrance(index + 1, intro)
             )
+        }
+    }
+}
+
+/** The phone in hand, on the accent colour so it reads apart from the sessions that can be ended. */
+@Composable
+private fun CurrentDevice(device: Device, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(18.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = MaterialShapes.Cookie9Sided.toShape(),
+                color = colors.primary,
+                contentColor = colors.onPrimary
+            ) {
+                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+                    Icon(Symbols.PhonelinkLock, contentDescription = null)
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = device.name?.takeIf { it.isNotBlank() } ?: device.id,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(deviceSummary(device), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

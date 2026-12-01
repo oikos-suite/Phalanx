@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.details
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,6 +43,8 @@ import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
+import org.phalanx.android.ui.screens.room.rememberRoomTint
+import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
 
 /** Everything about one conversation: who and what it is, pinned messages, shared media and files. */
@@ -87,12 +92,17 @@ fun RoomDetailsScreen(
     val members by viewModel.members.collectAsStateWithLifecycle()
 
     val list = rememberLazyListState()
+    // The chat's own colour washes down from the top, as it does in the chat itself.
+    val tint = rememberRoomTint(room?.avatar)
     Scaffold(
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
+        containerColor = Color.Transparent,
         topBar = {
             Column {
                 TopAppBar(
                     title = { room?.let { CollapsedTitle(it, list.headerScrolledAway()) } },
-                    navigationIcon = { BackButton(onBack) }
+                    navigationIcon = { BackButton(onBack) },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
                 ScrollHairline(list.scrolledPastTop())
             }

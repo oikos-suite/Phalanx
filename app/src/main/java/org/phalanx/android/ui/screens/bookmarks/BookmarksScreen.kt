@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.screens.bookmarks
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,9 +28,9 @@ import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bookmark
 import org.phalanx.android.ui.components.BackButton
-import org.phalanx.android.ui.components.SegmentGap
-import org.phalanx.android.ui.components.SegmentedRow
-import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.components.SavedMessageCard
+import org.phalanx.android.ui.components.listEntrance
+import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.Symbols
 
 /** Every saved message, newest first: one opens in its room, or is removed. */
@@ -45,6 +43,8 @@ fun BookmarksScreen(
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val motion = MaterialTheme.motionScheme
+    val intro = rememberIntro()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -63,7 +63,7 @@ fun BookmarksScreen(
                 top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 16.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(SegmentGap)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (failed) {
                 item(key = "failed") {
@@ -86,28 +86,40 @@ fun BookmarksScreen(
                 }
             }
             itemsIndexed(bookmarks, key = { _, bookmark -> bookmark.eventId }) { index, bookmark ->
-                SegmentedRow(
-                    headline = bookmark.preview.ifBlank { stringResource(R.string.bookmarks_other_device) },
-                    supporting = detailsOf(bookmark),
-                    shape = segmentedShape(index, bookmarks.size),
-                    leading = { Icon(Symbols.BookmarkFilled, contentDescription = null) },
-                    trailing = {
+                SavedMessageCard(
+                    place = placeOf(bookmark),
+                    text = bookmark.preview.ifBlank { stringResource(R.string.bookmarks_other_device) },
+                    meta = savedAt(bookmark),
+                    action = {
                         IconButton(onClick = { viewModel.remove(bookmark.eventId) }) {
-                            Icon(Symbols.Close, contentDescription = stringResource(R.string.bookmarks_remove))
+                            Icon(
+                                Symbols.BookmarkFilled,
+                                contentDescription = stringResource(R.string.bookmarks_remove),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         }
                     },
-                    interaction = Modifier.clickable(role = Role.Button) {
-                        onOpenMessage(bookmark.roomId, bookmark.eventId)
-                    }
+                    onClick = { onOpenMessage(bookmark.roomId, bookmark.eventId) },
+                    // A removed message folds away and the rest close the gap.
+                    modifier = Modifier
+                        .animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            placementSpec = motion.defaultSpatialSpec(),
+                            fadeOutSpec = motion.fastEffectsSpec()
+                        )
+                        .listEntrance(index, intro)
                 )
             }
         }
     }
 }
 
-private fun detailsOf(bookmark: Bookmark): String {
+@Composable
+private fun placeOf(bookmark: Bookmark): String =
+    listOf(bookmark.roomName, bookmark.senderName).filter { it.isNotBlank() }.joinToString(" · ")
+        .ifEmpty { stringResource(R.string.bookmarks_title) }
+
+private fun savedAt(bookmark: Bookmark): String {
     val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-    val at = formatter.format(Instant.ofEpochMilli(bookmark.savedAtMillis).atZone(ZoneId.systemDefault()))
-    val who = listOf(bookmark.roomName, bookmark.senderName).filter { it.isNotBlank() }.joinToString(" · ")
-    return if (who.isEmpty()) at else "$who\n$at"
+    return formatter.format(Instant.ofEpochMilli(bookmark.savedAtMillis).atZone(ZoneId.systemDefault()))
 }

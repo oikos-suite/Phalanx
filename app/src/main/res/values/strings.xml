@@ -25,6 +25,22 @@
 
     <string name="roomlist_title">Chats</string>
     <string name="roomlist_connecting">Connecting…</string>
+    <string name="roomlist_favourites_rail">Favourites</string>
+    <string name="roomlist_swipe_archive">Archive</string>
+    <string name="roomlist_swipe_unarchive">Unarchive</string>
+    <string name="roomlist_swipe_read">Read</string>
+    <string name="roomlist_swipe_unread">Unread</string>
+    <string name="focus_mode_on">Focus mode</string>
+    <string name="focus_mode_off">Leave Focus mode</string>
+    <string name="focus_clear">Nothing waits for an answer</string>
+    <plurals name="focus_waiting">
+        <item quantity="one">%d chat waits for you</item>
+        <item quantity="other">%d chats wait for you</item>
+    </plurals>
+    <string name="focus_read">Read</string>
+    <string name="focus_later">Later</string>
+    <string name="focus_open">Open</string>
+    <string name="focus_calm">Quiet</string>
     <string name="roomlist_offline">Offline · tap to retry</string>
     <string name="roomlist_outgoing_line">%1$s · %2$s</string>
     <string name="roomlist_outgoing_waiting">Waiting for connection</string>
@@ -190,6 +206,10 @@
     <string name="action_edit">Edit</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Message text size</string>
+    <string name="settings_preview">Preview of a conversation</string>
+    <string name="settings_preview_sender">Léa</string>
+    <string name="settings_preview_incoming">Sunset at the viewpoint tonight?</string>
+    <string name="settings_preview_outgoing">Count me in!</string>
     <string name="settings_text_small">Small</string>
     <string name="settings_text_default">Default</string>
     <string name="settings_text_large">Large</string>
@@ -267,6 +287,9 @@
     <string name="settings_ai_unsupported">Summaries need a 64-bit phone.</string>
     <string name="summary_action">Summarize</string>
     <string name="summary_title">Summary</string>
+    <string name="summary_fold">Fold the summary</string>
+    <string name="summary_unfold">Unfold the summary</string>
+    <string name="summary_close">Close the summary</string>
     <string name="summary_working">Reading the conversation…</string>
     <string name="summary_scope">Based on the last %1$d messages</string>
     <string name="summary_scope_unread">Covers the %1$d messages since you last read</string>
@@ -571,6 +594,7 @@
     <string name="lock_unlock">Unlock</string>
     <string name="lock_code_label">Code</string>
     <string name="lock_code_submit">Enter</string>
+    <string name="lock_code_erase">Erase</string>
     <string name="lock_code_wrong">Wrong code</string>
     <string name="settings_duress">Duress code</string>
     <string name="settings_duress_off">A code that, typed on the lock screen, erases Phalanx from this phone</string>

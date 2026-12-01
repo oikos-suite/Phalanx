@@ -25,6 +25,22 @@
 
     <string name="roomlist_title">Discussions</string>
     <string name="roomlist_connecting">Connexion…</string>
+    <string name="roomlist_favourites_rail">Favoris</string>
+    <string name="roomlist_swipe_archive">Archiver</string>
+    <string name="roomlist_swipe_unarchive">Désarchiver</string>
+    <string name="roomlist_swipe_read">Lu</string>
+    <string name="roomlist_swipe_unread">Non lu</string>
+    <string name="focus_mode_on">Mode Focus</string>
+    <string name="focus_mode_off">Quitter le mode Focus</string>
+    <string name="focus_clear">Rien n’attend de réponse</string>
+    <plurals name="focus_waiting">
+        <item quantity="one">%d discussion vous attend</item>
+        <item quantity="other">%d discussions vous attendent</item>
+    </plurals>
+    <string name="focus_read">Lu</string>
+    <string name="focus_later">Plus tard</string>
+    <string name="focus_open">Ouvrir</string>
+    <string name="focus_calm">Au calme</string>
     <string name="roomlist_offline">Hors ligne · touchez pour réessayer</string>
     <string name="roomlist_outgoing_line">%1$s · %2$s</string>
     <string name="roomlist_outgoing_waiting">En attente de connexion</string>
@@ -191,6 +207,10 @@
     <string name="action_edit">Modifier</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Taille du texte des messages</string>
+    <string name="settings_preview">Aperçu d’une conversation</string>
+    <string name="settings_preview_sender">Léa</string>
+    <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir ?</string>
+    <string name="settings_preview_outgoing">Je viens !</string>
     <string name="settings_text_small">Petit</string>
     <string name="settings_text_default">Normal</string>
     <string name="settings_text_large">Grand</string>
@@ -268,6 +288,9 @@
     <string name="settings_ai_unsupported">Les résumés nécessitent un téléphone 64 bits.</string>
     <string name="summary_action">Résumer</string>
     <string name="summary_title">Résumé</string>
+    <string name="summary_fold">Replier le résumé</string>
+    <string name="summary_unfold">Déplier le résumé</string>
+    <string name="summary_close">Fermer le résumé</string>
     <string name="summary_working">Lecture de la conversation…</string>
     <string name="summary_scope">Basé sur les %1$d derniers messages</string>
     <string name="summary_scope_unread">Couvre les %1$d messages depuis votre dernière lecture</string>
@@ -576,6 +599,7 @@
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_code_label">Code</string>
     <string name="lock_code_submit">Valider</string>
+    <string name="lock_code_erase">Effacer</string>
     <string name="lock_code_wrong">Code incorrect</string>
     <string name="settings_duress">Code de contrainte</string>
     <string name="settings_duress_off">Un code qui, tapé sur l’écran de verrouillage, efface Phalanx de ce téléphone</string>

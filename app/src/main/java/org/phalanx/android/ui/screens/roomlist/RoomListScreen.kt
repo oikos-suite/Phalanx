@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -61,6 +62,11 @@ fun RoomListScreen(
     var menuFor by remember { mutableStateOf<RoomSummary?>(null) }
     val peek: PeekViewModel = hiltViewModel()
     val peekLines by peek.lines.collectAsStateWithLifecycle()
+    val focusing by viewModel.focus.collectAsStateWithLifecycle()
+    val later by viewModel.later.collectAsStateWithLifecycle()
+    // The deck's top card peeks on its own, apart from the long-press menu's peek.
+    val deckPeek: PeekViewModel = hiltViewModel(key = DECK_PEEK)
+    val deckLines by deckPeek.lines.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val failure = stringResource(R.string.timeline_action_failed)
@@ -70,14 +76,33 @@ fun RoomListScreen(
             viewModel.dismissFailure()
         }
     }
+    val resources = LocalResources.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val loaded = state as? RoomListUiState.Loaded
+
+    // From the menu or a swipe: archiving offers an undo, unarchiving needs none.
+    fun toggleArchived(room: RoomSummary) {
+        val archiving = !room.isLowPriority
+        viewModel.setArchived(room, archiving)
+        if (archiving) {
+            val message = resources.getString(R.string.roomlist_archived, room.name)
+            scope.launch {
+                snackbar.showUndo(message, resources.getString(R.string.undo)) { viewModel.setArchived(room, false) }
+            }
+        }
+    }
     RoomListDrawer(
         drawerState = drawer,
         enabled = loaded != null,
         reminders = reminders,
+        account = profile,
+        avatar = avatar,
+        onOpenAccount = {
+            scope.launch { drawer.close() }
+            onOpenAccount()
+        },
         onOpenReminders = {
             scope.launch { drawer.close() }
             onOpenReminders()
@@ -106,6 +131,14 @@ fun RoomListScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = { viewModel.setFocus(!focusing) }, enabled = loaded != null) {
+                            Icon(
+                                Symbols.Stacks,
+                                contentDescription = stringResource(
+                                    if (focusing) R.string.focus_mode_off else R.string.focus_mode_on
+                                )
+                            )
+                        }
                         IconButton(onClick = { searching = true }) {
                             Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
                         }
@@ -137,7 +170,20 @@ fun RoomListScreen(
                             menuFor = it
                             peek.peek(it.id)
                         },
-                        liftedId = menuFor?.id
+                        liftedId = menuFor?.id,
+                        onToggleRead = { viewModel.setUnread(it, !it.hasUnread) },
+                        onToggleArchived = ::toggleArchived,
+                        focus = if (focusing) {
+                            FocusActions(
+                                later,
+                                deckLines,
+                                deckPeek::peek,
+                                onRead = { viewModel.setUnread(it, false) },
+                                onLater = viewModel::putOff
+                            )
+                        } else {
+                            null
+                        }
                     )
                 }
             }
@@ -150,9 +196,7 @@ fun RoomListScreen(
 
     // The menu follows the room as its actions land, so a toggle shows its new state at once.
     val menuRoom = menuFor?.let { picked -> loaded?.rooms?.firstOrNull { it.id == picked.id } ?: picked }
-    val archived = stringResource(R.string.roomlist_archived, menuRoom?.name.orEmpty())
     val left = stringResource(R.string.roomlist_left, menuRoom?.name.orEmpty())
-    val undo = stringResource(R.string.undo)
     LiftOverlay(
         item = menuRoom,
         onDismiss = { menuFor = null },
@@ -166,13 +210,7 @@ fun RoomListScreen(
                 onToggleMuted = { viewModel.setNotifyMode(room, room.notifyMode.toggled()) },
                 onArchive = {
                     menuFor = null
-                    val archiving = !room.isLowPriority
-                    viewModel.setArchived(room, archiving)
-                    if (archiving) {
-                        scope.launch {
-                            snackbar.showUndo(archived, undo) { viewModel.setArchived(room, false) }
-                        }
-                    }
+                    toggleArchived(room)
                 },
                 onDetails = {
                     menuFor = null
@@ -187,3 +225,5 @@ fun RoomListScreen(
         }
     )
 }
+
+private const val DECK_PEEK = "focus_deck_peek"
