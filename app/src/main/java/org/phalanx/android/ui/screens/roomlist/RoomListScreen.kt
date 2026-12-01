@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -70,10 +71,23 @@ fun RoomListScreen(
             viewModel.dismissFailure()
         }
     }
+    val resources = LocalResources.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val loaded = state as? RoomListUiState.Loaded
+
+    // From the menu or a swipe: archiving offers an undo, unarchiving needs none.
+    fun toggleArchived(room: RoomSummary) {
+        val archiving = !room.isLowPriority
+        viewModel.setArchived(room, archiving)
+        if (archiving) {
+            val message = resources.getString(R.string.roomlist_archived, room.name)
+            scope.launch {
+                snackbar.showUndo(message, resources.getString(R.string.undo)) { viewModel.setArchived(room, false) }
+            }
+        }
+    }
     RoomListDrawer(
         drawerState = drawer,
         enabled = loaded != null,
@@ -105,14 +119,14 @@ fun RoomListScreen(
                             Icon(Symbols.Menu, contentDescription = stringResource(R.string.roomlist_menu_open))
                         }
                     },
-                    actions = { AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount) },
+                    actions = {
+                        IconButton(onClick = { searching = true }) {
+                            Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
+                        }
+                        AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount)
+                    },
                     tabs = { if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource) }
                 )
-            },
-            bottomBar = {
-                if (loaded != null) {
-                    HomeDock(reminders, onSearch = { searching = true }, onOpenReminders = onOpenReminders)
-                }
             },
             snackbarHost = { PhalanxSnackbarHost(snackbar) }
         ) { padding ->
@@ -137,7 +151,9 @@ fun RoomListScreen(
                             menuFor = it
                             peek.peek(it.id)
                         },
-                        liftedId = menuFor?.id
+                        liftedId = menuFor?.id,
+                        onToggleRead = { viewModel.setUnread(it, !it.hasUnread) },
+                        onToggleArchived = ::toggleArchived
                     )
                 }
             }
@@ -150,9 +166,7 @@ fun RoomListScreen(
 
     // The menu follows the room as its actions land, so a toggle shows its new state at once.
     val menuRoom = menuFor?.let { picked -> loaded?.rooms?.firstOrNull { it.id == picked.id } ?: picked }
-    val archived = stringResource(R.string.roomlist_archived, menuRoom?.name.orEmpty())
     val left = stringResource(R.string.roomlist_left, menuRoom?.name.orEmpty())
-    val undo = stringResource(R.string.undo)
     LiftOverlay(
         item = menuRoom,
         onDismiss = { menuFor = null },
@@ -166,13 +180,7 @@ fun RoomListScreen(
                 onToggleMuted = { viewModel.setNotifyMode(room, room.notifyMode.toggled()) },
                 onArchive = {
                     menuFor = null
-                    val archiving = !room.isLowPriority
-                    viewModel.setArchived(room, archiving)
-                    if (archiving) {
-                        scope.launch {
-                            snackbar.showUndo(archived, undo) { viewModel.setArchived(room, false) }
-                        }
-                    }
+                    toggleArchived(room)
                 },
                 onDetails = {
                     menuFor = null

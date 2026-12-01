@@ -61,7 +61,8 @@ internal fun RoomRow(
     val unread = room.hasUnread
     val interaction = remember { MutableInteractionSource() }
     val container by animateColorAsState(
-        if (unread) colors.surfaceContainerHighest else colors.surfaceContainer,
+        // Edge to edge on the screen's own colour; an unread chat sits on a slightly raised tone.
+        if (unread) colors.surfaceContainerLow else colors.surface,
         MaterialTheme.motionScheme.defaultEffectsSpec()
     )
     val presence by animateFloatAsState(if (lifted) 0f else 1f, MaterialTheme.motionScheme.fastEffectsSpec())
