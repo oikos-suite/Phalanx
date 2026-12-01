@@ -97,6 +97,12 @@ fun RoomListScreen(
         drawerState = drawer,
         enabled = loaded != null,
         reminders = reminders,
+        account = profile,
+        avatar = avatar,
+        onOpenAccount = {
+            scope.launch { drawer.close() }
+            onOpenAccount()
+        },
         onOpenReminders = {
             scope.launch { drawer.close() }
             onOpenReminders()

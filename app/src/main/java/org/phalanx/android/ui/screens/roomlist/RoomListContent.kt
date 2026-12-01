@@ -9,20 +9,17 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.listEntrance
+import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.Symbols
 
 /** The loaded rooms under their filter row, each sliding into place as the list changes. */
@@ -89,11 +86,7 @@ private fun RoomListBody(
         rooms.filterNot { it.id in waiting }
     }
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
-    var intro by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        delay(INTRO_MILLIS)
-        intro = false
-    }
+    val intro = rememberIntro()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -219,7 +212,6 @@ private const val FOCUS_KEY = "focus_deck"
 private const val CALM_KEY = "focus_calm"
 private const val CATCH_UP_KEY = "catch_up"
 private const val EMPTY_KEY = "empty"
-private const val INTRO_MILLIS = 600L
 
 /** Swiping right marks the chat read, or unread when nothing waits in it. */
 @Composable

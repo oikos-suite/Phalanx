@@ -35,9 +35,9 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
 import org.phalanx.android.ui.components.BackButton
-import org.phalanx.android.ui.components.SegmentGap
-import org.phalanx.android.ui.components.SegmentedRow
-import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.components.SavedMessageCard
+import org.phalanx.android.ui.components.listEntrance
+import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.Symbols
 
 @Composable
@@ -45,6 +45,8 @@ fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewMode
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     var confirming by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val motion = MaterialTheme.motionScheme
+    val intro = rememberIntro()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -70,7 +72,7 @@ fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewMode
                 top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 16.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(SegmentGap)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(key = "scope") {
                 Text(
@@ -81,10 +83,17 @@ fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewMode
                 )
             }
             itemsIndexed(deleted, key = { _, message -> message.eventId }) { index, message ->
-                SegmentedRow(
-                    headline = headlineOf(message),
-                    supporting = detailsOf(message),
-                    shape = segmentedShape(index, deleted.size)
+                SavedMessageCard(
+                    place = "${message.roomName} · ${message.senderName}",
+                    text = headlineOf(message),
+                    meta = timesOf(message),
+                    modifier = Modifier
+                        .animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            placementSpec = motion.defaultSpatialSpec(),
+                            fadeOutSpec = motion.fastEffectsSpec()
+                        )
+                        .listEntrance(index, intro)
                 )
             }
         }
@@ -121,15 +130,14 @@ private fun headlineOf(message: DeletedMessage): String {
 }
 
 @Composable
-private fun detailsOf(message: DeletedMessage): String {
+private fun timesOf(message: DeletedMessage): String {
     val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
     fun format(millis: Long) = formatter.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
-    val times = stringResource(
+    return stringResource(
         if (message.wasEdited) R.string.deleted_times_edited else R.string.deleted_times,
         format(message.sentAtMillis),
         format(message.deletedAtMillis)
     )
-    return "${message.roomName} · ${message.senderName}\n$times"
 }
 
 @StringRes
