@@ -98,7 +98,12 @@ data class AppSettings(
     val reactionNotifications: Boolean = false,
     val notificationContent: NotificationContent = NotificationContent.Full,
     /** The Matrix push gateway the user chose. Null: the distributor's own, else the public one. */
-    val pushGateway: String? = null
+    val pushGateway: String? = null,
+    /**
+     * On: the chat list opens in Focus mode, the chats waiting on an answer as a deck of cards to
+     * work through first, and the rest below.
+     */
+    val homeFocus: Boolean = false
 )
 
 /** 8:00. */

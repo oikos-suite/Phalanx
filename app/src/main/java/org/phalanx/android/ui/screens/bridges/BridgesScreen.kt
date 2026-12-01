@@ -39,7 +39,9 @@ import org.phalanx.android.data.model.BridgeStatus
 import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.pressShrink
+import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -66,6 +68,7 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
         }
     ) { padding ->
         val list = statuses
+        val intro = rememberIntro()
         if (list == null) {
             Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) { LoadingIndicator() }
             return@Scaffold
@@ -95,7 +98,8 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
                     segmentedShape(index, list.size),
                     connecting,
                     viewModel::connect,
-                    onOpenRoom
+                    onOpenRoom,
+                    Modifier.listEntrance(index, intro)
                 )
             }
         }
@@ -109,7 +113,8 @@ private fun BridgeRow(
     shape: Shape,
     connecting: BridgeNetwork?,
     onConnect: (BridgeStatus.Available) -> Unit,
-    onOpen: (String) -> Unit
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val roomId = (status as? BridgeStatus.Available)?.roomId
     SegmentedRow(
@@ -125,6 +130,7 @@ private fun BridgeRow(
         ),
         headlineColor = if (health == BridgeHealth.LoggedOut) MaterialTheme.colorScheme.error else Color.Unspecified,
         shape = shape,
+        modifier = modifier,
         leading = { Icon(Symbols.Chat, contentDescription = null) },
         trailing = when {
             status !is BridgeStatus.Available -> null

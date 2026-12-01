@@ -102,7 +102,12 @@ private fun LazyListScope.suggestions(
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
             shape = MaterialTheme.shapes.extraLarge,
-            modifier = Modifier.fillMaxWidth()
+            // Linked or dismissed, the card folds away and the people below slide up into its place.
+            modifier = Modifier.fillMaxWidth().animateItem(
+                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+            )
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -136,7 +141,16 @@ private fun LazyListScope.suggestions(
 private fun LazyListScope.people(people: List<Person>, onOpenRoom: (String) -> Unit, onUnlink: (Person) -> Unit) {
     if (people.isEmpty()) return
     items(people, key = { person -> "person ${person.chats.first().id}" }) { person ->
-        PersonCard(person, onOpenRoom, onUnlink)
+        PersonCard(
+            person,
+            onOpenRoom,
+            onUnlink,
+            Modifier.animateItem(
+                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+            )
+        )
     }
 }
 

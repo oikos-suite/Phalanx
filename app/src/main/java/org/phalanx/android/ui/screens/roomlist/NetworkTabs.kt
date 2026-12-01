@@ -1,6 +1,8 @@
 package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,14 +12,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -32,14 +42,46 @@ import org.phalanx.android.R
 
 /**
  * Where the rooms come from, as tabs under the title: All, Matrix, then each network, busiest
- * first. Each says how many unread messages wait in it, so a quiet network needs no visit.
+ * first. Each says how many unread messages wait in it, so a quiet network needs no visit. The
+ * tabs sit in one track and a single pill slides and stretches from the old tab to the new one,
+ * so a switch reads as one motion rather than two tabs changing colour.
  */
 @Composable
 internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSelect: (RoomSource) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val listState = rememberLazyListState()
+    val index = sources.indexOfFirst { it.source == selected }
+    // Where the selected tab sits in the row, read from the list's layout so scrolling keeps up.
+    val placed by remember(index) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            info.visibleItemsInfo.firstOrNull { it.index == index }
+                ?.let { (it.offset - info.viewportStartOffset).toFloat() to it.size.toFloat() }
+        }
+    }
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val pillX by animateFloatAsState(placed?.first ?: 0f, spatial)
+    val pillWidth by animateFloatAsState(placed?.second ?: 0f, spatial)
+    val pill = colors.primary
     LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = Modifier.height(44.dp)
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        contentPadding = PaddingValues(horizontal = TrackInset),
+        modifier = Modifier
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .height(TrackHeight)
+            .clip(CircleShape)
+            .background(colors.surfaceContainer)
+            .drawBehind {
+                if (placed == null || pillWidth <= 0f) return@drawBehind
+                val height = size.height - TrackInset.toPx() * 2
+                drawRoundRect(
+                    color = pill,
+                    topLeft = Offset(pillX, TrackInset.toPx()),
+                    size = Size(pillWidth, height),
+                    cornerRadius = CornerRadius(height / 2)
+                )
+            }
     ) {
         items(sources, key = { it.source.toString() }) { count ->
             NetworkTab(count, count.source == selected) { onSelect(count.source) }
@@ -50,11 +92,9 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
 @Composable
 private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
-    val container by animateColorAsState(if (isSelected) colors.secondaryContainer else Color.Transparent, effects)
     val content by animateColorAsState(
-        if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        effects
+        if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
+        MaterialTheme.motionScheme.defaultEffectsSpec()
     )
     val label = stringResource(if (count.source == RoomSource.All) R.string.roomlist_filter_all else count.source.label)
     val unread = count.unread.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
@@ -63,13 +103,14 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> U
     } else {
         label
     }
+    // Transparent: the sliding pill behind the row is what marks the selected tab.
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = container,
+        color = Color.Transparent,
         contentColor = content,
         modifier = Modifier
-            .height(40.dp)
+            .height(TrackHeight - TrackInset * 2)
             .semantics(mergeDescendants = true) {
                 role = Role.Tab
                 selected = isSelected
@@ -79,7 +120,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> U
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 14.dp)
+            modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             Text(
                 text = label,
@@ -91,13 +132,16 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, onClick: () -> U
     }
 }
 
+private val TrackHeight = 48.dp
+private val TrackInset = 4.dp
+
 @Composable
 private fun TabCount(unread: Int, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = CircleShape,
-        color = if (isSelected) colors.primary else colors.surfaceContainerHighest,
-        contentColor = if (isSelected) colors.onPrimary else colors.onSurface
+        color = if (isSelected) colors.onPrimary else colors.surfaceContainerHighest,
+        contentColor = if (isSelected) colors.primary else colors.onSurface
     ) {
         Box(
             contentAlignment = Alignment.Center,

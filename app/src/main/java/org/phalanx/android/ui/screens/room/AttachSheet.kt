@@ -24,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.riseIn
+import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.Symbols
 
 /** The composer's "+": each choice closes the sheet and hands over to the system picker or camera. */
@@ -43,26 +45,27 @@ internal fun AttachSheet(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
+            var order = 0
             Choice(
                 Symbols.PhotoLibrary, R.string.composer_attach_gallery, MaterialShapes.Cookie9Sided.toShape(),
-                colors.primaryContainer, colors.onPrimaryContainer, onGallery
+                colors.primaryContainer, colors.onPrimaryContainer, onGallery, order++
             )
             Choice(
                 Symbols.PhotoCamera, R.string.composer_attach_camera, MaterialShapes.Sunny.toShape(),
-                colors.secondaryContainer, colors.onSecondaryContainer, onPhoto
+                colors.secondaryContainer, colors.onSecondaryContainer, onPhoto, order++
             )
             Choice(
                 Symbols.Videocam, R.string.composer_attach_video, MaterialShapes.Pill.toShape(),
-                colors.tertiaryContainer, colors.onTertiaryContainer, onVideo
+                colors.tertiaryContainer, colors.onTertiaryContainer, onVideo, order++
             )
             Choice(
                 Symbols.InsertDriveFile, R.string.composer_attach_file,
-                MaterialShapes.Clover4Leaf.toShape(), colors.surfaceContainerHighest, colors.onSurface, onFile
+                MaterialShapes.Clover4Leaf.toShape(), colors.surfaceContainerHighest, colors.onSurface, onFile, order++
             )
             if (onSticker != null) {
                 Choice(
                     Symbols.Sticker, R.string.composer_attach_sticker, MaterialShapes.Puffy.toShape(),
-                    colors.errorContainer, colors.onErrorContainer, onSticker
+                    colors.errorContainer, colors.onErrorContainer, onSticker, order
                 )
             }
         }
@@ -76,9 +79,15 @@ private fun Choice(
     shape: Shape,
     container: Color,
     content: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    order: Int
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // The choices pop out one after another as the sheet rises, left to right.
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.riseIn(stagger(order, first = CHOICE_DELAY), rise = 20.dp, from = POP_FROM)
+    ) {
         Surface(
             onClick = onClick,
             shape = shape,
@@ -93,3 +102,6 @@ private fun Choice(
         Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
     }
 }
+
+private const val CHOICE_DELAY = 80L
+private const val POP_FROM = 0.6f

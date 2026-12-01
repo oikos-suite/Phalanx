@@ -1,11 +1,14 @@
 package org.phalanx.android.ui.screens.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,12 +28,14 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -41,7 +46,10 @@ import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.pressShrink
+import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.Symbols
 
 /** The settings home: who is signed in, then one row per page of settings. */
@@ -85,16 +93,22 @@ fun SettingsScreen(
                 interaction = Modifier.clickable { onOpenBridges() }
             )
             Spacer(Modifier.height(16.dp))
-            val categories = SettingsCategory.entries
-            categories.forEachIndexed { index, category ->
-                SegmentedRow(
-                    headline = stringResource(category.title),
-                    supporting = stringResource(category.summary),
-                    shape = segmentedShape(index, categories.size),
-                    leading = { CategoryIcon(category, index) },
-                    trailing = { Icon(Symbols.KeyboardArrowRight, contentDescription = null) },
-                    interaction = Modifier.clickable { onOpenCategory(category) }
-                )
+            // Two tiles a row, rising in one after another: the pages scan as a grid of shapes.
+            SettingsCategory.entries.withIndex().chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = TileGap),
+                    horizontalArrangement = Arrangement.spacedBy(TileGap)
+                ) {
+                    pair.forEach { (index, category) ->
+                        CategoryTile(
+                            category,
+                            index,
+                            onClick = { onOpenCategory(category) },
+                            modifier = Modifier.weight(1f).fillMaxHeight().riseIn(stagger(index, step = TILE_STAGGER))
+                        )
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
             }
         }
     }
@@ -151,6 +165,39 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
 }
 
 private const val ACCENTS = 3
+private const val TILE_STAGGER = 40L
+private val TileGap = 10.dp
+
+/** One page of settings as a tile: its shape and accent, its name, and what it holds. */
+@Composable
+private fun CategoryTile(category: SettingsCategory, index: Int, onClick: () -> Unit, modifier: Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        interactionSource = interaction,
+        modifier = modifier.pressShrink(interaction, TILE_PRESSED_SCALE)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            CategoryIcon(category, index)
+            Text(
+                text = stringResource(category.title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = stringResource(category.summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private const val TILE_PRESSED_SCALE = 0.95f
 
 /** Each page gets its own shape and accent, so the list scans by shape as much as by word. */
 @Composable
@@ -166,7 +213,7 @@ private fun CategoryIcon(category: SettingsCategory, index: Int) {
         else -> colors.tertiaryContainer to colors.onTertiaryContainer
     }
     Surface(shape = shapes[index % shapes.size].toShape(), color = container, contentColor = content) {
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
             Icon(painterResource(category.icon), contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }

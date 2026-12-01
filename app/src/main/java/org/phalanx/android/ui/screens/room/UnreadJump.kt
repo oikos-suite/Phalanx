@@ -15,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,9 +35,18 @@ import org.phalanx.android.ui.theme.Symbols
 // The down arrow turned to point up, towards older messages.
 private const val UPWARD_DEGREES = 180f
 
-/** A pill at the top of the conversation: how many messages were unread, and a way back to the first. */
+/**
+ * A pill at the top of the conversation: how many messages were unread, a way back to the first,
+ * and, when summaries are on, the offer to sum them up in place instead of reading them all.
+ */
 @Composable
-internal fun UnreadJump(count: Int?, onJump: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+internal fun UnreadJump(
+    count: Int?,
+    onJump: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSummarize: (() -> Unit)? = null
+) {
     val motion = MaterialTheme.motionScheme
     // The last count stays drawn while the pill leaves.
     var shown by remember { mutableIntStateOf(0) }
@@ -70,6 +80,11 @@ internal fun UnreadJump(count: Int?, onJump: () -> Unit, onDismiss: () -> Unit, 
                     pluralStringResource(R.plurals.roomlist_unread, shown, shown),
                     style = MaterialTheme.typography.labelLarge
                 )
+                if (onSummarize != null) {
+                    TextButton(onClick = onSummarize) {
+                        Text(stringResource(R.string.summary_action), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
                 IconButton(onClick = onDismiss) {
                     Icon(Symbols.Close, contentDescription = stringResource(R.string.timeline_jump_unread_dismiss))
                 }

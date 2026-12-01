@@ -133,6 +133,7 @@ internal fun AboutSettings() {
 @Composable
 internal fun AppearanceSettings(current: AppSettings, viewModel: SettingsViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+        ThemePreview(current.messageTextSize, Modifier.padding(bottom = 16.dp))
         ConnectedToggleGroup(
             options = ThemeMode.entries,
             selected = current.themeMode,
@@ -171,6 +172,7 @@ internal fun AppearanceSettings(current: AppSettings, viewModel: SettingsViewMod
 @Composable
 internal fun ConversationSettings(current: AppSettings, viewModel: SettingsViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+        ThemePreview(current.messageTextSize, Modifier.padding(bottom = 16.dp))
         Text(
             text = stringResource(R.string.settings_text_size),
             modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)

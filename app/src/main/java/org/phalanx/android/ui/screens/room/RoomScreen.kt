@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -125,7 +127,10 @@ fun RoomScreen(
 
     val ready = state as? RoomUiState.Ready
     val prefs = settings?.timelinePrefs() ?: TimelinePrefs()
+    val tint = rememberRoomTint(header?.avatar)
     Scaffold(
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
+        containerColor = Color.Transparent,
         topBar = {
             RoomTopBar(
                 header, ready?.title, onBack,
@@ -196,6 +201,7 @@ fun RoomScreen(
                         ) {
                             OfflineBanner()
                             BridgeLoginBanner(header?.bridge, onOpenBotChat = onOpenRoom)
+                            SummaryCard(summary, viewModel)
                             UnreadJump(
                                 offer,
                                 onJump = {
@@ -203,7 +209,8 @@ fun RoomScreen(
                                         viewModel.notify(R.string.timeline_focus_not_found)
                                     }
                                 },
-                                onDismiss = unread::dismiss
+                                onDismiss = unread::dismiss,
+                                onSummarize = if (settings?.aiSummaries == true) summary::start else null
                             )
                         }
                     }
@@ -269,7 +276,6 @@ fun RoomScreen(
             }
         )
     }
-    SummaryHost(summary, viewModel)
     if (stickering) {
         KitchenSheet(
             onDismiss = { stickering = false },

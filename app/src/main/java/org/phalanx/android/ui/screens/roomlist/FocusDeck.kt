@@ -1,0 +1,143 @@
+package org.phalanx.android.ui.screens.roomlist
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.phalanx.android.R
+import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.theme.Symbols
+
+/** At most this many chats wait in the deck; the rest are in the list as usual. */
+internal const val MAX_DECK = 20
+
+/**
+ * The chats that wait on the user, for the Focus deck: unread, not muted, not archived and not
+ * put off for this visit, in the list's own order (latest activity first).
+ */
+internal fun focusDeck(rooms: List<RoomSummary>, later: Set<String>): List<RoomSummary> =
+    rooms.asSequence()
+        .filter { it.hasUnread && !it.isMuted && !it.isLowPriority && it.id !in later }
+        .take(MAX_DECK)
+        .toList()
+
+/** What the deck needs from the screen: the top card's last messages, and what its buttons do. */
+internal class FocusActions(
+    val later: Set<String>,
+    val lines: List<PeekLine>,
+    val onPeek: (String) -> Unit,
+    val onRead: (RoomSummary) -> Unit,
+    val onLater: (RoomSummary) -> Unit
+)
+
+/**
+ * Focus mode's head of the list: the chats waiting on an answer as a deck, worked through one at a
+ * time. The top card shows its last messages without marking them read; fling it left to mark it
+ * read, right to put it off, or tap it to open the chat. The next card rises into its place.
+ */
+@Composable
+internal fun FocusDeck(
+    deck: List<RoomSummary>,
+    focus: FocusActions,
+    onOpenRoom: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val top = deck.firstOrNull()
+    LaunchedEffect(top?.id) { top?.let { focus.onPeek(it.id) } }
+    val motion = MaterialTheme.motionScheme
+    Column(modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = if (top == null) {
+                stringResource(R.string.focus_clear)
+            } else {
+                pluralStringResource(R.plurals.focus_waiting, deck.size, deck.size)
+            },
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold
+        )
+        if (top == null) return@Column
+        AnimatedContent(
+            targetState = top,
+            contentKey = { it.id },
+            transitionSpec = {
+                (scaleIn(motion.defaultSpatialSpec(), initialScale = NEXT_SCALE) + fadeIn(motion.defaultEffectsSpec()))
+                    .togetherWith(fadeOut(motion.fastEffectsSpec()))
+                    .using(SizeTransform(clip = false))
+            }
+        ) { room ->
+            Box {
+                if (deck.size > 1) NextCard()
+                FlingCard(
+                    onFlingRight = { focus.onLater(room) },
+                    onFlingLeft = { focus.onRead(room) },
+                    onClick = { onOpenRoom(room.id) }
+                ) { PeekCard(room, focus.lines) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { focus.onLater(top) }) {
+                ButtonLabel(Symbols.Schedule, R.string.focus_later)
+            }
+            FilledTonalButton(onClick = { focus.onRead(top) }) {
+                ButtonLabel(Symbols.MarkChatRead, R.string.focus_read)
+            }
+            Button(onClick = { onOpenRoom(top.id) }) {
+                ButtonLabel(Symbols.Chat, R.string.focus_open)
+            }
+        }
+    }
+}
+
+/** The edge of the next card, peeking out under the top one so the deck reads as a pile. */
+@Composable
+private fun BoxScope.NextCard() {
+    Surface(
+        shape = RoundedCornerShape(32.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier
+            .matchParentSize()
+            .offset(y = NextOffset)
+            .graphicsLayer {
+                scaleX = NEXT_SCALE
+                scaleY = NEXT_SCALE
+            }
+    ) {}
+}
+
+@Composable
+private fun ButtonLabel(icon: ImageVector, @StringRes label: Int) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Text(stringResource(label), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+}
+
+private val NextOffset = 12.dp
+private const val NEXT_SCALE = 0.94f

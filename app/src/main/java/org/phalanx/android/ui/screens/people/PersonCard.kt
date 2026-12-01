@@ -43,9 +43,14 @@ internal fun sourceOf(chat: RoomSummary): RoomSource = chat.bridge?.let(RoomSour
 /** A person as one card: who they are, where they were last heard, and a button for each network. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun PersonCard(person: Person, onOpenRoom: (String) -> Unit, onUnlink: (Person) -> Unit) {
+internal fun PersonCard(
+    person: Person,
+    onOpenRoom: (String) -> Unit,
+    onUnlink: (Person) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val latest = person.chats.maxBy { it.lastActivityMillis ?: 0L }
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    ElevatedCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 MatrixAvatar(
