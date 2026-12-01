@@ -29,3 +29,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Phalanx"
 include(":app")
+include(":baselineprofile")
