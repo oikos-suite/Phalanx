@@ -428,6 +428,8 @@
     <string name="reminders_cancel">Cancel reminder</string>
     <string name="action_bookmark">Bookmark</string>
     <string name="action_unbookmark">Remove bookmark</string>
+    <string name="action_copy_short">Copy</string>
+    <string name="action_bookmark_short">Save</string>
     <string name="bookmark_failed">Couldn’t update your bookmarks. Check your connection and try again.</string>
     <string name="bookmarks_title">Bookmarks</string>
     <string name="bookmarks_empty">No bookmarks yet. Save a message from its menu to find it here, on all your devices.</string>

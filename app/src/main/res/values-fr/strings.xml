@@ -431,6 +431,8 @@
     <string name="reminders_cancel">Annuler le rappel</string>
     <string name="action_bookmark">Ajouter aux favoris</string>
     <string name="action_unbookmark">Retirer des favoris</string>
+    <string name="action_copy_short">Copier</string>
+    <string name="action_bookmark_short">Favori</string>
     <string name="bookmark_failed">Impossible de mettre à jour vos favoris. Vérifiez votre connexion et réessayez.</string>
     <string name="bookmarks_title">Favoris</string>
     <string name="bookmarks_empty">Aucun favori pour l’instant. Enregistrez un message depuis son menu pour le retrouver ici, sur tous vos appareils.</string>

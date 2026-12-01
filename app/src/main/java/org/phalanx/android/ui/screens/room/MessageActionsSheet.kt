@@ -3,6 +3,7 @@ package org.phalanx.android.ui.screens.room
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +23,9 @@ import org.phalanx.android.ui.components.PlainMenuItem
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * What a long press on a message offers, under the lifted message: one plain list, most used
- * first, and blocking or deleting last in the error colour, asking in place.
+ * What a long press on a message offers, under the lifted message: the everyday choices as a row
+ * of round icons, then only the rest this message calls for, and blocking or deleting apart at the
+ * foot in the error colour, asking in place.
  */
 @Composable
 internal fun MessageActionsContent(
@@ -33,7 +35,7 @@ internal fun MessageActionsContent(
     emotes: List<CustomEmote>,
     onReply: () -> Unit,
     onCopy: () -> Unit,
-    /** Null hides translating with the local model: AI is off, or the message is not text. */
+    /** Null hides translating: AI is off, the message is not text, or it is in the phone's language. */
     onTranslate: (() -> Unit)?,
     /** Null hides summing the message up: AI is off, or the message is short or not text. */
     onSummarize: (() -> Unit)?,
@@ -56,35 +58,42 @@ internal fun MessageActionsContent(
     val live = message.body != MessageBody.Redacted
     val sent = live && message.eventId != null
     if (sent && emotes.isNotEmpty()) EmoteReactions(message, emotes, onReact)
-    val actions = buildList {
-        if (message.canReply) add(MenuAction(Symbols.Reply, R.string.action_reply, onReply))
-        if (message.body is MessageBody.Text) add(MenuAction(Symbols.ContentCopy, R.string.action_copy, onCopy))
-        if (onEdit != null && message.body is MessageBody.Text) {
-            add(MenuAction(Symbols.Edit, R.string.action_edit, onEdit))
+    // The everyday four go in one row of round icons; whatever a message can't do is left out.
+    val quick = buildList {
+        if (message.canReply) add(QuickAction(Symbols.Reply, R.string.action_reply, R.string.action_reply, onReply))
+        if (message.body is MessageBody.Text) {
+            add(QuickAction(Symbols.ContentCopy, R.string.action_copy_short, R.string.action_copy, onCopy))
         }
         if (sent && message.body.isForwardable()) {
-            add(MenuAction(Symbols.Forward, R.string.action_forward, onForward))
+            add(QuickAction(Symbols.Forward, R.string.action_forward, R.string.action_forward, onForward))
         }
-        if (sent) {
-            add(MenuAction(Symbols.PushPin, if (pinned) R.string.action_unpin else R.string.action_pin, onTogglePin))
-        }
-        if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
         if (sent) {
             add(
-                MenuAction(
+                QuickAction(
                     if (bookmarked) Symbols.BookmarkFilled else Symbols.Bookmark,
+                    R.string.action_bookmark_short,
                     if (bookmarked) R.string.action_unbookmark else R.string.action_bookmark,
                     onToggleBookmark
                 )
             )
         }
+    }
+    // Under them, only what this message calls for: the reading aids lead when they apply.
+    val actions = buildList {
+        if (onEdit != null && message.body is MessageBody.Text) {
+            add(MenuAction(Symbols.Edit, R.string.action_edit, onEdit))
+        }
         onTranslate?.let { add(MenuAction(Symbols.Translate, R.string.action_translate, it)) }
         onSummarize?.let { add(MenuAction(Symbols.Summarize, R.string.action_summarize_message, it)) }
         onShowVersions?.let { add(MenuAction(Symbols.History, R.string.action_edit_history, it)) }
+        if (sent) {
+            add(MenuAction(Symbols.PushPin, if (pinned) R.string.action_unpin else R.string.action_pin, onTogglePin))
+        }
+        if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
     }
-    // One plain list, as a menu reads: icon and word per row, the destructive one last in red.
     val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
     Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+        if (quick.isNotEmpty()) MessageQuickBar(quick, Modifier.padding(bottom = 4.dp))
         actions.forEach {
             PlainMenuItem(
                 it.icon,
@@ -97,6 +106,12 @@ internal fun MessageActionsContent(
             )
         }
         LinkActions(remember(message.body) { linksOf(message.body) }, onCopyLink, onShareLink)
+        if (!message.isOwn || live) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        }
         when {
             !message.isOwn -> InlineConfirm(
                 icon = Symbols.Block,
