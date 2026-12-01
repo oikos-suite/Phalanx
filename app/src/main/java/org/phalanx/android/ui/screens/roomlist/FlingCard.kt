@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +31,8 @@ import org.phalanx.android.ui.theme.LocalReducedMotion
 /**
  * A card that can be flung off either side, as the top of a deck: past [FlingThreshold] (with a
  * haptic tick as it crosses) it leaves the screen tilted the way it went, then [onFlingRight] or
- * [onFlingLeft] runs; short of it, it springs back. A tap runs [onClick].
+ * [onFlingLeft] runs; short of it, it springs back. A tap runs [onClick]. Setting [thrown] to 1 or
+ * -1 throws it right or left as a fling would, for the buttons under the deck.
  */
 @Composable
 internal fun FlingCard(
@@ -38,6 +40,7 @@ internal fun FlingCard(
     onFlingLeft: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    thrown: Int = 0,
     content: @Composable () -> Unit
 ) {
     // Written synchronously on every delta, as in a row's swipe, so a release never races it.
@@ -49,6 +52,13 @@ internal fun FlingCard(
     val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val fast = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val reducedMotion = LocalReducedMotion.current
+    LaunchedEffect(thrown) {
+        if (thrown == 0) return@LaunchedEffect
+        if (!reducedMotion) {
+            animate(offset, thrown * width[0] * THROW_REACH, animationSpec = fast) { value, _ -> offset = value }
+        }
+        if (thrown > 0) onFlingRight() else onFlingLeft()
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()

@@ -18,12 +18,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -79,8 +77,8 @@ internal fun RoomRow(
                     onClick = onClick,
                     onLongClick = onLongClick
                 )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box {
@@ -99,7 +97,7 @@ internal fun RoomRow(
                     Text(
                         text = room.name,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (unread) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        fontWeight = if (unread) FontWeight.Bold else FontWeight.SemiBold,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -163,20 +161,12 @@ private fun NameMarks(room: RoomSummary) {
     }
 }
 
-/** A cookie for a person, a flower for a group: the shape alone says which kind of chat this is. */
 @Composable
 private fun RoomAvatar(room: RoomSummary) {
-    val shape = if (room.isDirect) MaterialShapes.Cookie9Sided.toShape() else MaterialShapes.Cookie4Sided.toShape()
-    val colors = MaterialTheme.colorScheme
-    val container = if (room.isDirect) colors.tertiaryContainer else colors.primaryContainer
-    val content = if (room.isDirect) colors.onTertiaryContainer else colors.onPrimaryContainer
     MatrixAvatar(
         name = room.name,
         media = room.avatar,
-        size = 56.dp,
-        shape = shape,
-        container = container,
-        content = content,
-        textStyle = MaterialTheme.typography.titleLarge
+        size = 52.dp,
+        textStyle = MaterialTheme.typography.titleMedium
     )
 }

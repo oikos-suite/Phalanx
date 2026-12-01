@@ -357,6 +357,8 @@
     <string name="menu_mark_read">Mark read</string>
     <string name="menu_mark_unread">Mark unread</string>
     <string name="menu_favorite">Favorite</string>
+    <string name="drawer_footer">Phalanx · end-to-end encrypted</string>
+    <string name="menu_unfavorite">Remove from favorites</string>
     <string name="menu_mute">Mute</string>
     <string name="menu_archive">Archive</string>
     <string name="room_action_details">Conversation details</string>
@@ -791,7 +793,8 @@
     <string name="menu_close">Close the menu</string>
     <string name="roomlist_archived">%1$s archived</string>
     <string name="roomlist_left">You left %1$s</string>
-    <string name="peek_caption">Peek. Looking here doesn’t mark it read.</string>
+    <string name="peek_caption">Peek, still unread</string>
+    <string name="peek_you">You</string>
     <string name="peek_marked_unread">marked unread</string>
     <string name="details_leave_title">Leave this conversation?</string>
     <string name="text_copied">Text copied</string>

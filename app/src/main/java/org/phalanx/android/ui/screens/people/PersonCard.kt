@@ -18,11 +18,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,9 +55,6 @@ internal fun PersonCard(
                     name = person.name,
                     media = person.chats.firstNotNullOfOrNull { it.avatar },
                     size = 72.dp,
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    container = MaterialTheme.colorScheme.tertiaryContainer,
-                    content = MaterialTheme.colorScheme.onTertiaryContainer,
                     textStyle = MaterialTheme.typography.headlineMedium
                 )
                 Column(Modifier.weight(1f)) {
@@ -115,8 +110,6 @@ internal fun OverlappingAvatars(first: RoomSummary, second: RoomSummary) {
                     media = chat.avatar,
                     size = 56.dp,
                     modifier = Modifier.padding(3.dp),
-                    container = MaterialTheme.colorScheme.secondaryContainer,
-                    content = MaterialTheme.colorScheme.onSecondaryContainer,
                     textStyle = MaterialTheme.typography.titleMedium
                 )
             }

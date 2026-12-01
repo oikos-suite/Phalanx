@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,14 +68,14 @@ internal fun RoomListTopBar(
                 Column {
                     Text(
                         text = stringResource(R.string.roomlist_title),
-                        style = MaterialTheme.typography.headlineLarge
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold
                     )
                     ConnectionLine()
                 }
             },
             navigationIcon = navigationIcon,
             actions = { actions() },
-            expandedHeight = 72.dp,
             // The column behind draws the colour, so the title row and the tabs change as one.
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,

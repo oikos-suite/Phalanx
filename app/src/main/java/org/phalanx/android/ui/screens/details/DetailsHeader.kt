@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,9 +61,6 @@ internal fun DetailsHeader(
                 name = room.name,
                 media = room.avatar,
                 size = 108.dp,
-                shape = (if (person) MaterialShapes.Cookie9Sided else MaterialShapes.Cookie4Sided).toShape(),
-                container = if (person) colors.tertiary else colors.primary,
-                content = if (person) colors.onTertiary else colors.onPrimary,
                 textStyle = MaterialTheme.typography.displayMedium
             )
         }

@@ -16,9 +16,10 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.ui.theme.LocalReducedMotion
 
 private const val INTRO_MILLIS = 600L
-private const val STAGGER_MILLIS = 35L
+private const val STAGGER_MILLIS = 60L
 private const val MAX_STAGGERED = 12
-private val EntranceRise = 28.dp
+private val EntranceRise = 24.dp
+private const val ENTRANCE_SCALE = 0.96f
 
 /** True for a list's first moments on screen: the rows composed then get [listEntrance]'s cascade. */
 @Composable
@@ -32,7 +33,7 @@ internal fun rememberIntro(): Boolean {
 }
 
 /**
- * Rows on screen when the list first shows rise into place one after another; rows scrolled to
+ * Rows on screen when the list first shows rise and grow into place one after another; rows scrolled to
  * later, or added afterwards, are left to the list's own item animations.
  */
 @Composable
@@ -51,5 +52,8 @@ internal fun Modifier.listEntrance(index: Int, intro: Boolean): Modifier {
         val value = progress.value
         alpha = value.coerceIn(0f, 1f)
         translationY = (1f - value) * rise
+        val scale = ENTRANCE_SCALE + (1f - ENTRANCE_SCALE) * value
+        scaleX = scale
+        scaleY = scale
     }
 }

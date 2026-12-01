@@ -8,12 +8,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.ChipShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -37,6 +39,12 @@ internal fun RoomFilterRow(
             FilterChip(
                 selected = isSelected,
                 onClick = { onSelect(if (isSelected) RoomFilter.All else filter) },
+                shape = ChipShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
                 label = {
                     Text(
                         if (filter == RoomFilter.Archived && archivedCount > 0) {

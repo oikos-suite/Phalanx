@@ -360,6 +360,8 @@
     <string name="menu_mark_read">Marquer lu</string>
     <string name="menu_mark_unread">Marquer non lu</string>
     <string name="menu_favorite">Favori</string>
+    <string name="drawer_footer">Phalanx · chiffré de bout en bout</string>
+    <string name="menu_unfavorite">Retirer des favoris</string>
     <string name="menu_mute">Sourdine</string>
     <string name="menu_archive">Archiver</string>
     <string name="room_action_details">Détails de la conversation</string>
@@ -789,7 +791,8 @@
     <string name="menu_close">Fermer le menu</string>
     <string name="roomlist_archived">%1$s archivée</string>
     <string name="roomlist_left">Vous avez quitté %1$s</string>
-    <string name="peek_caption">Aperçu. Regarder ici ne marque pas comme lu.</string>
+    <string name="peek_caption">Aperçu, sans marquer lu</string>
+    <string name="peek_you">Vous</string>
     <string name="peek_marked_unread">marquée non lue</string>
     <string name="details_leave_title">Quitter cette discussion ?</string>
     <string name="text_copied">Texte copié</string>

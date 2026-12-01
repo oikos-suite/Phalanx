@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -42,10 +40,7 @@ internal fun HowOthersSeeYou(profile: AccountProfile, avatar: ImageBitmap?, name
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(16.dp)) {
                 InitialAvatar(
                     name = name,
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
                     size = 32.dp,
-                    container = colors.primary,
-                    content = colors.onPrimary,
                     image = avatar,
                     textStyle = MaterialTheme.typography.labelLarge
                 )

@@ -6,17 +6,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,114 +26,86 @@ import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.room.summaryOf
-import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.senderColor
 
 /**
- * A look into the chat a menu is open on, floating above the dimmed list: its last few messages,
- * and a reminder that looking here leaves them unread.
+ * A look into a chat without opening it: its face and name, then its last few messages, each in
+ * a bubble of its own. [subtitle] sits under the name; [container] is the card's own tone.
  */
 @Composable
-internal fun PeekCard(room: RoomSummary, lines: List<PeekLine>) {
-    val colors = MaterialTheme.colorScheme
+internal fun PeekCard(
+    room: RoomSummary,
+    lines: List<PeekLine>,
+    subtitle: String = stringResource(R.string.peek_caption),
+    container: Color = MaterialTheme.colorScheme.surfaceContainerLow
+) {
     Surface(
         shape = RoundedCornerShape(32.dp),
-        color = colors.surfaceContainerLow,
+        color = container,
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 6.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(18.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier.padding(horizontal = 8.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(bottom = 2.dp)
             ) {
-                MatrixAvatar(
-                    name = room.name,
-                    media = room.avatar,
-                    size = 40.dp,
-                    shape = (if (room.isDirect) MaterialShapes.Cookie9Sided else MaterialShapes.Cookie4Sided).toShape(),
-                    container = if (room.isDirect) colors.tertiaryContainer else colors.primaryContainer,
-                    content = if (room.isDirect) colors.onTertiaryContainer else colors.onPrimaryContainer
-                )
+                MatrixAvatar(name = room.name, media = room.avatar, size = 44.dp)
                 Column(Modifier.weight(1f)) {
                     Text(
                         room.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text(subtitle(room), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
-            Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainer) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    ) {
-                        Icon(Symbols.VisibilityOff, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Text(
-                            stringResource(R.string.peek_caption),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-                    lines.forEachIndexed { index, line ->
-                        PeekBubble(
-                            line,
-                            showSender = !room.isDirect,
-                            Modifier.riseIn(stagger(index, PEEK_FIRST, PEEK_STEP))
-                        )
-                    }
-                }
+            lines.forEachIndexed { index, line ->
+                PeekBubble(line, showSender = !room.isDirect, Modifier.riseIn(stagger(index, PEEK_FIRST, PEEK_STEP)))
             }
         }
     }
 }
 
+/** One message, across the card: the sender's name in their colour, then what they said. */
 @Composable
 private fun PeekBubble(line: PeekLine, showSender: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    val own = line.sender == null
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (own) Arrangement.End else Arrangement.Start) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = if (own) colors.primary else colors.surfaceContainerHighest,
-            contentColor = if (own) colors.onPrimary else colors.onSurface,
-            modifier = modifier.widthIn(max = 280.dp)
-        ) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                if (showSender && line.sender != null) {
-                    Text(
-                        line.sender,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.primary
-                    )
-                }
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = colors.surfaceContainerHigh,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            val sender = line.sender
+            if (sender == null || showSender) {
                 Text(
-                    summaryOf(line.body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    sender ?: stringResource(R.string.peek_you),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (sender == null) colors.primary else senderColor(sender)
                 )
             }
+            Text(
+                summaryOf(line.body),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
-/** "{network} · {n} unread", or "· marked unread" for a chat marked by hand. */
+/** "{network} · {n} unread", or "· marked unread" for a chat marked by hand: under a Focus card. */
 @Composable
-private fun subtitle(room: RoomSummary): String {
+internal fun peekMeta(room: RoomSummary): String {
     val network = stringResource(sourceOf(room).label)
     val unread = room.unreadCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     return when {
