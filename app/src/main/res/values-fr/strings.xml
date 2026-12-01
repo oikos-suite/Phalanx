@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">Phalanx</string>
 
-    <string name="login_title">Connexion</string>
     <string name="login_server_label">Serveur</string>
+    <string name="login_welcome">Bienvenue\nsur Phalanx</string>
+    <string name="login_tagline">Vos discussions Matrix, chiffrées, sans Google.</string>
+    <string name="login_server_placeholder">exemple.org</string>
     <string name="login_server_supporting">Un nom de serveur comme exemple.org, ou son adresse complète</string>
     <string name="login_continue">Continuer</string>
     <string name="login_username">Identifiant</string>
@@ -182,7 +184,7 @@
     <string name="composer_camera_missing">Aucune application d’appareil photo disponible.</string>
     <string name="composer_edit_image">Modifier l’image</string>
     <string name="editor_cancel">Annuler les modifications</string>
-    <string name="editor_done">Appliquer</string>
+    <string name="editor_done">Terminé</string>
     <string name="editor_undo">Annuler</string>
     <string name="editor_crop">Recadrer</string>
     <string name="editor_draw">Dessiner</string>

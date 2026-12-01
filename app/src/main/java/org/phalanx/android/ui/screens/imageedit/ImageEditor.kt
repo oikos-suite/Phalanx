@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
@@ -86,19 +92,28 @@ private fun EditorContent(source: android.graphics.Bitmap, onDone: (ImageEdits) 
             IconButton(onClick = onDismiss) {
                 Icon(Symbols.Close, contentDescription = stringResource(R.string.editor_cancel))
             }
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = { edits = edits.copy(marks = edits.marks.dropLast(1)) },
                     enabled = edits.marks.isNotEmpty()
                 ) {
                     Icon(Symbols.Undo, contentDescription = stringResource(R.string.editor_undo))
                 }
-                IconButton(onClick = { onDone(edits) }) {
-                    Icon(Symbols.Check, contentDescription = stringResource(R.string.editor_done))
+                Button(onClick = { onDone(edits) }, modifier = Modifier.padding(end = 8.dp).height(44.dp)) {
+                    Text(stringResource(R.string.editor_done))
                 }
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        // The picture sits on a black, rounded stage.
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
             shown?.let { image ->
                 EditorCanvas(
                     image = image,
