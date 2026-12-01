@@ -207,6 +207,10 @@
     <string name="action_edit">Modifier</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Taille du texte des messages</string>
+    <string name="settings_preview">Aperçu d’une conversation</string>
+    <string name="settings_preview_sender">Léa</string>
+    <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir ?</string>
+    <string name="settings_preview_outgoing">Je viens !</string>
     <string name="settings_text_small">Petit</string>
     <string name="settings_text_default">Normal</string>
     <string name="settings_text_large">Grand</string>

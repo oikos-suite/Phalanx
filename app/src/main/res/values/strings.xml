@@ -206,6 +206,10 @@
     <string name="action_edit">Edit</string>
     <string name="settings_conversations">Conversations</string>
     <string name="settings_text_size">Message text size</string>
+    <string name="settings_preview">Preview of a conversation</string>
+    <string name="settings_preview_sender">Léa</string>
+    <string name="settings_preview_incoming">Sunset at the viewpoint tonight?</string>
+    <string name="settings_preview_outgoing">Count me in!</string>
     <string name="settings_text_small">Small</string>
     <string name="settings_text_default">Default</string>
     <string name="settings_text_large">Large</string>
