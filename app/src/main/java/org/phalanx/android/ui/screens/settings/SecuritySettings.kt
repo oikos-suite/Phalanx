@@ -3,15 +3,17 @@ package org.phalanx.android.ui.screens.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,17 +34,28 @@ import org.phalanx.android.data.repository.SecurityStatus
 import org.phalanx.android.data.repository.VerificationStep
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
+import org.phalanx.android.ui.components.breathing
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.theme.AvatarShape
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
-/** This session's verification, the account's recovery key, and the list of signed-in devices. */
+/**
+ * This session's verification, then [lock] (app lock, the screen and the duress code), the account's
+ * recovery key, and the list of signed-in devices.
+ */
 @Composable
-internal fun SecuritySettings(onOpenDevices: () -> Unit, viewModel: SecurityViewModel = hiltViewModel()) {
+internal fun SecuritySettings(
+    onOpenDevices: () -> Unit,
+    viewModel: SecurityViewModel = hiltViewModel(),
+    lock: @Composable () -> Unit
+) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val step by viewModel.verification.collectAsStateWithLifecycle()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     StatusCard(status, onVerify = viewModel::startVerification, onEnterKey = viewModel::startEntering)
+    lock()
     SegmentedSection(stringResource(R.string.security_recovery)) {
         when (status?.recovery) {
             RecoveryStatus.Off -> ActionRow(
@@ -86,43 +100,61 @@ internal fun SecuritySettings(onOpenDevices: () -> Unit, viewModel: SecurityView
     }
 }
 
-/** Green-ish and calm when verified; otherwise says why it matters and offers both ways to fix it. */
+/**
+ * Calm on the primary container, its shield breathing, when verified; otherwise on the error container,
+ * saying why it matters and offering both ways to fix it.
+ */
 @Composable
 private fun StatusCard(status: SecurityStatus?, onVerify: () -> Unit, onEnterKey: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val verified = status?.verified == true
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = if (verified) colors.tertiaryContainer else colors.errorContainer,
-        contentColor = if (verified) colors.onTertiaryContainer else colors.onErrorContainer,
+        shape = CardShape,
+        color = if (verified) colors.primaryContainer else colors.errorContainer,
+        contentColor = if (verified) colors.onPrimaryContainer else colors.onErrorContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    if (verified) Symbols.VerifiedUser else Symbols.GppMaybe,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-                Text(
-                    text = stringResource(if (verified) R.string.security_verified else R.string.security_unverified),
-                    style = MaterialTheme.typography.titleLarge
-                )
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = AvatarShape,
+                    color = if (verified) colors.primary else colors.error,
+                    contentColor = if (verified) colors.onPrimary else colors.onError,
+                    modifier = Modifier.size(52.dp).then(if (verified) Modifier.breathing() else Modifier)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            if (verified) Symbols.VerifiedUser else Symbols.GppMaybe,
+                            contentDescription = null,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(
+                            if (verified) R.string.security_verified else R.string.security_unverified
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(
+                            if (verified) R.string.security_verified_summary else R.string.security_unverified_summary
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalContentColor.current.copy(alpha = SOFT)
+                    )
+                }
             }
-            Text(
-                text = stringResource(
-                    if (verified) R.string.security_verified_summary else R.string.security_unverified_summary
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
             if (status != null && !verified) {
                 // Stacked: side by side, the second label wraps over several lines on a phone.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    Button(onClick = onVerify, modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onVerify, modifier = Modifier.fillMaxWidth().height(44.dp)) {
                         Icon(Symbols.PhonelinkLock, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.security_verify_device), modifier = Modifier.padding(start = 8.dp))
                     }
-                    OutlinedButton(onClick = onEnterKey, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = onEnterKey, modifier = Modifier.fillMaxWidth().height(44.dp)) {
                         Icon(Symbols.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.security_use_key), modifier = Modifier.padding(start = 8.dp))
                     }
@@ -131,6 +163,8 @@ private fun StatusCard(status: SecurityStatus?, onVerify: () -> Unit, onEnterKey
         }
     }
 }
+
+private const val SOFT = 0.85f
 
 @Composable
 private fun ActionRow(

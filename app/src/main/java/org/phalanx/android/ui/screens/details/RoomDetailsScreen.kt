@@ -145,7 +145,7 @@ fun RoomDetailsScreen(
                         } else {
                             (list.firstVisibleItemScrollOffset / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
                         }
-                        transformOrigin = TransformOrigin(0.5f, 0f)
+                        transformOrigin = TransformOrigin(CENTRE, 0f)
                         scaleX = 1f - gone * HEADER_SHRINK
                         scaleY = 1f - gone * HEADER_SHRINK
                         alpha = 1f - gone
@@ -207,6 +207,7 @@ private fun ManageSection(name: String, dmUser: String?, onBlock: (String) -> Un
 }
 
 private const val HEADER_SHRINK = 0.6f
+private const val CENTRE = 0.5f
 
 // After the pinned messages: translation and managing the chat, one item each.
 private const val TAIL_ITEMS = 2
