@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.screens.roomlist
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -26,9 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -44,15 +41,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.phalanx.android.ui.theme.LocalReducedMotion
-
-/** What one direction of a row's swipe does: its icon, its word and its colours. */
-internal class SwipeAction(
-    val icon: ImageVector,
-    @StringRes val label: Int,
-    val container: Color,
-    val content: Color,
-    val perform: () -> Unit
-)
 
 /**
  * A chat row's sideways gestures: dragging right runs [start], dragging left runs [end], each once
