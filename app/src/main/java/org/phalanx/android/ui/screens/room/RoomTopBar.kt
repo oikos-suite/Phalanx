@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.room
 
 import android.icu.text.ListFormatter
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,7 +49,11 @@ internal fun RoomTopBar(
     typing: String? = null
 ) {
     val title = header?.name ?: fallbackTitle.orEmpty()
+    // The bar paints the page's own ground and wash over its height: at rest it can't be told from
+    // the page, and messages scrolling up pass under it instead of through the title.
+    val wash = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
     TopAppBar(
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash),
         title = {
             // The whole title opens the conversation's details, as in other messengers.
             Row(
@@ -95,11 +100,8 @@ internal fun RoomTopBar(
                 Icon(Symbols.MoreVert, contentDescription = stringResource(R.string.room_action_details))
             }
         },
-        // Clear, so the room's tint shows through behind the title as well as the timeline.
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+        // Clear over the ground painted above, so the wash runs on unbroken into the page.
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
     )
 }
 
