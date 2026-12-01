@@ -273,6 +273,9 @@
     <string name="settings_ai_unsupported">Les résumés nécessitent un téléphone 64 bits.</string>
     <string name="summary_action">Résumer</string>
     <string name="summary_title">Résumé</string>
+    <string name="summary_fold">Replier le résumé</string>
+    <string name="summary_unfold">Déplier le résumé</string>
+    <string name="summary_close">Fermer le résumé</string>
     <string name="summary_working">Lecture de la conversation…</string>
     <string name="summary_scope">Basé sur les %1$d derniers messages</string>
     <string name="summary_scope_unread">Couvre les %1$d messages depuis votre dernière lecture</string>
