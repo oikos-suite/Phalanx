@@ -90,6 +90,7 @@
     <string name="devices_load_failed">Impossible de charger vos appareils.</string>
     <string name="devices_retry">Réessayer</string>
     <string name="devices_this_device">Cet appareil · %1$s</string>
+    <string name="devices_others">Autres sessions</string>
     <string name="devices_remove">Déconnecter</string>
     <string name="devices_remove_title">Déconnecter %1$s ?</string>
     <string name="devices_remove_body">Cet appareil perdra l’accès à votre compte et à ses clés de chiffrement. Saisissez votre mot de passe pour confirmer.</string>
@@ -421,6 +422,9 @@
     <string name="remind_failed">Le rappel n’a pas pu être enregistré</string>
     <string name="reminders_title">Rappels</string>
     <string name="reminders_empty">Aucun rappel à venir. Créez-en un depuis le menu d’un message ou depuis Me mettre à jour.</string>
+    <string name="reminders_today">Aujourd’hui</string>
+    <string name="reminders_tomorrow">Demain</string>
+    <string name="reminders_cancelled">Rappel annulé</string>
     <string name="reminders_cancel">Annuler le rappel</string>
     <string name="action_bookmark">Ajouter aux favoris</string>
     <string name="action_unbookmark">Retirer des favoris</string>
@@ -432,6 +436,7 @@
     <string name="bookmarks_sync_failed">Impossible de joindre votre compte, cette liste est peut-être périmée.</string>
     <string name="people_title">Contacts</string>
     <string name="people_empty">Rien n’est encore lié. Quand une même personne a des discussions sur deux réseaux, elles vous sont proposées ici pour confirmation. Vous pouvez aussi lier vous-même n’importe quelles discussions, à deux ou en groupe, depuis les détails d’une discussion, avec « Lier une discussion ».</string>
+    <string name="people_section">Personnes</string>
     <string name="people_suggested">La même personne ?</string>
     <string name="people_same_name">Même nom sur deux réseaux</string>
     <string name="people_same_phone">Même numéro sur deux réseaux</string>

@@ -4,14 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,8 +35,8 @@ import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
-import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.SavedMessageCard
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.Symbols
@@ -44,20 +45,21 @@ import org.phalanx.android.ui.theme.Symbols
 fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewModel = hiltViewModel()) {
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.settings_deleted_messages)) },
-                navigationIcon = { BackButton(onBack) },
+            ScreenTopBar(
+                title = stringResource(R.string.settings_deleted_messages),
+                onBack = onBack,
                 actions = {
                     if (deleted.isNotEmpty()) {
-                        IconButton(onClick = { confirming = true }) {
-                            Icon(Symbols.Delete, contentDescription = stringResource(R.string.deleted_clear))
-                        }
+                        OutlinedButton(
+                            onClick = { confirming = true },
+                            modifier = Modifier.padding(end = 8.dp).height(40.dp)
+                        ) { Text(stringResource(R.string.deleted_clear)) }
                     }
                 },
                 scrollBehavior = scrollBehavior
@@ -84,9 +86,19 @@ fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewMode
             }
             itemsIndexed(deleted, key = { _, message -> message.eventId }) { index, message ->
                 SavedMessageCard(
-                    place = "${message.roomName} · ${message.senderName}",
+                    face = message.senderName,
+                    place = "${message.senderName} ${stringResource(R.string.dot_separator)} ${message.roomName}",
                     text = headlineOf(message),
                     meta = timesOf(message),
+                    action = {
+                        Icon(
+                            Symbols.Delete,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(end = 8.dp).size(18.dp)
+                        )
+                    },
+                    struck = true,
                     modifier = Modifier
                         .animateItem(
                             fadeInSpec = motion.defaultEffectsSpec(),
