@@ -3,6 +3,7 @@ package org.phalanx.android.ui.screens.account
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,9 +18,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +38,7 @@ import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
 
 @Composable
@@ -53,11 +57,15 @@ fun AccountScreen(
     val scroll = rememberScrollState()
     OpenBrowser(state.browserUrl, viewModel::onBrowserOpened)
     Scaffold(
+        // The theme's own colour washes down behind the photo, as a chat's does behind its title.
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(MaterialTheme.colorScheme.primary),
+        containerColor = Color.Transparent,
         topBar = {
             Column {
                 TopAppBar(
                     title = { Text(stringResource(R.string.account_title)) },
-                    navigationIcon = { BackButton(onBack) }
+                    navigationIcon = { BackButton(onBack) },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
                 ScrollHairline(scroll.scrolledPastTop())
             }
