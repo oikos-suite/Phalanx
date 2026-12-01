@@ -30,6 +30,17 @@
     <string name="roomlist_swipe_unarchive">Désarchiver</string>
     <string name="roomlist_swipe_read">Lu</string>
     <string name="roomlist_swipe_unread">Non lu</string>
+    <string name="focus_mode_on">Mode Focus</string>
+    <string name="focus_mode_off">Quitter le mode Focus</string>
+    <string name="focus_clear">Rien n’attend de réponse</string>
+    <plurals name="focus_waiting">
+        <item quantity="one">%d discussion vous attend</item>
+        <item quantity="other">%d discussions vous attendent</item>
+    </plurals>
+    <string name="focus_read">Lu</string>
+    <string name="focus_later">Plus tard</string>
+    <string name="focus_open">Ouvrir</string>
+    <string name="focus_calm">Au calme</string>
     <string name="roomlist_offline">Hors ligne · touchez pour réessayer</string>
     <string name="roomlist_outgoing_line">%1$s · %2$s</string>
     <string name="roomlist_outgoing_waiting">En attente de connexion</string>

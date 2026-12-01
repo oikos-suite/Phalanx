@@ -62,6 +62,11 @@ fun RoomListScreen(
     var menuFor by remember { mutableStateOf<RoomSummary?>(null) }
     val peek: PeekViewModel = hiltViewModel()
     val peekLines by peek.lines.collectAsStateWithLifecycle()
+    val focusing by viewModel.focus.collectAsStateWithLifecycle()
+    val later by viewModel.later.collectAsStateWithLifecycle()
+    // The deck's top card peeks on its own, apart from the long-press menu's peek.
+    val deckPeek: PeekViewModel = hiltViewModel(key = DECK_PEEK)
+    val deckLines by deckPeek.lines.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val failure = stringResource(R.string.timeline_action_failed)
@@ -120,6 +125,14 @@ fun RoomListScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = { viewModel.setFocus(!focusing) }, enabled = loaded != null) {
+                            Icon(
+                                Symbols.Stacks,
+                                contentDescription = stringResource(
+                                    if (focusing) R.string.focus_mode_off else R.string.focus_mode_on
+                                )
+                            )
+                        }
                         IconButton(onClick = { searching = true }) {
                             Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
                         }
@@ -153,7 +166,18 @@ fun RoomListScreen(
                         },
                         liftedId = menuFor?.id,
                         onToggleRead = { viewModel.setUnread(it, !it.hasUnread) },
-                        onToggleArchived = ::toggleArchived
+                        onToggleArchived = ::toggleArchived,
+                        focus = if (focusing) {
+                            FocusActions(
+                                later,
+                                deckLines,
+                                deckPeek::peek,
+                                onRead = { viewModel.setUnread(it, false) },
+                                onLater = viewModel::putOff
+                            )
+                        } else {
+                            null
+                        }
                     )
                 }
             }
@@ -195,3 +219,5 @@ fun RoomListScreen(
         }
     )
 }
+
+private const val DECK_PEEK = "focus_deck_peek"
