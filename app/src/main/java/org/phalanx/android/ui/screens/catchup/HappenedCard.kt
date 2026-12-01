@@ -20,12 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,9 +100,6 @@ private fun Header(card: CatchUpCard) {
             name = room.name,
             media = room.avatar,
             size = 32.dp,
-            shape = (if (room.isDirect) MaterialShapes.Cookie9Sided else MaterialShapes.Cookie4Sided).toShape(),
-            container = if (room.isDirect) colors.tertiaryContainer else colors.primaryContainer,
-            content = if (room.isDirect) colors.onTertiaryContainer else colors.onPrimaryContainer,
             textStyle = MaterialTheme.typography.labelLarge
         )
         Column(Modifier.weight(1f)) {

@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,10 +49,7 @@ internal fun ThemePreview(textSize: TextSize, modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InitialAvatar(
                     name = stringResource(R.string.settings_preview_sender),
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
                     size = 32.dp,
-                    container = colors.tertiaryContainer,
-                    content = colors.onTertiaryContainer,
                     textStyle = MaterialTheme.typography.labelLarge
                 )
                 Bubble(stringResource(R.string.settings_preview_incoming), style, own = false)

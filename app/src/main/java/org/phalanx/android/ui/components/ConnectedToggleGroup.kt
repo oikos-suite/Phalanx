@@ -1,30 +1,37 @@
 package org.phalanx.android.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.phalanx.android.ui.theme.Symbols
 
 /**
- * A single choice drawn as M3 Expressive connected toggle buttons: tight inner corners while
- * unchecked, morphing to a pill with a check when chosen. Read by TalkBack as radio buttons.
+ * A single choice as a rounded track with one pill in it: choosing slides the pill over to the
+ * new option on the theme's spring, so the change reads as one motion. Read by TalkBack as radio
+ * buttons.
  */
 @Composable
 internal fun <T> ConnectedToggleGroup(
@@ -34,40 +41,55 @@ internal fun <T> ConnectedToggleGroup(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = MaterialTheme.colorScheme
+    val index = options.indexOf(selected).coerceAtLeast(0)
+    val position by animateFloatAsState(index.toFloat(), MaterialTheme.motionScheme.defaultSpatialSpec())
+    val pill = colors.primary
     Row(
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .height(TrackHeight)
+            .clip(CircleShape)
+            .background(colors.surfaceContainerHigh)
+            .padding(TrackInset)
+            .drawBehind {
+                val width = size.width / options.size
+                drawRoundRect(
+                    color = pill,
+                    topLeft = Offset(width * position, 0f),
+                    size = Size(width, size.height),
+                    cornerRadius = CornerRadius(size.height / 2)
+                )
+            }
+            .selectableGroup()
     ) {
-        options.forEachIndexed { index, option ->
+        options.forEach { option ->
             val checked = option == selected
-            ToggleButton(
-                checked = checked,
-                onCheckedChange = { onSelect(option) },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                colors = ToggleButtonDefaults.toggleButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = MaterialTheme.colorScheme.primary,
-                    checkedContentColor = MaterialTheme.colorScheme.onPrimary
-                ),
+            val content by animateColorAsState(
+                if (checked) colors.onPrimary else colors.onSurface,
+                MaterialTheme.motionScheme.defaultEffectsSpec()
+            )
+            Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
-                    .semantics { role = Role.RadioButton }
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(option) })
             ) {
-                AnimatedVisibility(visible = checked) {
-                    Icon(
-                        imageVector = Symbols.Check,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 6.dp).size(18.dp)
-                    )
-                }
-                Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    label(option),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
             }
         }
     }
 }
+
+private val TrackHeight = 44.dp
+private val TrackInset = 4.dp

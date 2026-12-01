@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,9 +34,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -84,6 +87,7 @@ internal fun SearchResultsList(
             val more = { onShowCategory(SearchCategory.Chats) }
             section(R.string.search_chats, results.chats, all, more, { "c-${it.id}" }) {
                 ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     headlineContent = { Text(highlight(it.name, query), maxLines = 1) },
                     leadingContent = { MatrixAvatar(it.name, it.avatar, 40.dp) },
                     modifier = Modifier.clickable { onOpenRoom(it.id) }
@@ -120,6 +124,7 @@ internal fun SearchResultsList(
             val more = { onShowCategory(SearchCategory.Files) }
             section(R.string.search_files, results.files, all, more, { "f-${it.eventId}" }) {
                 ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     headlineContent = {
                         Text(highlight(summaryOf(it.body), query), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
@@ -173,12 +178,13 @@ private fun LazyItemScope.rowMotion(): Modifier {
 @Composable
 private fun Title(title: Int, more: Boolean, modifier: Modifier, onMore: () -> Unit) {
     Row(
-        modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 16.dp),
+        modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             stringResource(title),
             style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
@@ -190,6 +196,7 @@ private fun Title(title: Int, more: Boolean, modifier: Modifier, onMore: () -> U
 private fun MessageRow(hit: MessageHit, roomName: String?, query: String, onClick: () -> Unit) {
     val context = LocalContext.current
     ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         overlineContent = {
             Text(origin(hit.senderName, roomName), maxLines = 1, overflow = TextOverflow.Ellipsis)
         },

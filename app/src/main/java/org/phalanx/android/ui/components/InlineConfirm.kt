@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -53,13 +54,17 @@ internal fun InlineConfirm(
     confirmLabel: String,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = DangerShape
+    shape: Shape = DangerShape,
+    /** Plain: the error colour on the sheet itself, as one more row of a menu, not a red block. */
+    plain: Boolean = false
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
+    val ink = if (plain) colors.error else colors.onErrorContainer
+    val inset = if (plain) PlainInset else 16.dp
     val motion = MaterialTheme.motionScheme
     val state = stringResource(if (asking) R.string.confirm_expanded else R.string.confirm_collapsed)
-    Column(modifier.fillMaxWidth().clip(shape).background(colors.errorContainer)) {
+    Column(modifier.fillMaxWidth().clip(shape).background(if (plain) Color.Transparent else colors.errorContainer)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -68,14 +73,14 @@ internal fun InlineConfirm(
                 .heightIn(min = 56.dp)
                 .clickable(role = Role.Button) { asking = !asking }
                 .semantics { stateDescription = state }
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = inset)
         ) {
-            Icon(icon, contentDescription = null, tint = colors.onErrorContainer)
+            Icon(icon, contentDescription = null, tint = ink)
             Text(
                 text = if (asking) question else label,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (asking) FontWeight.SemiBold else null,
-                color = colors.onErrorContainer,
+                color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -89,7 +94,7 @@ internal fun InlineConfirm(
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onErrorContainer,
+                    color = if (plain) colors.onSurfaceVariant else ink,
                     modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 12.dp)
                 )
                 Row(
@@ -98,7 +103,7 @@ internal fun InlineConfirm(
                 ) {
                     TextButton(
                         onClick = { asking = false },
-                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onErrorContainer)
+                        colors = ButtonDefaults.textButtonColors(contentColor = ink)
                     ) { Text(stringResource(R.string.cancel)) }
                     Button(
                         onClick = { asking = false; onConfirm() },
@@ -115,3 +120,4 @@ internal fun InlineConfirm(
 
 /** The danger block's corners: a little tighter than a card, the same as a segmented group's ends. */
 internal val DangerShape = RoundedCornerShape(24.dp)
+private val PlainInset = 24.dp

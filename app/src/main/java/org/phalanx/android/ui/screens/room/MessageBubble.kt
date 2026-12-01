@@ -42,6 +42,7 @@ import org.phalanx.android.data.model.SendState
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.theme.LocalReducedMotion
+import org.phalanx.android.ui.theme.senderColor
 
 private val LargeRadius = 24.dp
 private val SeamRadius = 6.dp
@@ -221,12 +222,4 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, endsRun: 
             BubbleContent(message, layout, actions, onLongPress)
         }
     }
-}
-
-/** A stable colour per sender from the theme's accent roles, so names stay legible in any palette. */
-@Composable
-private fun senderColor(senderId: String): Color {
-    val colors = MaterialTheme.colorScheme
-    val palette = listOf(colors.primary, colors.tertiary, colors.secondary)
-    return palette[Math.floorMod(senderId.hashCode(), palette.size)]
 }

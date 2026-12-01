@@ -12,3 +12,6 @@ internal val PhalanxShapes = Shapes(
     large = RoundedCornerShape(26.dp),
     extraLarge = RoundedCornerShape(36.dp)
 )
+
+/** A filter chip: a little rounder than baseline Material. */
+internal val ChipShape = RoundedCornerShape(10.dp)

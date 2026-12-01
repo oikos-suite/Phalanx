@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +76,6 @@ internal fun QuickProfile(
                 name = member.name,
                 media = member.avatar,
                 size = 88.dp,
-                shape = MaterialShapes.Cookie9Sided.toShape(),
                 container = if (changed) colors.error else colors.tertiary,
                 content = if (changed) colors.onError else colors.onTertiary,
                 textStyle = MaterialTheme.typography.headlineMedium

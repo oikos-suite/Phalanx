@@ -132,10 +132,7 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
         ) {
             InitialAvatar(
                 name = profile?.label.orEmpty(),
-                shape = MaterialShapes.Cookie9Sided.toShape(),
                 size = 72.dp,
-                container = colors.primary,
-                content = colors.onPrimary,
                 image = avatar,
                 textStyle = MaterialTheme.typography.headlineMedium
             )
