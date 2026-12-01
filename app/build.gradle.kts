@@ -23,6 +23,19 @@ val translatedLocaleQualifiers: List<String> = file("src/main/res").listFiles { 
     f.isDirectory && f.name.startsWith("values-") && f.resolve("strings.xml").exists()
 }?.map { it.name.removePrefix("values-") }.orEmpty()
 
+// The release workflow passes the release tag's version (v1.3.1 -> -PphalanxVersion=1.3.1). Every
+// other build uses the value in gradle.properties, which tracks the latest release.
+val phalanxVersion: String = providers.gradleProperty("phalanxVersion").get()
+
+/** 1.3.10 -> 10310, so each release upgrades the last while minor and patch stay below 100. */
+fun versionCodeOf(version: String): Int {
+    val (major, minor, patch) = Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(version)
+        ?.destructured?.toList()?.map(String::toInt)
+        ?: error("phalanxVersion must be MAJOR.MINOR.PATCH, got '$version'")
+    require(minor < 100 && patch < 100) { "phalanxVersion $version: minor and patch must stay below 100" }
+    return major * 10_000 + minor * 100 + patch
+}
+
 android {
     namespace = "org.phalanx.android"
     compileSdk = 37
@@ -35,8 +48,8 @@ android {
         applicationId = "org.phalanx.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionCodeOf(phalanxVersion)
+        versionName = phalanxVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

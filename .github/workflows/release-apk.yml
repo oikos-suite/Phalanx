@@ -92,10 +92,13 @@ jobs:
       - name: Install the NDK
         run: .github/scripts/install-ndk.sh
 
+      # The tag sets the version shown in the app: v1.3.1 -> versionName 1.3.1, versionCode 10301.
       - name: Build Release APK
+        env:
+          TAG: ${{ steps.tag.outputs.name }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease
+          ./gradlew :app:assembleRelease -PphalanxVersion="${TAG#v}"
 
       - name: Attach APK to Release
         run: |
