@@ -81,6 +81,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setPublicReadReceipts(enabled: Boolean) = edit { store.setPublicReadReceipts(enabled) }
 
+    fun setGhostMode(enabled: Boolean) = edit { store.setGhostMode(enabled) }
+
     fun setEmojiKitchen(enabled: Boolean) = edit { store.setEmojiKitchen(enabled) }
 
     fun setShowEditHistory(enabled: Boolean) = edit { store.setShowEditHistory(enabled) }

@@ -107,6 +107,10 @@
     <string name="settings_reduce_motion">Reduce motion</string>
     <string name="settings_reduce_motion_summary">Shorten animations. Always on when animations are off in system settings</string>
     <string name="settings_privacy">Privacy</string>
+    <string name="ghost_mode">Ghost mode</string>
+    <string name="ghost_mode_summary">Nobody sees you read or type, whatever the two settings below say. They apply again once it is off</string>
+    <string name="ghost_mode_on">Ghost mode on</string>
+    <string name="ghost_mode_turn_off">Turn ghost mode off</string>
     <string name="settings_read_receipts">Send read receipts</string>
     <string name="settings_read_receipts_summary">Let others see when you’ve read their messages</string>
 

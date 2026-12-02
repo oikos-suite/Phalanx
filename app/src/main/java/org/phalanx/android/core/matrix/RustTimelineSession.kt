@@ -189,7 +189,7 @@ internal class RustTimelineSession private constructor(
     // not told when this account read their messages unless the user turned that on.
     override suspend fun markRead(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            val type = if (settings.current().publicReadReceipts) ReceiptType.READ else ReceiptType.READ_PRIVATE
+            val type = if (settings.current().sharesReadReceipts) ReceiptType.READ else ReceiptType.READ_PRIVATE
             timeline.markAsRead(type)
             Result.success(Unit)
         } catch (e: ClientException) {

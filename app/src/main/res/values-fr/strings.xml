@@ -107,6 +107,10 @@
     <string name="settings_reduce_motion">Réduire les animations</string>
     <string name="settings_reduce_motion_summary">Raccourcit les animations. Toujours actif si elles sont désactivées dans les paramètres du système</string>
     <string name="settings_privacy">Confidentialité</string>
+    <string name="ghost_mode">Mode ghost</string>
+    <string name="ghost_mode_summary">Personne ne voit que vous lisez ou écrivez, quels que soient les deux réglages ci-dessous. Ils reprennent dès qu’il est coupé</string>
+    <string name="ghost_mode_on">Mode ghost activé</string>
+    <string name="ghost_mode_turn_off">Couper le mode ghost</string>
     <string name="settings_read_receipts">Envoyer les accusés de lecture</string>
     <string name="settings_read_receipts_summary">Permet aux autres de voir quand vous avez lu leurs messages</string>
 
