@@ -97,7 +97,8 @@ internal fun ComposerBar(
                 onClose = { previewing = false }
             )
         }
-        if (thread != null || split || near || translatable) {
+        val metered = split || near
+        if (thread != null || metered || translatable) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
