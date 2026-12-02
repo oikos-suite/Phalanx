@@ -107,6 +107,10 @@
     <string name="settings_reduce_motion">Réduire les animations</string>
     <string name="settings_reduce_motion_summary">Raccourcit les animations. Toujours actif si elles sont désactivées dans les paramètres du système</string>
     <string name="settings_privacy">Confidentialité</string>
+    <string name="ghost_mode">Mode ghost</string>
+    <string name="ghost_mode_summary">Personne ne voit que vous lisez ou écrivez, quels que soient les deux réglages ci-dessous. Ils reprennent dès qu’il est coupé</string>
+    <string name="ghost_mode_on">Mode ghost activé</string>
+    <string name="ghost_mode_turn_off">Couper le mode ghost</string>
     <string name="settings_read_receipts">Envoyer les accusés de lecture</string>
     <string name="settings_read_receipts_summary">Permet aux autres de voir quand vous avez lu leurs messages</string>
 
@@ -161,6 +165,8 @@
     <string name="entity_no_action">Aucune app de ce téléphone ne peut agir sur « %1$s ».</string>
     <string name="timeline_play">Lire</string>
     <string name="timeline_pause">Pause</string>
+    <string name="voice_speed_label">%1$s×</string>
+    <string name="voice_speed_change">Vitesse de lecture %1$s. Touchez pour changer.</string>
     <string name="timeline_action_failed">Ça n’a pas marché. Réessayez.</string>
     <string name="timeline_reaction_toggle">%1$s, %2$d. Touchez pour ajouter ou retirer votre réaction.</string>
     <string name="action_reply">Répondre</string>
@@ -282,6 +288,9 @@
     <string name="settings_translation_rejected">Ce fichier n’est pas un modèle de traduction pris en charge, il n’a donc pas été gardé.</string>
     <string name="transcript_action">Retranscrire</string>
     <string name="composer_dictating">Retranscription de votre message vocal…</string>
+    <string name="composer_translate_into">Traduire en %1$s</string>
+    <string name="composer_translate_undo">Revenir à ce que vous avez écrit</string>
+    <string name="composer_translate_too_long">Trop long pour être traduit d’un coup</string>
     <string name="transcript_quoted">«\u00A0%1$s\u00A0»</string>
     <string name="transcript_writing">Retranscription…</string>
     <string name="transcript_empty">Aucune parole entendue</string>

@@ -34,7 +34,7 @@ internal class RustRoomActionsRepository @Inject constructor(
             room.setUnreadFlag(true)
         } else {
             // Private unless the user chose public receipts, as when reading in the room itself.
-            val type = if (settings.current().publicReadReceipts) ReceiptType.READ else ReceiptType.READ_PRIVATE
+            val type = if (settings.current().sharesReadReceipts) ReceiptType.READ else ReceiptType.READ_PRIVATE
             room.markAsRead(type)
             room.setUnreadFlag(false)
         }

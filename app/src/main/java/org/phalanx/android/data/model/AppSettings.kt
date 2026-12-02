@@ -103,8 +103,22 @@ data class AppSettings(
      * On: the chat list opens in Focus mode, the chats waiting on an answer as a deck of cards to
      * work through first, and the rest below.
      */
-    val homeFocus: Boolean = false
-)
+    val homeFocus: Boolean = false,
+    val voiceSpeed: VoiceSpeed = VoiceSpeed.Normal,
+    /**
+     * On: nobody sees this account read or type, whatever [publicReadReceipts] and
+     * [sendTypingNotices] say, which come back as they were once it is off.
+     */
+    val ghostMode: Boolean = false
+) {
+    /** Whether others are told when this account reads, so receipts go out public. */
+    val sharesReadReceipts: Boolean
+        get() = publicReadReceipts && !ghostMode
+
+    /** Whether others see the typing dots for this account. */
+    val sharesTyping: Boolean
+        get() = sendTypingNotices && !ghostMode
+}
 
 /** 8:00. */
 private const val DEFAULT_MORNING_MINUTES = 480
