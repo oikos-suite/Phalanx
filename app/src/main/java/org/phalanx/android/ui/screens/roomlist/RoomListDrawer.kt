@@ -22,9 +22,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,6 +42,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
@@ -68,8 +72,10 @@ internal fun RoomListDrawer(
     onOpenPeople: () -> Unit,
     onOpenBridges: () -> Unit,
     onOpenSettings: () -> Unit,
+    ghost: GhostModeViewModel = hiltViewModel(),
     content: @Composable () -> Unit
 ) {
+    val ghostOn by ghost.on.collectAsStateWithLifecycle()
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = enabled,
@@ -89,7 +95,10 @@ internal fun RoomListDrawer(
                         DrawerItem(Symbols.Bookmark, R.string.bookmarks_title, onOpenBookmarks, order++)
                         DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, order++)
                         DrawerItem(Symbols.Hub, R.string.bridges_title, onOpenBridges, order++)
-                        DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order)
+                        DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order++)
+                        DrawerItem(Symbols.Incognito, R.string.ghost_mode, { ghost.set(!ghostOn) }, order) {
+                            Switch(checked = ghostOn, onCheckedChange = null)
+                        }
                         Spacer(Modifier.weight(1f))
                         Text(
                             stringResource(R.string.drawer_footer),
@@ -149,7 +158,14 @@ private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick
 
 /** A place, sliding in from the drawer's edge in its turn; [count] waits in a pill at its end. */
 @Composable
-private fun DrawerItem(icon: ImageVector, @StringRes label: Int, onClick: () -> Unit, order: Int, count: Int = 0) {
+private fun DrawerItem(
+    icon: ImageVector,
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    order: Int,
+    count: Int = 0,
+    trailing: (@Composable () -> Unit)? = null
+) {
     val reduced = LocalReducedMotion.current
     val arrival = remember { Animatable(if (reduced) 1f else 0f) }
     val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -170,7 +186,7 @@ private fun DrawerItem(icon: ImageVector, @StringRes label: Int, onClick: () -> 
             .fillMaxWidth()
             .height(56.dp)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = if (trailing != null) Role.Switch else Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp)
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
@@ -190,6 +206,7 @@ private fun DrawerItem(icon: ImageVector, @StringRes label: Int, onClick: () -> 
                 )
             }
         }
+        trailing?.invoke()
     }
 }
 

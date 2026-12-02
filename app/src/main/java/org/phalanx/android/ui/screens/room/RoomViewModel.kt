@@ -107,7 +107,7 @@ class RoomViewModel @Inject constructor(
     val thread: StateFlow<PersonThread?> = mutableThread.asStateFlow()
 
     internal val composer = ComposerController(viewModelScope, preparer, recorder, schedules, { notify(it) }) {
-        settings.value?.sendTypingNotices == true
+        settings.value?.sharesTyping == true
     }
 
     init {
