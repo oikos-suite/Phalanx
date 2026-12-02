@@ -153,7 +153,8 @@ fun RoomScreen(
                         room = header,
                         thread = thread,
                         roomOf = { id -> viewModel.originOf(id).first },
-                        onChooseNetwork = viewModel::chooseNetwork
+                        onChooseNetwork = viewModel::chooseNetwork,
+                        onDraftChange = composerActions.onDraftChange
                     ) { parts ->
                         Composer(
                             composerState,

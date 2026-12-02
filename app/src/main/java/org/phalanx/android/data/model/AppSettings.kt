@@ -103,7 +103,8 @@ data class AppSettings(
      * On: the chat list opens in Focus mode, the chats waiting on an answer as a deck of cards to
      * work through first, and the rest below.
      */
-    val homeFocus: Boolean = false
+    val homeFocus: Boolean = false,
+    val voiceSpeed: VoiceSpeed = VoiceSpeed.Normal
 )
 
 /** 8:00. */
