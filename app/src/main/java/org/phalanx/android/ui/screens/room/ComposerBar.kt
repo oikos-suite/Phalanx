@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.core.format.MessageSplitter
 import org.phalanx.android.core.format.OutgoingMessage
 import org.phalanx.android.data.model.AppSettings
@@ -47,6 +52,9 @@ internal fun ComposerBar(
     thread: PersonThread?,
     roomOf: (entryId: String) -> String,
     onChooseNetwork: (String) -> Unit,
+    /** Takes a translation of the draft, or the draft as written again, into the field. */
+    onDraftChange: (TextFieldValue) -> Unit,
+    translation: DraftTranslateViewModel = hiltViewModel(),
     composer: @Composable (parts: Int) -> Unit
 ) {
     val target = thread?.target ?: room
@@ -61,6 +69,11 @@ internal fun ComposerBar(
     }
     val split = parts.size > 1
     val near = budget != null && draft.length * NEAR_DENOMINATOR >= budget * NEAR_NUMERATOR
+    val translateInto by translation.target.collectAsStateWithLifecycle()
+    val translated by translation.state.collectAsStateWithLifecycle()
+    LaunchedEffect(draft) { translation.draftChanged(draft) }
+    val replaceDraft = { text: String -> onDraftChange(TextFieldValue(text, TextRange(text.length))) }
+    val translatable = translateInto != null && (draft.isNotBlank() || translated != DraftTranslation.Idle)
     var previewing by rememberSaveable { mutableStateOf(false) }
     if (!split) previewing = false
     Column {
@@ -84,13 +97,21 @@ internal fun ComposerBar(
                 onClose = { previewing = false }
             )
         }
-        if (thread != null || split || near) {
+        if (thread != null || split || near || translatable) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp)
             ) {
                 if (thread != null) NetworkPicker(thread, mode, roomOf, budgetOf, onChooseNetwork)
+                translateInto?.takeIf { translatable }?.let { language ->
+                    DraftTranslateChip(
+                        target = language,
+                        state = translated,
+                        onTranslate = { translation.translate(draft, replaceDraft) },
+                        onUndo = { translation.undo(replaceDraft) }
+                    )
+                }
                 Spacer(Modifier.weight(1f))
                 AnimatedVisibility(
                     visible = (split || near) && budget != null,

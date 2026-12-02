@@ -72,6 +72,7 @@ internal fun RoomListTopBar(
                         fontWeight = FontWeight.ExtraBold
                     )
                     ConnectionLine()
+                    GhostLine()
                 }
             },
             navigationIcon = navigationIcon,

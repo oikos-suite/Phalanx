@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,12 +39,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.io.IOException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MessageBody
+import org.phalanx.android.data.model.VoiceSpeed
 import org.phalanx.android.ui.theme.Symbols
 
 private const val PROGRESS_TICK_MILLIS = 100L
@@ -57,7 +61,8 @@ internal fun AudioContent(
     entryId: String,
     body: MessageBody.Audio,
     resolve: suspend (MediaRef, String, String?) -> Uri?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    speeds: VoiceSpeedViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -66,6 +71,10 @@ internal fun AudioContent(
     var loading by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
     val chain = LocalVoiceChain.current
+    // Only voice messages change speed; music and other audio always play as recorded.
+    val chosenSpeed by speeds.speed.collectAsStateWithLifecycle()
+    val speed by rememberUpdatedState(if (body.isVoice) chosenSpeed else VoiceSpeed.Normal)
+    LaunchedEffect(speed) { player?.applySpeed(speed) }
 
     DisposableEffect(Unit) { onDispose { player?.release() } }
     // Only ticks while sound is actually playing.
@@ -80,12 +89,19 @@ internal fun AudioContent(
         val current = player
         when {
             current != null && playing -> current.pause().also { playing = false }
-            current != null -> current.start().also { playing = true }
+            current != null -> {
+                current.start()
+                current.applySpeed(speed)
+                playing = true
+            }
             !loading -> scope.launch {
                 loading = true
                 val uri = resolve(body.media, body.filename, body.mimeType)
                 player = uri?.let {
-                    prepare(context, it, body.isVoice, onReady = { playing = true }, onDone = {
+                    prepare(context, it, body.isVoice, onReady = { ready ->
+                        ready.applySpeed(speed)
+                        playing = true
+                    }, onDone = {
                         playing = false
                         progress = 0f
                         if (body.isVoice) chain?.ended(entryId)
@@ -104,7 +120,10 @@ internal fun AudioContent(
         }
     }
 
-    AudioPlayerRow(::toggle, loading, playing, progress, body, modifier)
+    // Once a voice message has started, the speed chip takes the duration's place.
+    val speedChip: (@Composable () -> Unit)? =
+        if (body.isVoice && player != null) { { VoiceSpeedChip(speed, speeds::next) } } else null
+    AudioPlayerRow(::toggle, loading, playing, progress, body, speedChip, modifier)
 }
 
 @Composable
@@ -114,6 +133,7 @@ private fun AudioPlayerRow(
     playing: Boolean,
     progress: Float,
     body: MessageBody.Audio,
+    speedChip: (@Composable () -> Unit)?,
     modifier: Modifier
 ) {
     // The bubble's ink fills the play disc, and the bubble's colour cuts the icon out of it.
@@ -140,11 +160,15 @@ private fun AudioPlayerRow(
             body.waveform?.takeIf { it.isNotEmpty() }?.let { downsample(it, BARS) } ?: List(BARS) { FLAT_LEVEL }
         }
         Waveform(bars, progress, Modifier.width(140.dp).height(22.dp))
-        Text(
-            text = body.durationMillis?.let(::formatDuration) ?: stringResource(kindLabel(body)),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
+        if (speedChip != null) {
+            speedChip()
+        } else {
+            Text(
+                text = body.durationMillis?.let(::formatDuration) ?: stringResource(kindLabel(body)),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }
 
@@ -153,7 +177,7 @@ private fun prepare(
     context: Context,
     uri: Uri,
     speech: Boolean,
-    onReady: () -> Unit,
+    onReady: (MediaPlayer) -> Unit,
     onDone: () -> Unit
 ): MediaPlayer? {
     val player = MediaPlayer()
@@ -167,7 +191,7 @@ private fun prepare(
         player.setDataSource(context, uri)
         player.setOnPreparedListener {
             it.start()
-            onReady()
+            onReady(it)
         }
         player.setOnCompletionListener { onDone() }
         player.prepareAsync()

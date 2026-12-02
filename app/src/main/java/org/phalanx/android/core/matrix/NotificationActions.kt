@@ -23,7 +23,7 @@ internal class NotificationActions @Inject constructor(
         val room = active.room(roomId) ?: return@withContext Result.failure(TimelineUnavailableException())
         try {
             // Private unless the user chose public receipts, as when reading in the room itself.
-            val type = if (settings.current().publicReadReceipts) ReceiptType.READ else ReceiptType.READ_PRIVATE
+            val type = if (settings.current().sharesReadReceipts) ReceiptType.READ else ReceiptType.READ_PRIVATE
             room.use {
                 it.markAsRead(type)
                 it.setUnreadFlag(false)

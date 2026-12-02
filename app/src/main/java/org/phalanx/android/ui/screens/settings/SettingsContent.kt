@@ -49,6 +49,11 @@ internal fun PrivacySettings(current: AppSettings, viewModel: SettingsViewModel)
         SwitchGroup(
             listOf(
                 SwitchSetting(
+                    R.string.ghost_mode,
+                    R.string.ghost_mode_summary, current.ghostMode,
+                    viewModel::setGhostMode
+                ),
+                SwitchSetting(
                     R.string.settings_read_receipts,
                     R.string.settings_read_receipts_summary, current.publicReadReceipts,
                     viewModel::setPublicReadReceipts
