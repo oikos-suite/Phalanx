@@ -62,12 +62,16 @@ class DraftTranslateViewModel @Inject constructor(
     /** Translates [draft]; [onTranslated] puts the result in the field. */
     fun translate(draft: String, onTranslated: (String) -> Unit) {
         val language = target.value ?: return
-        if (draft.isBlank() || mutableState.value is DraftTranslation.Working) return
-        // Only the start of a longer text would be translated, and the rest silently lost.
-        if (draft.length > MAX_TRANSLATED_CHARS) {
-            mutableState.value = DraftTranslation.Failed(R.string.composer_translate_too_long)
-            return
+        when {
+            draft.isBlank() || mutableState.value is DraftTranslation.Working -> Unit
+            // Only the start of a longer text would be translated, and the rest silently lost.
+            draft.length > MAX_TRANSLATED_CHARS ->
+                mutableState.value = DraftTranslation.Failed(R.string.composer_translate_too_long)
+            else -> start(draft, language, onTranslated)
         }
+    }
+
+    private fun start(draft: String, language: String, onTranslated: (String) -> Unit) {
         mutableState.value = DraftTranslation.Working(draft)
         job = viewModelScope.launch {
             translator.translate(draft, Locale.forLanguageTag(language)) {}
