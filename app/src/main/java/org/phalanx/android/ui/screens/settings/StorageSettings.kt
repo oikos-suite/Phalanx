@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,14 +60,15 @@ internal fun StorageSettings(snackbar: SnackbarHostState, viewModel: StorageView
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(notice) {
         val shown = notice ?: return@LaunchedEffect
         val text = when (shown) {
-            is StorageNotice.Freed -> context.getString(
+            is StorageNotice.Freed -> resources.getString(
                 R.string.storage_cleared,
                 Formatter.formatShortFileSize(context, shown.bytes)
             )
-            StorageNotice.ClearFailed -> context.getString(R.string.storage_clear_failed)
+            StorageNotice.ClearFailed -> resources.getString(R.string.storage_clear_failed)
         }
         viewModel.noticeShown()
         snackbar.showSnackbar(text)
