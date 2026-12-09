@@ -24,6 +24,7 @@ import org.phalanx.android.core.matrix.RustRoomListRepository
 import org.phalanx.android.core.matrix.RustSearchRepository
 import org.phalanx.android.core.matrix.RustSecurityRepository
 import org.phalanx.android.core.matrix.RustStickerRepository
+import org.phalanx.android.core.matrix.RustStorageRepository
 import org.phalanx.android.core.matrix.RustTimelineRepository
 import org.phalanx.android.core.push.PushRegistrar
 import org.phalanx.android.core.schedule.MessageScheduler
@@ -51,6 +52,7 @@ import org.phalanx.android.data.repository.ScheduleRepository
 import org.phalanx.android.data.repository.SearchRepository
 import org.phalanx.android.data.repository.SecurityRepository
 import org.phalanx.android.data.repository.StickerRepository
+import org.phalanx.android.data.repository.StorageRepository
 import org.phalanx.android.data.repository.TimelineRepository
 
 @Module
@@ -67,6 +69,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun stickerRepository(impl: RustStickerRepository): StickerRepository
+
+    @Binds
+    abstract fun storageRepository(impl: RustStorageRepository): StorageRepository
 
     @Binds
     abstract fun bridgeRepository(impl: RustBridgeRepository): BridgeRepository

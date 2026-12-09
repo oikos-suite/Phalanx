@@ -69,6 +69,10 @@ fun SettingsCategoryScreen(
                 NotificationSettings()
                 return@Column
             }
+            if (category == SettingsCategory.Storage) {
+                StorageSettings(snackbar)
+                return@Column
+            }
             val current = settings ?: return@Column
             when (category) {
                 SettingsCategory.Appearance -> AppearanceSettings(current, viewModel)
@@ -81,7 +85,7 @@ fun SettingsCategoryScreen(
                 }
                 SettingsCategory.Ai -> AiSettings(current, viewModel)
                 SettingsCategory.About -> AboutSettings()
-                SettingsCategory.Security, SettingsCategory.Notifications -> Unit
+                SettingsCategory.Security, SettingsCategory.Notifications, SettingsCategory.Storage -> Unit
             }
         }
     }

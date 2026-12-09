@@ -1,5 +1,6 @@
 package org.phalanx.android.core.matrix
 
+import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,7 @@ import org.matrix.rustcomponents.sdk.SyncService
 import org.matrix.rustcomponents.sdk.TaskHandle
 import org.phalanx.android.data.model.SessionState
 import uniffi.matrix_sdk.SearchBackfillStrategy
+import uniffi.matrix_sdk_base.MediaRetentionPolicy
 
 /**
  * Owns the one open SDK client and its sync service. Opening, closing, starting and stopping all
@@ -107,6 +109,33 @@ internal class ActiveClient @Inject constructor(
         lock.withLock { signOutLocked() }
     }
 
+    /**
+     * Empties the SDK's caches, then opens the account afresh, as the SDK requires: the session,
+     * keys and settings stay, and rooms sync back on their own. Whoever was syncing still is.
+     * Throws [ClientException] when the SDK could not clear them; the account is reopened anyway.
+     */
+    suspend fun clearCaches() {
+        lock.withLock {
+            val opened = client ?: return@withLock
+            val data = sessionStore.load() ?: return@withLock
+            val holders = syncHolders
+            val paging = backfill != null
+            try {
+                // The SDK only trims media down to the retention policy, so it is set to keep
+                // nothing for the clear, and put back on the reopened client.
+                opened.setMediaRetentionPolicy(KEEP_NO_MEDIA)
+                opened.clearCaches(sync)
+            } finally {
+                closeLocked()
+                openLocked(data)
+                syncHolders = holders
+                if (holders > 0) sync?.start()
+                if (paging) backfill = client?.runSearchBackfill(SearchBackfillStrategy.FOREGROUND)
+            }
+            client?.setMediaRetentionPolicy(DEFAULT_MEDIA_RETENTION)
+        }
+    }
+
     private suspend fun signOutLocked() {
         val data = sessionStore.load()
         try {
@@ -160,5 +189,22 @@ internal class ActiveClient @Inject constructor(
         val paths = factory.pathsFor(directoryId)
         paths.data.deleteRecursively()
         paths.cache.deleteRecursively()
+    }
+
+    private companion object {
+        val KEEP_NO_MEDIA = MediaRetentionPolicy(
+            maxCacheSize = 0uL,
+            maxFileSize = 0uL,
+            lastAccessExpiry = Duration.ZERO,
+            cleanupFrequency = null
+        )
+
+        // matrix-sdk-base's own MediaRetentionPolicy::default(), which Phalanx otherwise never changes.
+        val DEFAULT_MEDIA_RETENTION = MediaRetentionPolicy(
+            maxCacheSize = 400uL * 1024uL * 1024uL,
+            maxFileSize = 20uL * 1024uL * 1024uL,
+            lastAccessExpiry = Duration.ofDays(60),
+            cleanupFrequency = Duration.ofDays(1)
+        )
     }
 }

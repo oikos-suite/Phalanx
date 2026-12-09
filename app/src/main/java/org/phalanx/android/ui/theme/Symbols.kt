@@ -105,6 +105,10 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_photo_library)
     val PermMedia: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_perm_media)
+    val Database: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_database)
+    val CleaningServices: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_cleaning_services)
     val Password: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_password)
     val NotificationsPaused: ImageVector
