@@ -51,10 +51,10 @@ internal class AppDisk @Inject constructor(@ApplicationContext private val conte
     private fun scratch(): List<File> =
         context.cacheDir.listFiles().orEmpty().filter { it.name !in IN_USE }
 
-    private fun sizeOf(root: File): Long {
-        if (Files.isSymbolicLink(root.toPath())) return 0
-        if (!root.isDirectory) return root.length()
-        return root.listFiles().orEmpty().sumOf(::sizeOf)
+    private fun sizeOf(root: File): Long = when {
+        Files.isSymbolicLink(root.toPath()) -> 0
+        root.isDirectory -> root.listFiles().orEmpty().sumOf(::sizeOf)
+        else -> root.length()
     }
 
     private companion object {

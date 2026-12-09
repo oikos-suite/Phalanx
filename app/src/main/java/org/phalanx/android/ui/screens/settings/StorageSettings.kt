@@ -90,12 +90,10 @@ internal fun StorageSettings(snackbar: SnackbarHostState, viewModel: StorageView
         }
     }
     SegmentedSection(stringResource(R.string.storage_free_up)) {
+        val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         AnimatedContent(
             targetState = state.clearing,
-            transitionSpec = {
-                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) togetherWith
-                    fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec())
-            },
+            transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
             label = "clearing"
         ) { clearing ->
             if (clearing) {
