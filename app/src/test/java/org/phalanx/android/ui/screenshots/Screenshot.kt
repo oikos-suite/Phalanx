@@ -3,10 +3,10 @@ package org.phalanx.android.ui.screenshots
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.util.Locale
 import org.phalanx.android.ui.theme.PhalanxTheme
-import org.robolectric.annotation.RobolectricDeviceQualifiers
 
 /**
  * Renders [content] in the app's theme and saves it as `build/outputs/roborazzi/[name].png`. The
