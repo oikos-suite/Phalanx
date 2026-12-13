@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -43,9 +44,47 @@ fun SettingsCategoryScreen(
             viewModel.dismissFailure()
         }
     }
+    SettingsCategoryFrame(category, snackbar, onBack) {
+        if (category == SettingsCategory.Security) {
+            SecuritySettings(onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
+            return@SettingsCategoryFrame
+        }
+        if (category == SettingsCategory.Notifications) {
+            NotificationSettings()
+            return@SettingsCategoryFrame
+        }
+        if (category == SettingsCategory.Storage) {
+            StorageSettings(snackbar)
+            return@SettingsCategoryFrame
+        }
+        val current = settings ?: return@SettingsCategoryFrame
+        when (category) {
+            SettingsCategory.Appearance -> AppearanceSettings(current, viewModel)
+            SettingsCategory.Conversations -> ConversationSettings(current, viewModel)
+            SettingsCategory.Media -> MediaSettings(current, viewModel)
+            SettingsCategory.Privacy -> {
+                PrivacySettings(current, viewModel)
+                MessageHistorySection(current, viewModel, onOpenDeletedMessages)
+                BlockedUsersSection(blocked, viewModel::unblock)
+            }
+            SettingsCategory.Ai -> AiSettings(current, viewModel)
+            SettingsCategory.About -> AboutSettings()
+            SettingsCategory.Security, SettingsCategory.Notifications, SettingsCategory.Storage -> Unit
+        }
+    }
+}
+
+/** A category's bar, glow and scrolling column, around the [content] of its settings. */
+@Composable
+internal fun SettingsCategoryFrame(
+    category: SettingsCategory,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
+        modifier = Modifier.screenGround(scrollBehavior, toneOf(category)),
         containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
@@ -63,32 +102,7 @@ fun SettingsCategoryScreen(
                 .padding(padding)
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
         ) {
-            if (category == SettingsCategory.Security) {
-                SecuritySettings(onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
-                return@Column
-            }
-            if (category == SettingsCategory.Notifications) {
-                NotificationSettings()
-                return@Column
-            }
-            if (category == SettingsCategory.Storage) {
-                StorageSettings(snackbar)
-                return@Column
-            }
-            val current = settings ?: return@Column
-            when (category) {
-                SettingsCategory.Appearance -> AppearanceSettings(current, viewModel)
-                SettingsCategory.Conversations -> ConversationSettings(current, viewModel)
-                SettingsCategory.Media -> MediaSettings(current, viewModel)
-                SettingsCategory.Privacy -> {
-                    PrivacySettings(current, viewModel)
-                    MessageHistorySection(current, viewModel, onOpenDeletedMessages)
-                    BlockedUsersSection(blocked, viewModel::unblock)
-                }
-                SettingsCategory.Ai -> AiSettings(current, viewModel)
-                SettingsCategory.About -> AboutSettings()
-                SettingsCategory.Security, SettingsCategory.Notifications, SettingsCategory.Storage -> Unit
-            }
+            content()
         }
     }
 }
