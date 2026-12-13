@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.util.Locale
 import org.phalanx.android.ui.theme.PhalanxTheme
+import org.robolectric.annotation.RobolectricDeviceQualifiers
 
 /**
  * Renders [content] in the app's theme and saves it as `build/outputs/roborazzi/[name].png`. The
@@ -12,10 +14,15 @@ import org.phalanx.android.ui.theme.PhalanxTheme
  * on every machine.
  */
 internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
+    // Times and dates follow the same French locale as the strings.
+    Locale.setDefault(Locale.FRANCE)
     setContent {
         PhalanxTheme(dynamicColor = false, darkTheme = dark, content = content)
     }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
 }
+
+/** A Pixel 7 in French, the language the app is written for first. */
+internal const val PHONE = "fr-rFR-" + RobolectricDeviceQualifiers.Pixel7
 
 private const val OUTPUT = "build/outputs/roborazzi"

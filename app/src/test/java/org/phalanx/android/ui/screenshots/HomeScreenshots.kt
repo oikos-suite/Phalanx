@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The home screen as RoomListScreen lays it out, fed sample chats instead of the view models. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = Application::class, qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(application = Application::class, qualifiers = PHONE)
 class HomeScreenshots {
     @get:Rule
     val compose = createComposeRule()
