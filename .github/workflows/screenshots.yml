@@ -1,0 +1,51 @@
+name: Screenshots
+
+# Renders the screens with Roborazzi (Robolectric's native graphics), as Compose draws them, and
+# keeps the PNGs as an artifact of the run. No native code is built: the screens need none.
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Record Screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # The app declares an NDK version, which Gradle resolves while configuring the project.
+      - name: Install the NDK
+        run: .github/scripts/install-ndk.sh
+
+      - name: Record
+        run: |
+          ./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true \
+            --tests 'org.phalanx.android.ui.screenshots.*'
+
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/build/outputs/roborazzi/
+          if-no-files-found: warn

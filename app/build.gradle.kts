@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.kover)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.roborazzi)
 }
 
 // Release signing is read from local.properties (never committed). Absent -> unsigned release.
@@ -220,6 +221,14 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Registers the empty activity a compose test rule hosts its content in.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 // Coverage ratchet: the floor sits just under today's line coverage, so it can only be raised.

@@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +30,9 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.LinkReason
 import org.phalanx.android.data.model.LinkSuggestion
 import org.phalanx.android.data.model.Person
+import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.screenGround
 
 /**
  * People whose chats on several networks the user linked, each chat opening its room, and the
@@ -49,9 +50,10 @@ fun PeopleScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: Pe
             viewModel.dismissFailure()
         }
     }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.people_title),
