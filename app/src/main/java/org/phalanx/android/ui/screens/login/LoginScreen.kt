@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +52,12 @@ import org.phalanx.android.ui.theme.Symbols
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LoginLayout(state, remember(viewModel) { viewModel.actions() })
+}
+
+/** The welcome, then the server or the credentials step, from what [LoginScreen] collects. */
+@Composable
+internal fun LoginLayout(state: LoginUiState, actions: LoginActions) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         LoginBackdrop()
         Column(
@@ -80,8 +87,8 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
             ) { step ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (step) {
-                        LoginStep.Server -> ServerStep(state, viewModel)
-                        LoginStep.Credentials -> CredentialsStep(state, viewModel)
+                        LoginStep.Server -> ServerStep(state, actions)
+                        LoginStep.Credentials -> CredentialsStep(state, actions)
                     }
                 }
             }
@@ -97,7 +104,7 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun ServerStep(state: LoginUiState, viewModel: LoginViewModel) {
+private fun ServerStep(state: LoginUiState, actions: LoginActions) {
     Text(
         stringResource(R.string.login_server_label),
         style = MaterialTheme.typography.bodyMedium,
@@ -106,7 +113,7 @@ private fun ServerStep(state: LoginUiState, viewModel: LoginViewModel) {
     )
     LoginField(
         value = state.server,
-        onValueChange = viewModel::onServerChange,
+        onValueChange = actions.onServerChange,
         icon = Symbols.Dns,
         placeholder = R.string.login_server_placeholder,
         isError = state.failure != null,
@@ -115,25 +122,25 @@ private fun ServerStep(state: LoginUiState, viewModel: LoginViewModel) {
             imeAction = ImeAction.Go,
             autoCorrectEnabled = false
         ),
-        keyboardActions = KeyboardActions(onGo = { viewModel.continueWithServer() })
+        keyboardActions = KeyboardActions(onGo = { actions.continueWithServer() })
     )
     Text(
         stringResource(R.string.login_server_supporting),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    PillButton(R.string.login_continue, state.canContinue, state.busy, viewModel::continueWithServer)
+    PillButton(R.string.login_continue, state.canContinue, state.busy, actions.continueWithServer)
 }
 
 @Composable
-private fun CredentialsStep(state: LoginUiState, viewModel: LoginViewModel) {
-    if (state.methods.oidc) BrowserSignIn(state, viewModel)
+private fun CredentialsStep(state: LoginUiState, actions: LoginActions) {
+    if (state.methods.oidc) BrowserSignIn(state, actions)
     if (state.methods.password) {
         if (state.methods.oidc) OrDivider(R.string.login_or_password)
-        PasswordFields(state, viewModel)
+        PasswordFields(state, actions)
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        TextButton(onClick = viewModel::changeServer, enabled = !state.busy) {
+        TextButton(onClick = actions.changeServer, enabled = !state.busy) {
             Text(stringResource(R.string.login_back))
         }
     }
@@ -141,15 +148,15 @@ private fun CredentialsStep(state: LoginUiState, viewModel: LoginViewModel) {
 
 /** The server's own sign-in page (OAuth), opened in a Custom Tab so this app never sees the password. */
 @Composable
-private fun BrowserSignIn(state: LoginUiState, viewModel: LoginViewModel) {
+private fun BrowserSignIn(state: LoginUiState, actions: LoginActions) {
     val context = LocalContext.current
     LaunchedEffect(state.browserUrl) {
         val url = state.browserUrl ?: return@LaunchedEffect
         try {
             CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, url.toUri())
-            viewModel.onBrowserOpened()
+            actions.onBrowserOpened()
         } catch (_: ActivityNotFoundException) {
-            viewModel.onBrowserUnavailable()
+            actions.onBrowserUnavailable()
         }
     }
     if (state.awaitingBrowser) {
@@ -159,7 +166,7 @@ private fun BrowserSignIn(state: LoginUiState, viewModel: LoginViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         OutlinedButton(
-            onClick = viewModel::cancelBrowser,
+            onClick = actions.cancelBrowser,
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth().height(56.dp)
         ) {
@@ -174,17 +181,17 @@ private fun BrowserSignIn(state: LoginUiState, viewModel: LoginViewModel) {
             R.string.login_oidc_continue,
             state.canUseBrowser,
             state.busy,
-            viewModel::signInWithBrowser,
+            actions.signInWithBrowser,
             icon = Symbols.OpenInNew
         )
     }
 }
 
 @Composable
-private fun PasswordFields(state: LoginUiState, viewModel: LoginViewModel) {
+private fun PasswordFields(state: LoginUiState, actions: LoginActions) {
     LoginField(
         value = state.username,
-        onValueChange = viewModel::onUsernameChange,
+        onValueChange = actions.onUsernameChange,
         icon = Symbols.AlternateEmail,
         placeholder = R.string.login_username,
         isError = state.failure != null,
@@ -196,7 +203,7 @@ private fun PasswordFields(state: LoginUiState, viewModel: LoginViewModel) {
     )
     LoginField(
         value = state.password,
-        onValueChange = viewModel::onPasswordChange,
+        onValueChange = actions.onPasswordChange,
         icon = Symbols.Lock,
         placeholder = R.string.login_password,
         isError = state.failure != null,
@@ -206,8 +213,8 @@ private fun PasswordFields(state: LoginUiState, viewModel: LoginViewModel) {
             imeAction = ImeAction.Go,
             autoCorrectEnabled = false
         ),
-        keyboardActions = KeyboardActions(onGo = { viewModel.signIn() })
+        keyboardActions = KeyboardActions(onGo = { actions.signIn() })
     )
     // Tonal when the browser route is offered too, so only one action reads as primary.
-    PillButton(R.string.login_sign_in, state.canSignIn, state.busy, viewModel::signIn, tonal = state.methods.oidc)
+    PillButton(R.string.login_sign_in, state.canSignIn, state.busy, actions.signIn, tonal = state.methods.oidc)
 }
