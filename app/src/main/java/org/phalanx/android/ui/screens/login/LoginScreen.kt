@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +46,7 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.theme.Symbols
 
 @Composable
@@ -58,8 +58,7 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
 /** The welcome, then the server or the credentials step, from what [LoginScreen] collects. */
 @Composable
 internal fun LoginLayout(state: LoginUiState, actions: LoginActions) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        LoginBackdrop()
+    Box(Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
