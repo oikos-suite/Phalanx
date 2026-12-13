@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.account
 
 import androidx.compose.runtime.Immutable
+import org.phalanx.android.data.repository.AccountPage
 
 /** What the account page can ask for, handed down from [AccountScreen] to [AccountLayout]. */
 @Immutable
