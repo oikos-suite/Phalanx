@@ -9,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.Bookmark
+import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.data.model.BridgeHealth
 import org.phalanx.android.data.model.BridgeNetwork
 import org.phalanx.android.data.model.BridgeStatus
@@ -92,7 +93,7 @@ class ListScreenshots {
         val tom = rooms.first { it.id == "!tom" }
         val state = PeopleState(
             suggestions = listOf(LinkSuggestion(lea, lea.copy(id = "!lea-wa"), LinkReason.SamePhone)),
-            people = listOf(Person("Tom Rivière", listOf(tom, tom.copy(id = "!tom-sig"))))
+            people = listOf(Person("Tom Rivière", listOf(tom, tom.copy(id = "!tom-sig", bridge = Bridge.Signal))))
         )
         PeopleLayout(state, remember { SnackbarHostState() }, {}, {}, {}, {}, {})
     }
