@@ -1,0 +1,95 @@
+package org.phalanx.android.ui.screenshots
+
+import android.app.Application
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.junit4.createComposeRule
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.phalanx.android.ui.components.screenGlow
+import org.phalanx.android.ui.screens.room.ComposerActions
+import org.phalanx.android.ui.screens.room.ComposerState
+import org.phalanx.android.ui.screens.room.InputRow
+import org.phalanx.android.ui.screens.room.LocalRoomTint
+import org.phalanx.android.ui.screens.room.MessageActions
+import org.phalanx.android.ui.screens.room.RoomTopBar
+import org.phalanx.android.ui.screens.room.RoomUiState
+import org.phalanx.android.ui.screens.room.SummaryMarks
+import org.phalanx.android.ui.screens.room.TimelineList
+import org.phalanx.android.ui.theme.avatarTone
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = Application::class, qualifiers = PHONE)
+class RoomScreenshots {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun conversation() = compose.shoot("05_conversation") { Conversation() }
+
+    @Test
+    fun conversationLight() = compose.shoot("05_conversation_clair", dark = false) { Conversation() }
+}
+
+/** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
+@Composable
+private fun Conversation() {
+    val room = SampleRooms.rooms[1]
+    val tint = avatarTone(room.name)
+    val state = RoomUiState.Ready(room.name, isDirect = false, entries = SampleChat.entries, canLoadOlder = false)
+    CompositionLocalProvider(LocalRoomTint provides tint) {
+        Scaffold(
+            modifier = Modifier.screenGlow(tint),
+            containerColor = Color.Transparent,
+            topBar = {
+                RoomTopBar(room, null, onBack = {}, onOpenDetails = {}, onSummarize = {}, onSearch = {})
+            },
+            bottomBar = {
+                InputRow(ComposerState(), composerActions, enterToSend = false)
+            }
+        ) { padding ->
+            TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}
+        }
+    }
+}
+
+private val messageActions = MessageActions(
+    onOpenMedia = {},
+    onOpenFile = { _, _, _ -> },
+    resolveFile = { _, _, _ -> null },
+    onToggleReaction = { _, _ -> },
+    onVote = { _, _ -> },
+    onShowReactors = { _, _ -> },
+    onReply = {},
+    onRetry = {},
+    onLongPress = {},
+    onOpenProfile = {},
+    onJumpTo = {}
+)
+
+private val composerActions = ComposerActions(
+    onDraftChange = {},
+    onPickSuggestion = {},
+    onPickEmote = {},
+    onSend = {},
+    onSendMix = {},
+    onCancelMode = {},
+    onAttach = {},
+    onRemoveAttachment = {},
+    onEditAttachment = {},
+    onRecord = {},
+    onCancelRecording = {},
+    onSendRecording = {},
+    onDictateRecording = {},
+    onSchedule = {},
+    onSendScheduledNow = {},
+    onCancelScheduled = {}
+)

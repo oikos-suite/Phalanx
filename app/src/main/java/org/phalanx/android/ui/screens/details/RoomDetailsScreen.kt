@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.details
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,13 +46,13 @@ import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.PhalanxSnackbarHost
 import org.phalanx.android.ui.components.ScrollHairline
 import org.phalanx.android.ui.components.SegmentedSection
+import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.room.ChatThemeViewModel
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
 import org.phalanx.android.ui.screens.room.chatTint
 import org.phalanx.android.ui.screens.room.rememberRoomTint
-import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
 
 /** Everything about one conversation: who and what it is, pinned messages, shared media and files. */
@@ -109,7 +108,7 @@ fun RoomDetailsScreen(
     val chatTheme by hiltViewModel<ChatThemeViewModel>().theme.collectAsStateWithLifecycle()
     val tint = chatTint(avatarTint, chatTheme)
     Scaffold(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
+        modifier = Modifier.screenGlow(tint),
         containerColor = Color.Transparent,
         topBar = {
             Column {

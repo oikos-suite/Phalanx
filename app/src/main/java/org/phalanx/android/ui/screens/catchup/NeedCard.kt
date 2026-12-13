@@ -47,6 +47,7 @@ import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.PromiseTone
 import org.phalanx.android.ui.theme.QuestionTone
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /**
  * One thing waiting on the user, as a card of its own: a tag saying what kind, the chat and what
@@ -98,7 +99,12 @@ internal fun NeedCard(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MatrixAvatar(name = need.card.room.name, media = need.card.room.avatar, size = 40.dp)
+                MatrixAvatar(
+                    name = need.card.room.name,
+                    media = need.card.room.avatar,
+                    size = 40.dp,
+                    shape = faceShape(need.card.room.isDirect)
+                )
                 Column(Modifier.weight(1f)) {
                     Text(
                         need.card.room.name,

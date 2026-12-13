@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +33,7 @@ import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.TimelinePlaceholder
 import org.phalanx.android.ui.components.TopNoticeHost
+import org.phalanx.android.ui.components.screenGlow
 
 @Composable
 fun RoomScreen(
@@ -132,7 +132,7 @@ fun RoomScreen(
     val tint = chatTint(rememberRoomTint(header?.avatar, header?.name ?: ready?.title.orEmpty()), chatTheme)
     CompositionLocalProvider(LocalRoomTint provides tint, LocalChatTheme provides chatTheme) {
         Scaffold(
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(tint),
+            modifier = Modifier.screenGlow(tint),
             containerColor = Color.Transparent,
             topBar = {
                 RoomTopBar(

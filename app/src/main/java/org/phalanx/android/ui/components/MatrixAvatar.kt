@@ -16,8 +16,8 @@ import coil3.compose.AsyncImage
 import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.ui.theme.AvatarInk
-import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.theme.faceShape
 
 /**
  * A server avatar laid over the name's initial: the initial shows while the image loads, and stays
@@ -29,7 +29,8 @@ internal fun MatrixAvatar(
     media: MediaRef?,
     size: Dp,
     modifier: Modifier = Modifier,
-    shape: Shape = AvatarShape,
+    /** A person's cookie by default; a group passes [faceShape] with its own kind. */
+    shape: Shape = faceShape(isDirect = true),
     container: Color = avatarTone(name),
     content: Color = AvatarInk,
     textStyle: TextStyle = MaterialTheme.typography.titleSmall

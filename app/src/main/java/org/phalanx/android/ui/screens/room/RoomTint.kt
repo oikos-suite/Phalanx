@@ -8,10 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import coil3.SingletonImageLoader
@@ -63,21 +59,6 @@ internal fun rememberRoomTint(avatar: MediaRef?, name: String): Color {
     val target = read?.let { Color(it) } ?: avatarTone(name)
     val tint by animateColorAsState(target, MaterialTheme.motionScheme.slowEffectsSpec())
     return tint
-}
-
-/**
- * A soft wash of [tint] spilling down from the top corner, behind everything else, so a chat
- * carries its avatar's colour the way a playlist carries its cover's. Drawn once per frame the
- * screen is drawn anyway; nothing animates on its own.
- */
-internal fun Modifier.roomTint(tint: Color): Modifier = drawBehind {
-    drawRect(
-        Brush.radialGradient(
-            colors = listOf(tint.copy(alpha = WASH_ALPHA), Color.Transparent),
-            center = Offset(size.width * WASH_CENTRE_X, 0f),
-            radius = size.width * WASH_REACH
-        )
-    )
 }
 
 /**
@@ -138,9 +119,6 @@ private fun hueOf(r: Float, g: Float, b: Float, max: Float, min: Float): Float {
 private const val SAMPLE_PX = 32
 private const val TINT_CACHE_SIZE = 32
 private const val LOAD_FACTOR = 0.75f
-private const val WASH_ALPHA = 0.22f
-private const val WASH_CENTRE_X = 0.3f
-private const val WASH_REACH = 1.1f
 private const val HUE_BUCKETS = 12
 private const val FULL_HUE = 360f
 private const val SIXTHS = 6f

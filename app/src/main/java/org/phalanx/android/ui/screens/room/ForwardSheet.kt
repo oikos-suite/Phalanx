@@ -35,6 +35,7 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /** Picks the conversation a message is forwarded to; [rooms] null while the list loads. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,7 +75,9 @@ internal fun ForwardSheet(
                 items(shown, key = { it.id }) { room ->
                     ListItem(
                         headlineContent = { Text(room.name, maxLines = 1) },
-                        leadingContent = { MatrixAvatar(room.name, room.avatar, 40.dp) },
+                        leadingContent = {
+                            MatrixAvatar(room.name, room.avatar, 40.dp, shape = faceShape(room.isDirect))
+                        },
                         colors = ListItemDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                         ),
