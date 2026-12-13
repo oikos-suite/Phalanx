@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screenshots
 
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +13,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = Application::class, qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(application = Application::class, qualifiers = PHONE)
 class SettingsScreenshots {
     @get:Rule
     val compose = createComposeRule()
