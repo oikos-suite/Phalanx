@@ -52,6 +52,15 @@ import org.phalanx.android.ui.theme.Symbols
 @Composable
 fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    DevicesLayout(state, onBack, onRemove = viewModel::askRemove, onRetry = viewModel::load)
+    state.removing?.let { device ->
+        RemoveDialog(device, state, viewModel::onPassword, viewModel::remove, viewModel::dismissRemove)
+    }
+}
+
+/** This device and the account's other sessions, from what [DevicesScreen] collects. */
+@Composable
+internal fun DevicesLayout(state: DevicesUiState, onBack: () -> Unit, onRemove: (Device) -> Unit, onRetry: () -> Unit) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.screenGround(scrollBehavior),
@@ -66,20 +75,17 @@ fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewMode
     ) { padding ->
         val devices = state.devices
         when {
-            devices != null -> DeviceList(devices, padding, viewModel::askRemove)
+            devices != null -> DeviceList(devices, padding, onRemove)
             state.loadFailed -> Column(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(stringResource(R.string.devices_load_failed), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = viewModel::load) { Text(stringResource(R.string.devices_retry)) }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.devices_retry)) }
             }
             else -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) { LoadingIndicator() }
         }
-    }
-    state.removing?.let { device ->
-        RemoveDialog(device, state, viewModel::onPassword, viewModel::remove, viewModel::dismissRemove)
     }
 }
 

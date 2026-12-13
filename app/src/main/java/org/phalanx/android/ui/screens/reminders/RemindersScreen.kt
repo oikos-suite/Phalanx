@@ -49,19 +49,29 @@ fun RemindersScreen(
     viewModel: RemindersViewModel = hiltViewModel()
 ) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val motion = MaterialTheme.motionScheme
-    val intro = rememberIntro()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val cancelled = stringResource(R.string.reminders_cancelled)
     val undo = stringResource(R.string.undo)
-
-    // Cancelling can be taken back for as long as the note shows.
-    fun cancel(reminder: Reminder) {
+    RemindersLayout(reminders, snackbar, onBack, onOpenMessage) { reminder ->
+        // Cancelling can be taken back for as long as the note shows.
         viewModel.cancel(reminder.id)
         scope.launch { snackbar.showUndo(cancelled, undo) { viewModel.restore(reminder) } }
     }
+}
+
+/** The reminders, grouped by day, from what [RemindersScreen] collects. */
+@Composable
+internal fun RemindersLayout(
+    reminders: List<Reminder>,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+    onOpenMessage: (roomId: String, eventId: String) -> Unit,
+    cancel: (Reminder) -> Unit
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val motion = MaterialTheme.motionScheme
+    val intro = rememberIntro()
     Scaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,

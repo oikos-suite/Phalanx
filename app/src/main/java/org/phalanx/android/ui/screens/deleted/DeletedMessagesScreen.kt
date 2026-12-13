@@ -45,6 +45,12 @@ import org.phalanx.android.ui.theme.Symbols
 @Composable
 fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewModel = hiltViewModel()) {
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    DeletedMessagesLayout(deleted, onBack, onClear = viewModel::clear)
+}
+
+/** The messages others deleted, as this device kept them, from what [DeletedMessagesScreen] collects. */
+@Composable
+internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> Unit, onClear: () -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val motion = MaterialTheme.motionScheme
@@ -115,7 +121,7 @@ fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewMode
     if (confirming) {
         ClearDialog(
             onConfirm = {
-                viewModel.clear()
+                onClear()
                 confirming = false
             },
             onDismiss = { confirming = false }

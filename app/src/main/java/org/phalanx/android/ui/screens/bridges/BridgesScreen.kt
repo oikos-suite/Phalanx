@@ -62,6 +62,20 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     val health by viewModel.health.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.open.collect(onOpenRoom) }
+    BridgesLayout(statuses, connecting, failed, health, onBack, onOpenRoom, onConnect = viewModel::connect)
+}
+
+/** One row per network, from what [BridgesScreen] collects; [statuses] null while they load. */
+@Composable
+internal fun BridgesLayout(
+    statuses: List<BridgeStatus>?,
+    connecting: BridgeNetwork?,
+    failed: Boolean,
+    health: Map<BridgeNetwork, BridgeHealth>,
+    onBack: () -> Unit,
+    onOpenRoom: (String) -> Unit,
+    onConnect: (BridgeStatus.Available) -> Unit
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.screenGround(scrollBehavior),
@@ -104,7 +118,7 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
                     health[status.network] ?: BridgeHealth.Unknown,
                     segmentedShape(index, list.size),
                     connecting,
-                    viewModel::connect,
+                    onConnect,
                     onOpenRoom,
                     Modifier.listEntrance(index, intro)
                 )
