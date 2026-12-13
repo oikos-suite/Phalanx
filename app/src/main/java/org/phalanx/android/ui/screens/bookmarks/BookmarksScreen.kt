@@ -42,6 +42,18 @@ fun BookmarksScreen(
 ) {
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
+    BookmarksLayout(bookmarks, failed, onBack, onOpenMessage, onRemove = viewModel::remove)
+}
+
+/** The saved messages from what [BookmarksScreen] collects; [failed] when they could not sync. */
+@Composable
+internal fun BookmarksLayout(
+    bookmarks: List<Bookmark>,
+    failed: Boolean,
+    onBack: () -> Unit,
+    onOpenMessage: (roomId: String, eventId: String) -> Unit,
+    onRemove: (eventId: String) -> Unit
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
@@ -94,7 +106,7 @@ fun BookmarksScreen(
                     meta = listOf(bookmark.senderName, savedAt(bookmark)).filter { it.isNotBlank() }
                         .joinToString(" ${stringResource(R.string.dot_separator)} "),
                     action = {
-                        IconButton(onClick = { viewModel.remove(bookmark.eventId) }) {
+                        IconButton(onClick = { onRemove(bookmark.eventId) }) {
                             Icon(
                                 Symbols.Star,
                                 contentDescription = stringResource(R.string.bookmarks_remove),

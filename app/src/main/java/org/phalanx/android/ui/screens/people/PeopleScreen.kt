@@ -50,6 +50,20 @@ fun PeopleScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: Pe
             viewModel.dismissFailure()
         }
     }
+    PeopleLayout(state, snackbar, onBack, onOpenRoom, viewModel::link, viewModel::dismiss, viewModel::unlink)
+}
+
+/** Suggested links, then the people already linked, from what [PeopleScreen] collects. */
+@Composable
+internal fun PeopleLayout(
+    state: PeopleState?,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+    onOpenRoom: (String) -> Unit,
+    onLink: (LinkSuggestion) -> Unit,
+    onDismiss: (LinkSuggestion) -> Unit,
+    onUnlink: (Person) -> Unit
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.screenGround(scrollBehavior),
@@ -77,8 +91,8 @@ fun PeopleScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: Pe
             if (current.suggestions.isEmpty() && current.people.isEmpty()) {
                 item(key = "empty") { Muted(stringResource(R.string.people_empty)) }
             }
-            suggestions(current.suggestions, viewModel::link, viewModel::dismiss)
-            people(current.people, onOpenRoom, viewModel::unlink)
+            suggestions(current.suggestions, onLink, onDismiss)
+            people(current.people, onOpenRoom, onUnlink)
         }
     }
 }
