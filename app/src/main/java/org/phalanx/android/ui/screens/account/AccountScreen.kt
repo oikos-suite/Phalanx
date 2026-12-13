@@ -3,7 +3,6 @@ package org.phalanx.android.ui.screens.account
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,9 +38,9 @@ import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.ScrollHairline
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
+import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
-import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.avatarTone
 
@@ -63,11 +62,11 @@ fun AccountScreen(
     // The face's own colour washes down behind it, as a chat's does behind its title.
     val wash = profile?.let { avatarTone(it.label) } ?: MaterialTheme.colorScheme.primary
     Scaffold(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash),
+        modifier = Modifier.screenGlow(wash),
         containerColor = Color.Transparent,
         topBar = {
             // The bar paints the same ground and wash, so the page scrolls under it, not through it.
-            Column(Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash)) {
+            Column(Modifier.screenGlow(wash)) {
                 TopAppBar(
                     title = {
                         Text(
