@@ -7,7 +7,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.data.repository.AccountDetails
 import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.screens.account.AccountActions
+import org.phalanx.android.ui.screens.account.AccountLayout
+import org.phalanx.android.ui.screens.account.AccountUiState
 import org.phalanx.android.ui.screens.settings.AboutSettings
 import org.phalanx.android.ui.screens.settings.SettingsCategory
 import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
@@ -38,5 +42,12 @@ class SettingsScreenshots {
     @Test
     fun about() = compose.shoot("21_a_propos") {
         SettingsCategoryFrame(SettingsCategory.About, remember { SnackbarHostState() }, onBack = {}) { AboutSettings() }
+    }
+
+    @Test
+    fun account() = compose.shoot("22_compte") {
+        val details = AccountDetails("PHALANXPIXEL", "exemple.org", managedByProvider = false, canDeactivate = true)
+        val actions = AccountActions({}, {}, {}, {}, {}, {}, {}, {}, {})
+        AccountLayout(AccountUiState(details), profile, null, onBack = {}, onOpenDevices = {}, actions = actions)
     }
 }
