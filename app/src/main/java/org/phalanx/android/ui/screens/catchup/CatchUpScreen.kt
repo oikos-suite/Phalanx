@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -24,7 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,11 +38,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.PhalanxSnackbarHost
-import org.phalanx.android.ui.components.ScrollHairline
+import org.phalanx.android.ui.components.ScreenContainer
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.riseIn
-import org.phalanx.android.ui.components.scrolledPastTop
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.components.stagger
@@ -63,24 +61,59 @@ fun CatchUpScreen(
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val inCloud by viewModel.inCloud.collectAsStateWithLifecycle()
-    // By "room kind": where each need's reminder stands.
-    var reminding by remember { mutableStateOf(mapOf<String, Reminding>()) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val list = rememberLazyListState()
     val doneLabel = stringResource(R.string.catch_up_marked_done)
     val undoLabel = stringResource(R.string.undo)
-    val failedLabel = stringResource(R.string.remind_failed)
-    Scaffold(
-        topBar = {
-            Column {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.catch_up_title)) },
-                    navigationIcon = { BackButton(onBack) },
-                    actions = { WhereItRuns(inCloud) }
-                )
-                ScrollHairline(list.scrolledPastTop())
+    CatchUpLayout(
+        cards = cards,
+        inCloud = inCloud,
+        snackbar = snackbar,
+        onBack = onBack,
+        onOpenRoom = onOpenRoom,
+        onRemind = viewModel::remind,
+        onCancelReminder = viewModel::cancelReminder,
+        onDone = { need ->
+            viewModel.markDone(need.card.room.id, need.kind)
+            scope.launch {
+                snackbar.showUndo(doneLabel, undoLabel) { viewModel.undoDone(need.card.room.id, need.kind, need.text) }
             }
+        },
+        onMarkRead = viewModel::markRead,
+        onMore = viewModel::more
+    )
+}
+
+/** What needs an answer, then what happened, from what [CatchUpScreen] collects. */
+@Composable
+internal fun CatchUpLayout(
+    cards: List<CatchUpCard>,
+    inCloud: Boolean,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+    onOpenRoom: (String) -> Unit,
+    onRemind: (card: CatchUpCard, kind: NeedKind, atMillis: Long, onDone: (String?) -> Unit) -> Unit,
+    onCancelReminder: (String) -> Unit,
+    onDone: (Need) -> Unit,
+    onMarkRead: (roomId: String, read: Boolean) -> Unit,
+    onMore: () -> Unit
+) {
+    // By "room kind": where each need's reminder stands.
+    var reminding by remember { mutableStateOf(mapOf<String, Reminding>()) }
+    val scope = rememberCoroutineScope()
+    val failedLabel = stringResource(R.string.remind_failed)
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        // The summaries are the assistant's work: the glow takes the tertiary accent it wears elsewhere.
+        modifier = Modifier.screenGround(scrollBehavior, MaterialTheme.colorScheme.tertiary),
+        containerColor = ScreenContainer,
+        topBar = {
+            ScreenTopBar(
+                title = stringResource(R.string.catch_up_title),
+                onBack = onBack,
+                scrollBehavior = scrollBehavior,
+                actions = { WhereItRuns(inCloud) }
+            )
         },
         snackbarHost = { PhalanxSnackbarHost(snackbar) }
     ) { padding ->
@@ -92,7 +125,6 @@ fun CatchUpScreen(
         }
         val needs = needsOf(cards)
         LazyColumn(
-            state = list,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -118,23 +150,16 @@ fun CatchUpScreen(
                     onRemind = { reminding = reminding + (key to it) },
                     onPick = { at ->
                         reminding = reminding + (key to Reminding.Set(null))
-                        viewModel.remind(need.card, need.kind, at) { id ->
+                        onRemind(need.card, need.kind, at) { id ->
                             reminding = reminding + (key to if (id != null) Reminding.Set(id) else Reminding.Idle)
                             if (id == null) scope.launch { snackbar.showReport(failedLabel) }
                         }
                     },
                     onUndoReminder = {
-                        (reminding[key] as? Reminding.Set)?.reminderId?.let(viewModel::cancelReminder)
+                        (reminding[key] as? Reminding.Set)?.reminderId?.let(onCancelReminder)
                         reminding = reminding + (key to Reminding.Idle)
                     },
-                    onDone = {
-                        viewModel.markDone(need.card.room.id, need.kind)
-                        scope.launch {
-                            snackbar.showUndo(doneLabel, undoLabel) {
-                                viewModel.undoDone(need.card.room.id, need.kind, need.text)
-                            }
-                        }
-                    },
+                    onDone = { onDone(need) },
                     modifier = Modifier
                         .animateItem(
                             fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
@@ -151,7 +176,7 @@ fun CatchUpScreen(
                 HappenedCard(
                     card = card,
                     onOpen = { onOpenRoom(card.room.id) },
-                    onMarkRead = { viewModel.markRead(card.room.id, it) },
+                    onMarkRead = { onMarkRead(card.room.id, it) },
                     modifier = Modifier.riseIn(
                         stagger(needs.size + index, CARD_FIRST, CARD_STEP),
                         CardRise,
@@ -166,7 +191,7 @@ fun CatchUpScreen(
                     exit = shrinkVertically(motion.defaultEffectsSpec()) + fadeOut(motion.fastEffectsSpec())
                 ) {
                     FilledTonalButton(
-                        onClick = viewModel::more,
+                        onClick = onMore,
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp)
                     ) { Text(stringResource(R.string.catch_up_more)) }
                 }
