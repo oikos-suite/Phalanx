@@ -1,11 +1,16 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.screens.settings.AboutSettings
+import org.phalanx.android.ui.screens.settings.SettingsCategory
+import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
 import org.phalanx.android.ui.screens.settings.SettingsLayout
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -28,5 +33,10 @@ class SettingsScreenshots {
     @Test
     fun settingsLight() = compose.shoot("20_parametres_clair", dark = false) {
         SettingsLayout(profile, null, onBack = {}, onOpenAccount = {}, onOpenBridges = {}, onOpenCategory = {})
+    }
+
+    @Test
+    fun about() = compose.shoot("21_a_propos") {
+        SettingsCategoryFrame(SettingsCategory.About, remember { SnackbarHostState() }, onBack = {}) { AboutSettings() }
     }
 }
