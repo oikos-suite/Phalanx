@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -19,8 +20,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
+import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** The loaded rooms under their filter row, each sliding into place as the list changes. */
@@ -187,6 +190,8 @@ private fun RoomListBody(
                         fadeOutSpec = motion.defaultEffectsSpec()
                     )
                     .listEntrance(index, intro)
+                    .padding(start = 14.dp, end = 14.dp, bottom = SegmentGap)
+                    .clip(segmentedShape(index, listed.size, RowOuterCorner, RowInnerCorner))
             ) {
                 RoomRow(
                     room,
@@ -208,6 +213,10 @@ private fun RoomListBody(
 }
 
 private const val ROOM_ROW = 0
+
+// The chats are one card cut into strips, as M3 Expressive groups a list.
+private val RowOuterCorner = 28.dp
+private val RowInnerCorner = 8.dp
 private const val FILTERS_KEY = "filters"
 private const val RAIL_KEY = "favourites_rail"
 private const val FOCUS_KEY = "focus_deck"
