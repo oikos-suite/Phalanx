@@ -16,12 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
@@ -56,7 +58,19 @@ internal fun LockScreen(onAuthenticating: () -> Unit, onResult: (Boolean) -> Uni
     // Back leaves the app, as from its first screen, instead of reaching the screens underneath.
     val activity = LocalActivity.current
     BackHandler { activity?.moveTaskToBack(true) }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+    LockLayout(offersCode, check, onUnlock = ask, onSubmit = viewModel::submit, onEdited = viewModel::edited)
+}
+
+/** The lock, the unlock button and, when one is set, the code keypad, from what [LockScreen] collects. */
+@Composable
+internal fun LockLayout(
+    offersCode: Boolean,
+    check: CodeCheck,
+    onUnlock: () -> Unit,
+    onSubmit: (String) -> Unit,
+    onEdited: () -> Unit
+) {
+    Box(Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -77,16 +91,16 @@ internal fun LockScreen(onAuthenticating: () -> Unit, onResult: (Boolean) -> Uni
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Button(onClick = ask) {
+            Button(onClick = onUnlock) {
                 Icon(Symbols.Fingerprint, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.lock_unlock))
             }
-            if (offersCode) CodeEntry(check, viewModel::submit, viewModel::edited)
+            if (offersCode) CodeEntry(check, onSubmit, onEdited)
         }
     }
 }
 
-/** The lock on a squircle that breathes: it swells, turns a little and softens, then settles. */
+/** The lock on a cookie that breathes: it swells and turns a little, then settles. */
 @Composable
 private fun LockMark() {
     val breath = if (LocalReducedMotion.current) {
@@ -101,7 +115,7 @@ private fun LockMark() {
         value
     }
     Surface(
-        shape = RoundedCornerShape(percent = REST_ROUND + ((SOFT_ROUND - REST_ROUND) * breath).toInt()),
+        shape = MaterialShapes.Cookie9Sided.toShape(),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier.graphicsLayer {
@@ -117,7 +131,5 @@ private fun LockMark() {
 }
 
 private const val BREATH_MILLIS = 2000
-private const val REST_ROUND = 40
-private const val SOFT_ROUND = 46
 private const val GROW = 0.06f
 private const val TURN = 10f
