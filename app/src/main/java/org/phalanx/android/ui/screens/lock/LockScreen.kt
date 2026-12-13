@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,7 +71,11 @@ internal fun LockLayout(
     onSubmit: (String) -> Unit,
     onEdited: () -> Unit
 ) {
-    Box(Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary)) {
+    Surface(
+        modifier = Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
