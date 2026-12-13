@@ -4,8 +4,11 @@ import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -15,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.core.ai.CatchUp
 import org.phalanx.android.data.model.NotifyMode
+import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.catchup.CardState
 import org.phalanx.android.ui.screens.catchup.CatchUpCard
@@ -77,8 +81,7 @@ class CatchUpScreenshots {
     fun details() = compose.shoot("09_details") {
         val room = rooms[1].copy(memberCount = 4)
         Column(Modifier.fillMaxSize().screenGlow(avatarTone(room.name)).padding(horizontal = 16.dp)) {
-            DetailsHeader(room, null, translating = false, {}, {}, {}, {})
-            DetailsNotifySection(NotifyMode.All) {}
+            Details(room, translating = false)
         }
     }
 
@@ -88,8 +91,16 @@ class CatchUpScreenshots {
         Column(
             Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary).padding(horizontal = 16.dp)
         ) {
-            DetailsHeader(room, null, translating = null, {}, {}, {}, {})
-            DetailsNotifySection(NotifyMode.All) {}
+            Details(room, translating = null)
         }
+    }
+}
+
+/** The details' face and first section, in the content colour the screen's Scaffold gives them. */
+@Composable
+private fun Details(room: RoomSummary, translating: Boolean?) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        DetailsHeader(room, null, translating, {}, {}, {}, {})
+        DetailsNotifySection(NotifyMode.All) {}
     }
 }
