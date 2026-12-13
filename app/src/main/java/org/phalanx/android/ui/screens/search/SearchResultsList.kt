@@ -49,6 +49,7 @@ import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 private const val PREVIEW_COUNT = 4
 private const val COLUMNS = 3
@@ -89,7 +90,7 @@ internal fun SearchResultsList(
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     headlineContent = { Text(highlight(it.name, query), maxLines = 1) },
-                    leadingContent = { MatrixAvatar(it.name, it.avatar, 40.dp) },
+                    leadingContent = { MatrixAvatar(it.name, it.avatar, 40.dp, shape = faceShape(it.isDirect)) },
                     modifier = Modifier.clickable { onOpenRoom(it.id) }
                 )
             }

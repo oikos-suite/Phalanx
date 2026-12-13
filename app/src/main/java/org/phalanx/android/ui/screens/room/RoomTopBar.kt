@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screens.room
 
 import android.icu.text.ListFormatter
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,9 +29,11 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /** The room's avatar and name; both come from the room list, so they show before the timeline. */
 @Composable
@@ -54,7 +55,7 @@ internal fun RoomTopBar(
     // the page, and messages scrolling up pass under it instead of through the title.
     val wash = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
     TopAppBar(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash),
+        modifier = Modifier.screenGlow(wash),
         title = {
             // The whole title opens the conversation's details, as in other messengers.
             Row(
@@ -65,7 +66,9 @@ internal fun RoomTopBar(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (title.isNotEmpty()) MatrixAvatar(title, header?.avatar, 42.dp)
+                if (title.isNotEmpty()) {
+                    MatrixAvatar(title, header?.avatar, 42.dp, shape = faceShape(header?.isDirect != false))
+                }
                 Column {
                     Text(
                         text = title,

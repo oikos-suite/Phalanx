@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,20 +39,32 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Device
+import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
 @Composable
 fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    DevicesLayout(state, onBack, onRemove = viewModel::askRemove, onRetry = viewModel::load)
+    state.removing?.let { device ->
+        RemoveDialog(device, state, viewModel::onPassword, viewModel::remove, viewModel::dismissRemove)
+    }
+}
+
+/** This device and the account's other sessions, from what [DevicesScreen] collects. */
+@Composable
+internal fun DevicesLayout(state: DevicesUiState, onBack: () -> Unit, onRemove: (Device) -> Unit, onRetry: () -> Unit) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.account_devices),
@@ -64,20 +75,17 @@ fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewMode
     ) { padding ->
         val devices = state.devices
         when {
-            devices != null -> DeviceList(devices, padding, viewModel::askRemove)
+            devices != null -> DeviceList(devices, padding, onRemove)
             state.loadFailed -> Column(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(stringResource(R.string.devices_load_failed), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = viewModel::load) { Text(stringResource(R.string.devices_retry)) }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.devices_retry)) }
             }
             else -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) { LoadingIndicator() }
         }
-    }
-    state.removing?.let { device ->
-        RemoveDialog(device, state, viewModel::onPassword, viewModel::remove, viewModel::dismissRemove)
     }
 }
 

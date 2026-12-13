@@ -38,6 +38,7 @@ import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.CopyIdChip
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /**
  * The conversation's face: its avatar large, the name, who is in it and whether it is encrypted on
@@ -64,6 +65,7 @@ internal fun DetailsHeader(
             name = room.name,
             media = room.avatar,
             size = 112.dp,
+            shape = faceShape(room.isDirect),
             textStyle = MaterialTheme.typography.displaySmall
         )
         Text(

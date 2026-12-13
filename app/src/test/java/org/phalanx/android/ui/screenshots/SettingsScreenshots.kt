@@ -1,0 +1,53 @@
+package org.phalanx.android.ui.screenshots
+
+import android.app.Application
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.test.junit4.createComposeRule
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.phalanx.android.data.repository.AccountDetails
+import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.screens.account.AccountActions
+import org.phalanx.android.ui.screens.account.AccountLayout
+import org.phalanx.android.ui.screens.account.AccountUiState
+import org.phalanx.android.ui.screens.settings.AboutSettings
+import org.phalanx.android.ui.screens.settings.SettingsCategory
+import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
+import org.phalanx.android.ui.screens.settings.SettingsLayout
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = Application::class, qualifiers = PHONE)
+class SettingsScreenshots {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val profile = AccountProfile("@k:exemple.org", "K", null)
+
+    @Test
+    fun settings() = compose.shoot("20_parametres") {
+        SettingsLayout(profile, null, onBack = {}, onOpenAccount = {}, onOpenBridges = {}, onOpenCategory = {})
+    }
+
+    @Test
+    fun settingsLight() = compose.shoot("20_parametres_clair", dark = false) {
+        SettingsLayout(profile, null, onBack = {}, onOpenAccount = {}, onOpenBridges = {}, onOpenCategory = {})
+    }
+
+    @Test
+    fun about() = compose.shoot("21_a_propos") {
+        SettingsCategoryFrame(SettingsCategory.About, remember { SnackbarHostState() }, onBack = {}) { AboutSettings() }
+    }
+
+    @Test
+    fun account() = compose.shoot("22_compte") {
+        val details = AccountDetails("PHALANXPIXEL", "exemple.org", managedByProvider = false, canDeactivate = true)
+        val actions = AccountActions({}, {}, {}, {}, {}, {}, {}, {}, {})
+        AccountLayout(AccountUiState(details), profile, null, onBack = {}, onOpenDevices = {}, actions = actions)
+    }
+}

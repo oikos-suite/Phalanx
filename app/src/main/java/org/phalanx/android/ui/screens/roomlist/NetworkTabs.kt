@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
@@ -125,7 +126,8 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            modifier = Modifier.padding(horizontal = 12.dp)
+            // The whole tab, so the label sits in its middle when the tabs share the track evenly.
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)
         ) {
             Text(
                 text = label,

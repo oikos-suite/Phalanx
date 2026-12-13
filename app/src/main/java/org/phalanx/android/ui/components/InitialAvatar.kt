@@ -20,15 +20,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import org.phalanx.android.ui.theme.AvatarInk
-import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.theme.faceShape
 
 /** [image] cut to [shape] when there is one; otherwise the name's initials on the name's own tone. */
 @Composable
 internal fun InitialAvatar(
     name: String,
     size: Dp,
-    shape: Shape = AvatarShape,
+    /** A person's cookie by default; a group passes [faceShape] with its own kind. */
+    shape: Shape = faceShape(isDirect = true),
     container: Color = avatarTone(name),
     content: Color = AvatarInk,
     modifier: Modifier = Modifier,

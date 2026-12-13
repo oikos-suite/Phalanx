@@ -1,0 +1,73 @@
+name: Screenshots
+
+# Renders the screens with Roborazzi (Robolectric's native graphics), as Compose draws them, and
+# keeps the PNGs as an artifact of the run. No native code is built: the screens need none.
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+# Writes the PNGs to a screenshots/<branch> branch, so they can be fetched with git alone.
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Record Screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # The app declares an NDK version, which Gradle resolves while configuring the project.
+      - name: Install the NDK
+        run: .github/scripts/install-ndk.sh
+
+      - name: Record
+        run: |
+          ./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true \
+            --tests 'org.phalanx.android.ui.screenshots.*'
+
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/build/outputs/roborazzi/
+          if-no-files-found: warn
+
+      # One force-pushed commit per branch: the latest captures, no history kept. Only for a branch of
+      # this repository, whose token can push.
+      - name: Publish to the screenshots branch
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="screenshots/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          dir=$(mktemp -d)
+          cp app/build/outputs/roborazzi/*.png "$dir"/
+          cd "$dir"
+          git init -q -b "$branch"
+          git add .
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Screenshots of $GITHUB_SHA"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"

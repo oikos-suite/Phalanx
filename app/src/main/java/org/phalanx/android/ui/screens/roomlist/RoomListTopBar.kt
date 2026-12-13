@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -43,36 +43,35 @@ import org.phalanx.android.ui.screens.room.ConnectionViewModel
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The title row, then the network tabs. Once the list scrolls under them the whole block turns one
- * tone deeper, the M3 way of marking the edge, instead of a line drawn under the tabs. Under the
- * title, a word on the connection whenever the list may be behind.
+ * The large title over the screen's glow, then the network tabs. The title folds into the bar as
+ * the list scrolls, and once the list runs under them the whole block takes a ground, the M3 way of
+ * marking the edge. Under the title, [status]: a word on the connection whenever the list may be
+ * behind, and on ghost mode.
  */
 @Composable
 internal fun RoomListTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     navigationIcon: @Composable () -> Unit,
     actions: @Composable () -> Unit,
-    tabs: @Composable () -> Unit
+    tabs: @Composable () -> Unit,
+    status: @Composable () -> Unit = {
+        ConnectionLine()
+        GhostLine()
+    }
 ) {
     val colors = MaterialTheme.colorScheme
     val scrolled = scrollBehavior.state.overlappedFraction > 0f
     val container by animateColorAsState(
-        if (scrolled) colors.surfaceContainer else colors.surface,
+        // Clear at rest, so the glow behind the title shows through.
+        if (scrolled) colors.surfaceContainer else Color.Transparent,
         MaterialTheme.motionScheme.defaultEffectsSpec()
     )
     Column(Modifier.background(container)) {
-        // One row: the title and the account button share it, so there is no empty band above
-        // the title as with a large app bar.
-        TopAppBar(
+        LargeFlexibleTopAppBar(
             title = {
                 Column {
-                    Text(
-                        text = stringResource(R.string.roomlist_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    ConnectionLine()
-                    GhostLine()
+                    Text(text = stringResource(R.string.roomlist_title), fontWeight = FontWeight.ExtraBold)
+                    status()
                 }
             },
             navigationIcon = navigationIcon,

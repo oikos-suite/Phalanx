@@ -3,7 +3,6 @@ package org.phalanx.android.ui.screens.account
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,27 +20,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountPage
-import org.phalanx.android.ui.components.BackButton
-import org.phalanx.android.ui.components.ScrollHairline
+import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.components.ScreenContainer
+import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
-import org.phalanx.android.ui.components.scrolledPastTop
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
-import org.phalanx.android.ui.screens.room.roomTint
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.avatarTone
 
@@ -58,29 +55,52 @@ fun AccountScreen(
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.setAvatar(uri)
     }
-    val scroll = rememberScrollState()
     OpenBrowser(state.browserUrl, viewModel::onBrowserOpened)
-    // The face's own colour washes down behind it, as a chat's does behind its title.
+    val actions = AccountActions(
+        onPickPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onRemovePhoto = viewModel::removeAvatar,
+        onEditName = viewModel::editName,
+        onNameChange = viewModel::onNameChange,
+        onSaveName = viewModel::saveName,
+        onCancelName = viewModel::dismissName,
+        onManage = viewModel::openManage,
+        onSignOut = viewModel::askSignOut,
+        onDeactivate = viewModel::startDeactivation
+    )
+    AccountLayout(state, profile, avatar, onBack, onOpenDevices, actions)
+    state.deactivation?.let { draft ->
+        DeactivateSheet(
+            draft = draft,
+            onPassword = viewModel::onDeactivationPassword,
+            onErase = viewModel::onDeactivationErase,
+            onConfirm = viewModel::deactivate,
+            onDismiss = viewModel::dismissDeactivation
+        )
+    }
+    if (state.confirmingSignOut) {
+        SignOutSheet(state.signingOut, viewModel::signOut, viewModel::dismissSignOut)
+    }
+}
+
+/** The profile, this device, and leaving, from what [AccountScreen] collects. */
+@Composable
+internal fun AccountLayout(
+    state: AccountUiState,
+    profile: AccountProfile?,
+    avatar: ImageBitmap?,
+    onBack: () -> Unit,
+    onOpenDevices: () -> Unit,
+    actions: AccountActions
+) {
+    val scroll = rememberScrollState()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // The face's own colour glows behind the title, as a chat's does behind its own.
     val wash = profile?.let { avatarTone(it.label) } ?: MaterialTheme.colorScheme.primary
     Scaffold(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash),
-        containerColor = Color.Transparent,
+        modifier = Modifier.screenGround(scrollBehavior, wash),
+        containerColor = ScreenContainer,
         topBar = {
-            // The bar paints the same ground and wash, so the page scrolls under it, not through it.
-            Column(Modifier.background(MaterialTheme.colorScheme.surface).roomTint(wash)) {
-                TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.account_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    },
-                    navigationIcon = { BackButton(onBack) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                )
-                ScrollHairline(scroll.scrolledPastTop())
-            }
+            ScreenTopBar(stringResource(R.string.account_title), onBack, scrollBehavior)
         }
     ) { padding ->
         Column(
@@ -95,14 +115,12 @@ fun AccountScreen(
                     profile = it,
                     avatar = avatar,
                     state = state,
-                    onPickPhoto = {
-                        pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    onRemovePhoto = viewModel::removeAvatar,
-                    onEditName = viewModel::editName,
-                    onNameChange = viewModel::onNameChange,
-                    onSaveName = viewModel::saveName,
-                    onCancelName = viewModel::dismissName
+                    onPickPhoto = actions.onPickPhoto,
+                    onRemovePhoto = actions.onRemovePhoto,
+                    onEditName = actions.onEditName,
+                    onNameChange = actions.onNameChange,
+                    onSaveName = actions.onSaveName,
+                    onCancelName = actions.onCancelName
                 )
                 HowOthersSeeYou(it, avatar, state.nameDraft)
             }
@@ -141,31 +159,19 @@ fun AccountScreen(
                             headline = stringResource(R.string.account_manage),
                             supporting = stringResource(R.string.account_manage_summary),
                             shape = segmentedShape(0, 2),
-                            interaction = Modifier.clickable { viewModel.openManage(AccountPage.Profile) }
+                            interaction = Modifier.clickable { actions.onManage(AccountPage.Profile) }
                         )
                         SegmentedRow(
                             headline = stringResource(R.string.account_devices),
                             supporting = stringResource(R.string.account_devices_summary),
                             shape = segmentedShape(1, 2),
-                            interaction = Modifier.clickable { viewModel.openManage(AccountPage.Devices) }
+                            interaction = Modifier.clickable { actions.onManage(AccountPage.Devices) }
                         )
                     }
                 }
             }
-            Leave(state.signingOut, onSignOut = viewModel::askSignOut, onDeactivate = viewModel::startDeactivation)
+            Leave(state.signingOut, onSignOut = actions.onSignOut, onDeactivate = actions.onDeactivate)
         }
-    }
-    state.deactivation?.let { draft ->
-        DeactivateSheet(
-            draft = draft,
-            onPassword = viewModel::onDeactivationPassword,
-            onErase = viewModel::onDeactivationErase,
-            onConfirm = viewModel::deactivate,
-            onDismiss = viewModel::dismissDeactivation
-        )
-    }
-    if (state.confirmingSignOut) {
-        SignOutSheet(state.signingOut, viewModel::signOut, viewModel::dismissSignOut)
     }
 }
 

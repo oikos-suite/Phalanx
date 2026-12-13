@@ -30,9 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,11 +42,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.InitialAvatar
+import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.riseIn
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.AvatarInk
@@ -65,9 +65,23 @@ fun SettingsScreen(
 ) {
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val avatar by viewModel.avatar.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    SettingsLayout(profile, avatar, onBack, onOpenAccount, onOpenBridges, onOpenCategory)
+}
+
+/** The settings home itself, apart from its view model, so it can be rendered on its own. */
+@Composable
+internal fun SettingsLayout(
+    profile: AccountProfile?,
+    avatar: ImageBitmap?,
+    onBack: () -> Unit,
+    onOpenAccount: () -> Unit,
+    onOpenBridges: () -> Unit,
+    onOpenCategory: (SettingsCategory) -> Unit
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.settings_title),
@@ -213,28 +227,6 @@ private fun CategoryIcon(category: SettingsCategory, pressed: Boolean) {
         }
     }
 }
-
-internal fun toneOf(category: SettingsCategory): Color = when (category) {
-    SettingsCategory.Security -> ToneSecurity
-    SettingsCategory.Notifications -> ToneNotifications
-    SettingsCategory.Appearance -> ToneAppearance
-    SettingsCategory.Conversations -> ToneConversations
-    SettingsCategory.Media -> ToneMedia
-    SettingsCategory.Storage -> ToneStorage
-    SettingsCategory.Privacy -> TonePrivacy
-    SettingsCategory.Ai -> ToneAi
-    SettingsCategory.About -> ToneAbout
-}
-
-private val ToneSecurity = Color(0xFFE6C77A)
-private val ToneNotifications = Color(0xFFF2A679)
-private val ToneAppearance = Color(0xFFB39DDB)
-private val ToneConversations = Color(0xFF8EC5E8)
-private val ToneMedia = Color(0xFF9FD3C7)
-private val ToneStorage = Color(0xFFA9BEF0)
-private val TonePrivacy = Color(0xFFC5D98F)
-private val ToneAi = Color(0xFFE8A0B4)
-private val ToneAbout = Color(0xFFCFC5B4)
 
 private const val REST_ROUND = 40
 private const val PRESSED_ROUND = 50
