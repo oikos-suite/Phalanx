@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,9 +33,11 @@ import org.phalanx.android.data.model.Reminder
 import org.phalanx.android.ui.components.CardTag
 import org.phalanx.android.ui.components.PhalanxSnackbarHost
 import org.phalanx.android.ui.components.SavedMessageCard
+import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.theme.Symbols
 
@@ -48,21 +49,32 @@ fun RemindersScreen(
     viewModel: RemindersViewModel = hiltViewModel()
 ) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val motion = MaterialTheme.motionScheme
-    val intro = rememberIntro()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val cancelled = stringResource(R.string.reminders_cancelled)
     val undo = stringResource(R.string.undo)
-
-    // Cancelling can be taken back for as long as the note shows.
-    fun cancel(reminder: Reminder) {
+    RemindersLayout(reminders, snackbar, onBack, onOpenMessage) { reminder ->
+        // Cancelling can be taken back for as long as the note shows.
         viewModel.cancel(reminder.id)
         scope.launch { snackbar.showUndo(cancelled, undo) { viewModel.restore(reminder) } }
     }
+}
+
+/** The reminders, grouped by day, from what [RemindersScreen] collects. */
+@Composable
+internal fun RemindersLayout(
+    reminders: List<Reminder>,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+    onOpenMessage: (roomId: String, eventId: String) -> Unit,
+    cancel: (Reminder) -> Unit
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val motion = MaterialTheme.motionScheme
+    val intro = rememberIntro()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
         snackbarHost = { PhalanxSnackbarHost(snackbar) },
         topBar = {
             ScreenTopBar(

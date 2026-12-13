@@ -26,6 +26,7 @@ import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.room.summaryOf
+import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.senderColor
 
 /**
@@ -51,7 +52,7 @@ internal fun PeekCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(bottom = 2.dp)
             ) {
-                MatrixAvatar(name = room.name, media = room.avatar, size = 44.dp)
+                MatrixAvatar(name = room.name, media = room.avatar, size = 44.dp, shape = faceShape(room.isDirect))
                 Column(Modifier.weight(1f)) {
                     Text(
                         room.name,

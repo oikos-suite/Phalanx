@@ -40,6 +40,7 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.icon
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /** One chat. Unread ones stand out in weight and colour; a long press opens its menu. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -59,8 +60,8 @@ internal fun RoomRow(
     val unread = room.hasUnread
     val interaction = remember { MutableInteractionSource() }
     val container by animateColorAsState(
-        // Edge to edge on the screen's own colour; an unread chat sits on a slightly raised tone.
-        if (unread) colors.surfaceContainerLow else colors.surface,
+        // A strip of the list's card; an unread chat sits one tone higher.
+        if (unread) colors.surfaceContainerHigh else colors.surfaceContainer,
         MaterialTheme.motionScheme.defaultEffectsSpec()
     )
     val presence by animateFloatAsState(if (lifted) 0f else 1f, MaterialTheme.motionScheme.fastEffectsSpec())
@@ -77,7 +78,7 @@ internal fun RoomRow(
                     onClick = onClick,
                     onLongClick = onLongClick
                 )
-                .padding(horizontal = 20.dp, vertical = 11.dp),
+                .padding(horizontal = 16.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -167,6 +168,7 @@ private fun RoomAvatar(room: RoomSummary) {
         name = room.name,
         media = room.avatar,
         size = 52.dp,
+        shape = faceShape(room.isDirect),
         textStyle = MaterialTheme.typography.titleMedium
     )
 }

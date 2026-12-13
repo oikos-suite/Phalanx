@@ -37,8 +37,8 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
-import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
+import org.phalanx.android.ui.theme.faceShape
 
 /** At most this many favourites ride the rail; the Favourites chip lists them all. */
 internal const val MAX_RAIL_ROOMS = 12
@@ -82,7 +82,7 @@ internal fun FavouritesRail(
 private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val shape = AvatarShape
+    val shape = faceShape(room.isDirect)
     val ring by animateFloatAsState(
         if (room.hasUnread) 1f else 0f,
         MaterialTheme.motionScheme.defaultEffectsSpec()
@@ -126,6 +126,7 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
                 name = room.name,
                 media = room.avatar,
                 size = FaceSize,
+                shape = shape,
                 textStyle = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .padding(RingWidth)

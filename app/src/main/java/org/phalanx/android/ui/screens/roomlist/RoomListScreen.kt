@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.LiftOverlay
 import org.phalanx.android.ui.components.PhalanxSnackbarHost
 import org.phalanx.android.ui.components.RoomListPlaceholder
+import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.screens.search.SearchOverlay
@@ -79,7 +81,7 @@ fun RoomListScreen(
         }
     }
     val resources = LocalResources.current
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val loaded = state as? RoomListUiState.Loaded
@@ -127,7 +129,10 @@ fun RoomListScreen(
         }
     ) {
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            modifier = Modifier
+                .screenGlow((loaded?.source ?: RoomSource.All).glowTint())
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            containerColor = Color.Transparent,
             topBar = {
                 RoomListTopBar(
                     scrollBehavior = scrollBehavior,

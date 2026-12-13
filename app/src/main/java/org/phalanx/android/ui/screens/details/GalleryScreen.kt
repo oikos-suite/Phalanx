@@ -21,8 +21,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -37,8 +36,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
-import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.OpenFileEffect
+import org.phalanx.android.ui.components.ScreenContainer
+import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
 
@@ -83,8 +84,11 @@ fun GalleryScreen(
     }
 
     val title = if (viewModel.files) R.string.details_files else R.string.details_media
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(title)) }, navigationIcon = { BackButton(onBack) }) },
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
+        topBar = { ScreenTopBar(stringResource(title), onBack, scrollBehavior) },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         val contentPadding = PaddingValues(

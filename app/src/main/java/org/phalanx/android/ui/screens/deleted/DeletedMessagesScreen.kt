@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,20 +35,29 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
 import org.phalanx.android.ui.components.SavedMessageCard
+import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.theme.Symbols
 
 @Composable
 fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewModel = hiltViewModel()) {
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    DeletedMessagesLayout(deleted, onBack, onClear = viewModel::clear)
+}
+
+/** The messages others deleted, as this device kept them, from what [DeletedMessagesScreen] collects. */
+@Composable
+internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> Unit, onClear: () -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.settings_deleted_messages),
@@ -113,7 +121,7 @@ fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewMode
     if (confirming) {
         ClearDialog(
             onConfirm = {
-                viewModel.clear()
+                onClear()
                 confirming = false
             },
             onDismiss = { confirming = false }

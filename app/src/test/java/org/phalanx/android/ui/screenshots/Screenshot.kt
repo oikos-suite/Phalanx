@@ -1,0 +1,35 @@
+package org.phalanx.android.ui.screenshots
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
+import java.util.Locale
+import org.phalanx.android.ui.theme.PhalanxTheme
+
+/**
+ * Renders [content] in the app's theme and saves it as `build/outputs/roborazzi/[name].png`. The
+ * fallback palette is used, as on a phone with wallpaper colours off, so captures are the same
+ * on every machine.
+ */
+internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
+    // Times and dates follow the same French locale as the strings.
+    Locale.setDefault(Locale.FRANCE)
+    setContent {
+        PhalanxTheme(dynamicColor = false, darkTheme = dark) {
+            // The same ground PhalanxApp lays under every screen, which also sets their content colour.
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
+        }
+    }
+    onRoot().captureRoboImage("$OUTPUT/$name.png")
+}
+
+/** A Pixel 7 in French, the language the app is written for first. */
+internal const val PHONE = "fr-rFR-" + RobolectricDeviceQualifiers.Pixel7
+
+private const val OUTPUT = "build/outputs/roborazzi"

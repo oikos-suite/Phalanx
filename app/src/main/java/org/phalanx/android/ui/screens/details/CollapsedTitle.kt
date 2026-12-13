@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.theme.faceShape
 
 /** Once the header has scrolled under the bar, its avatar and name rise into the bar instead. */
 @Composable
@@ -34,7 +35,8 @@ internal fun CollapsedTitle(room: RoomSummary, shown: Boolean) {
             MatrixAvatar(
                 name = room.name,
                 media = room.avatar,
-                size = 32.dp
+                size = 32.dp,
+                shape = faceShape(room.isDirect)
             )
             Text(room.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

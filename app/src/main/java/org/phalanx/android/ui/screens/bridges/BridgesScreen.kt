@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -41,12 +40,14 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.BridgeHealth
 import org.phalanx.android.data.model.BridgeNetwork
 import org.phalanx.android.data.model.BridgeStatus
+import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.rememberIntro
+import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.AvatarShape
 
@@ -61,9 +62,24 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     val health by viewModel.health.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.open.collect(onOpenRoom) }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    BridgesLayout(statuses, connecting, failed, health, onBack, onOpenRoom, onConnect = viewModel::connect)
+}
+
+/** One row per network, from what [BridgesScreen] collects; [statuses] null while they load. */
+@Composable
+internal fun BridgesLayout(
+    statuses: List<BridgeStatus>?,
+    connecting: BridgeNetwork?,
+    failed: Boolean,
+    health: Map<BridgeNetwork, BridgeHealth>,
+    onBack: () -> Unit,
+    onOpenRoom: (String) -> Unit,
+    onConnect: (BridgeStatus.Available) -> Unit
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.screenGround(scrollBehavior),
+        containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.bridges_title),
@@ -102,7 +118,7 @@ fun BridgesScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: B
                     health[status.network] ?: BridgeHealth.Unknown,
                     segmentedShape(index, list.size),
                     connecting,
-                    viewModel::connect,
+                    onConnect,
                     onOpenRoom,
                     Modifier.listEntrance(index, intro)
                 )
