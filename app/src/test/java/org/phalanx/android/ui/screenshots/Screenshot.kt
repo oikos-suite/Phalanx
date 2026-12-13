@@ -1,6 +1,10 @@
 package org.phalanx.android.ui.screenshots
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -17,7 +21,10 @@ internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, co
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
     setContent {
-        PhalanxTheme(dynamicColor = false, darkTheme = dark, content = content)
+        PhalanxTheme(dynamicColor = false, darkTheme = dark) {
+            // The same ground PhalanxApp lays under every screen, which also sets their content colour.
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
+        }
     }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
 }
