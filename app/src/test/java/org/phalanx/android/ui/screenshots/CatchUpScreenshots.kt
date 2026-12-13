@@ -2,6 +2,7 @@ package org.phalanx.android.ui.screenshots
 
 import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +77,7 @@ class CatchUpScreenshots {
     @Test
     fun details() = compose.shoot("09_details") {
         val room = rooms[1].copy(memberCount = 4)
-        Column(Modifier.screenGlow(avatarTone(room.name)).statusBarsPadding().padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().screenGlow(avatarTone(room.name)).statusBarsPadding().padding(horizontal = 16.dp)) {
             DetailsHeader(room, null, translating = false, {}, {}, {}, {})
             DetailsNotifySection(NotifyMode.All) {}
         }
@@ -86,7 +87,7 @@ class CatchUpScreenshots {
     fun detailsPerson() = compose.shoot("09_details_personne", dark = false) {
         val room = rooms[0]
         Column(
-            Modifier.screenGlow(MaterialTheme.colorScheme.primary).statusBarsPadding().padding(horizontal = 16.dp)
+            Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary).statusBarsPadding().padding(horizontal = 16.dp)
         ) {
             DetailsHeader(room, null, translating = null, {}, {}, {}, {})
             DetailsNotifySection(NotifyMode.All) {}

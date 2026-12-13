@@ -42,7 +42,7 @@ class RoomScreenshots {
 /** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
 @Composable
 private fun Conversation() {
-    val room = SampleRooms.rooms[1]
+    val room = SampleRooms.rooms[1].copy(memberCount = 4)
     val tint = avatarTone(room.name)
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = SampleChat.entries, canLoadOlder = false)
     CompositionLocalProvider(LocalRoomTint provides tint) {
