@@ -3,9 +3,9 @@ package org.phalanx.android.core.media
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sign
-import kotlin.math.withSign
+import org.phalanx.android.core.media.Srgb.fromLinear
+import org.phalanx.android.core.media.Srgb.signedPow
+import org.phalanx.android.core.media.Srgb.toLinear
 
 /**
  * BlurHash (https://blurha.sh), the few characters Matrix clients put in a picture's info so the
@@ -25,10 +25,10 @@ internal object Blurhash {
         val quantisedMax = if (ac.isEmpty()) 0 else (actualMax * MAX_STEPS - HALF).toInt().coerceIn(0, MAX_STEPS_INDEX)
         val maxValue = if (ac.isEmpty()) 1f else (quantisedMax + 1) / MAX_STEPS
         return buildString {
-            append(base83(componentsX - 1 + (componentsY - 1) * MAX_COMPONENTS, 1))
-            append(base83(quantisedMax, 1))
-            append(base83(encodeDc(factors[0]), DC_LENGTH))
-            ac.forEach { append(base83(encodeAc(it, maxValue), AC_LENGTH)) }
+            append(Base83.encode(componentsX - 1 + (componentsY - 1) * MAX_COMPONENTS, 1))
+            append(Base83.encode(quantisedMax, 1))
+            append(Base83.encode(encodeDc(factors[0]), DC_LENGTH))
+            ac.forEach { append(Base83.encode(encodeAc(it, maxValue), AC_LENGTH)) }
         }
     }
 
@@ -43,19 +43,19 @@ internal object Blurhash {
     /** How many components go across, and each one's colour, the average first. */
     private fun colorsOf(hash: String): Pair<Int, List<FloatArray>>? {
         if (hash.length < MIN_LENGTH) return null
-        val size = decode83(hash, 0, 1) ?: 0
+        val size = Base83.decode(hash, 0, 1) ?: 0
         val componentsX = size % MAX_COMPONENTS + 1
         val count = componentsX * (size / MAX_COMPONENTS + 1)
-        val maxValue = decode83(hash, 1, 2)?.let { (it + 1) / MAX_STEPS }
+        val maxValue = Base83.decode(hash, 1, 2)?.let { (it + 1) / MAX_STEPS }
         val colors = if (maxValue == null || hash.length != DC_END + AC_LENGTH * (count - 1)) {
             emptyList()
         } else {
             List(count) { index ->
                 val start = DC_END + (index - 1) * AC_LENGTH
                 if (index == 0) {
-                    decode83(hash, 2, DC_END)?.let(::decodeDc)
+                    Base83.decode(hash, 2, DC_END)?.let(::decodeDc)
                 } else {
-                    decode83(hash, start, start + AC_LENGTH)?.let { decodeAc(it, maxValue) }
+                    Base83.decode(hash, start, start + AC_LENGTH)?.let { decodeAc(it, maxValue) }
                 }
             }
         }
@@ -93,11 +93,11 @@ internal object Blurhash {
                     rgb[2] += color[2] * basis
                 }
             }
-            OPAQUE or (toSrgb(rgb[0]) shl RED_SHIFT) or (toSrgb(rgb[1]) shl GREEN_SHIFT) or toSrgb(rgb[2])
+            OPAQUE or (fromLinear(rgb[0]) shl RED_SHIFT) or (fromLinear(rgb[1]) shl GREEN_SHIFT) or fromLinear(rgb[2])
         }
 
     private fun encodeDc(color: FloatArray) =
-        (toSrgb(color[0]) shl RED_SHIFT) + (toSrgb(color[1]) shl GREEN_SHIFT) + toSrgb(color[2])
+        (fromLinear(color[0]) shl RED_SHIFT) + (fromLinear(color[1]) shl GREEN_SHIFT) + fromLinear(color[2])
 
     private fun decodeDc(value: Int) = floatArrayOf(
         toLinear(value shr RED_SHIFT and BYTE),
@@ -118,48 +118,6 @@ internal object Blurhash {
         signedPow((value % AC_STEPS - AC_HALF) / AC_HALF, 2f) * maxValue
     )
 
-    private fun toLinear(channel: Int): Float {
-        val value = channel / BYTE_F
-        return if (value <= SRGB_KNEE) {
-            value / SRGB_SLOPE
-        } else {
-            ((value + SRGB_OFFSET) / (1 + SRGB_OFFSET)).pow(SRGB_GAMMA)
-        }
-    }
-
-    private fun toSrgb(linear: Float): Int {
-        val value = linear.coerceIn(0f, 1f)
-        val srgb = if (value <= LINEAR_KNEE) {
-            value * SRGB_SLOPE
-        } else {
-            (1 + SRGB_OFFSET) * value.pow(1 / SRGB_GAMMA) - SRGB_OFFSET
-        }
-        return (srgb * BYTE_F + HALF).toInt().coerceIn(0, BYTE)
-    }
-
-    private fun signedPow(value: Float, exponent: Float) = abs(value).pow(exponent).withSign(value.sign)
-
-    private fun base83(value: Int, length: Int) = buildString {
-        var place = 1
-        repeat(length - 1) { place *= BASE }
-        repeat(length) {
-            append(DIGITS[value / place % BASE])
-            place /= BASE
-        }
-    }
-
-    private fun decode83(hash: String, from: Int, to: Int): Int? {
-        var value = 0
-        for (index in from until to) {
-            val digit = DIGITS.indexOf(hash[index])
-            if (digit < 0) return null
-            value = value * BASE + digit
-        }
-        return value
-    }
-
-    private const val DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~"
-    private const val BASE = 83
     private const val MAX_COMPONENTS = 9
     private const val MAX_STEPS = 166f
     private const val MAX_STEPS_INDEX = 82
@@ -172,13 +130,7 @@ internal object Blurhash {
     private const val MIN_LENGTH = 6
     private const val CHANNELS = 3
     private const val BYTE = 255
-    private const val BYTE_F = 255f
     private const val RED_SHIFT = 16
     private const val GREEN_SHIFT = 8
     private const val OPAQUE = -0x1000000
-    private const val SRGB_KNEE = 0.04045f
-    private const val LINEAR_KNEE = 0.0031308f
-    private const val SRGB_SLOPE = 12.92f
-    private const val SRGB_OFFSET = 0.055f
-    private const val SRGB_GAMMA = 2.4f
 }
