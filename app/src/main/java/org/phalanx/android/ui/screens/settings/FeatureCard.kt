@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
+import org.phalanx.android.ui.components.withToggleHaptic
 import org.phalanx.android.ui.theme.Symbols
 
 /** Where a feature stands: [label] says it in words, [ready] colours it. */
@@ -96,7 +97,7 @@ internal fun FeatureCard(
                     StatusChip(status)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (checked != null) Switch(checked = checked, onCheckedChange = onCheckedChange)
+                    if (checked != null) Switch(checked = checked, onCheckedChange = withToggleHaptic(onCheckedChange))
                     Icon(
                         Symbols.KeyboardArrowDown,
                         contentDescription = null,

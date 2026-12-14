@@ -12,9 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.ChipShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -38,7 +40,9 @@ internal fun RoomFilterRow(
             val isSelected = filter == selected
             FilterChip(
                 selected = isSelected,
-                onClick = { onSelect(if (isSelected) RoomFilter.All else filter) },
+                onClick = withHaptic(HapticFeedbackType.SegmentTick) {
+                    onSelect(if (isSelected) RoomFilter.All else filter)
+                },
                 shape = ChipShape,
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,

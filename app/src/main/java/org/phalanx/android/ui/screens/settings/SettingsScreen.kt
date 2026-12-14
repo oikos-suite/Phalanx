@@ -36,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
@@ -195,7 +194,7 @@ private fun CategoryTile(category: SettingsCategory, onClick: () -> Unit, modifi
             CategoryIcon(category, pressed)
             Text(
                 text = stringResource(category.title),
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             Text(

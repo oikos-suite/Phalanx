@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * A single choice as a rounded track with one pill in it: choosing slides the pill over to the
@@ -75,15 +76,18 @@ internal fun <T> ConnectedToggleGroup(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(option) })
+                    .hapticSelectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(option) })
             ) {
+                // Steps down a size before it is cut, so "Mentions only" fits beside its neighbours.
+                val style = MaterialTheme.typography.labelLarge
                 Text(
                     label(option),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = style,
                     fontWeight = FontWeight.Bold,
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = MinLabel, maxFontSize = style.fontSize),
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
             }
@@ -92,4 +96,5 @@ internal fun <T> ConnectedToggleGroup(
 }
 
 private val TrackHeight = 44.dp
+private val MinLabel = 11.sp
 private val TrackInset = 4.dp

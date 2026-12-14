@@ -32,7 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -40,7 +42,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.core.security.CodeHash
 import org.phalanx.android.ui.theme.LocalReducedMotion
@@ -70,14 +71,17 @@ internal fun CodeEntry(check: CodeCheck, onSubmit: (String) -> Unit, onEdited: (
     val reach = with(LocalDensity.current) { ShakeReach.toPx() }
     val reducedMotion = LocalReducedMotion.current
     val fast = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val haptics = LocalHapticFeedback.current
     LaunchedEffect(wrong) {
         if (!wrong) return@LaunchedEffect
+        haptics.performHapticFeedback(HapticFeedbackType.Reject)
         code = ""
         if (reducedMotion) return@LaunchedEffect
         repeat(SHAKES) { step -> shake.animateTo(if (step % 2 == 0) reach else -reach, fast) }
         shake.animateTo(0f, fast)
     }
     fun type(next: String) {
+        haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
         code = next
         onEdited()
     }
@@ -201,7 +205,7 @@ private const val DISABLED_ALPHA = 0.38f
 private fun KeyText(digit: String) {
     Text(
         digit,
-        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
+        style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold
     )
 }

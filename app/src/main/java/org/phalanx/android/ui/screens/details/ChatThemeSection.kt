@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.screens.room.ChatTheme
 import org.phalanx.android.ui.screens.room.ChatThemeViewModel
 import org.phalanx.android.ui.screens.room.inkOn
@@ -83,7 +83,7 @@ private fun Swatch(fill: Brush, tint: Color, label: String, selected: Boolean, o
         modifier = Modifier
             .width(68.dp)
             .clip(MaterialTheme.shapes.medium)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .hapticSelectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 4.dp)
     ) {
         Box(

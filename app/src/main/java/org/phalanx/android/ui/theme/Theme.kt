@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 
 /**
  * Material 3 Expressive. `MotionScheme.expressive()` is what makes every built-in component
@@ -24,6 +25,8 @@ fun PhalanxTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     /** The in-app "Reduce motion" setting. Or-ed with the phone's own accessibility setting. */
     reduceMotion: Boolean = false,
+    /** The in-app touch feedback setting; off silences every haptic in the app at once. */
+    haptics: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -43,6 +46,10 @@ fun PhalanxTheme(
         shapes = PhalanxShapes,
         typography = PhalanxTypography
     ) {
-        CompositionLocalProvider(LocalReducedMotion provides effectiveReduceMotion, content = content)
+        CompositionLocalProvider(
+            LocalReducedMotion provides effectiveReduceMotion,
+            LocalHapticFeedback provides if (haptics) LocalHapticFeedback.current else NoHaptics,
+            content = content
+        )
     }
 }

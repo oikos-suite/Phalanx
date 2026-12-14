@@ -9,8 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -29,9 +31,12 @@ internal class CopyState(private val write: (label: String, value: String) -> Un
 @Composable
 internal fun rememberCopyState(): CopyState {
     val clipboard = LocalClipboard.current
+    val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val state = remember {
         CopyState { label, value ->
+            // Felt as well as shown: the copy landed.
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, value))) }
         }
     }

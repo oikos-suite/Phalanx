@@ -37,6 +37,7 @@ import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 /**
  * The total at the top of the storage page, on a plain card: the number counts up to its size, the bar sweeps in under
@@ -98,7 +99,7 @@ private fun CountingTotal(bytes: Long) {
     }
     Text(
         sizeText(shown.value.toLong()),
-        style = MaterialTheme.typography.displaySmall,
+        style = MaterialTheme.typography.displaySmall.tabular(),
         fontWeight = FontWeight.Bold
     )
 }

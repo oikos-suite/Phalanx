@@ -29,7 +29,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
@@ -57,7 +56,7 @@ internal fun SavedMessageCard(
     onClick: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
-    val placeStyle = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    val placeStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
     val body: @Composable () -> Unit = {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 14.dp),
@@ -122,7 +121,7 @@ private fun Message(text: String, struck: Boolean, modifier: Modifier = Modifier
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+        style = MaterialTheme.typography.bodyLarge,
         maxLines = MAX_TEXT_LINES,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { layout = it },

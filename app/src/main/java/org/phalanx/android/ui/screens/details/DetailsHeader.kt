@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -31,12 +30,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.CopyIdChip
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.hapticToggleable
+import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 
@@ -65,14 +65,13 @@ internal fun DetailsHeader(
             name = room.name,
             media = room.avatar,
             size = 112.dp,
+            modifier = Modifier.sharedFace(room.id),
             shape = faceShape(room.isDirect),
             textStyle = MaterialTheme.typography.displaySmall
         )
         Text(
             text = room.name,
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
-            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp, start = 24.dp, end = 24.dp)
         )
@@ -145,7 +144,7 @@ private fun QuickTile(icon: ImageVector, @StringRes label: Int, on: Boolean, onC
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .width(76.dp)
-            .toggleable(value = on, role = Role.Button, onValueChange = { onClick() })
+            .hapticToggleable(value = on, role = Role.Button, onValueChange = { onClick() })
     ) {
         Box(
             Modifier.size(width = 56.dp, height = 48.dp).background(container, RoundedCornerShape(18.dp)),

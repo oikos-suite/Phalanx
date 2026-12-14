@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.core.ai.KnownModel
 import org.phalanx.android.core.ai.ModelTransfer
@@ -112,7 +111,7 @@ internal fun ModelCard(
                 }
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 Text(
                     stringResource(

@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.screens.room
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -22,14 +21,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -44,7 +41,6 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.SendState
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.MatrixAvatar
-import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.senderColor
 
 private val LargeRadius = 20.dp
@@ -54,8 +50,6 @@ private val AvatarSize = 32.dp
 private val MaxBubbleWidth = 320.dp
 private val ReactionOverlap = 6.dp
 private const val PRESSED_SCALE = 0.96f
-private const val APPEAR_SCALE = 0.9f
-private val APPEAR_RISE = 48.dp
 
 /**
  * One message. Consecutive messages from one sender form a run, shaped like a segmented list: the
@@ -144,28 +138,6 @@ internal fun MessageBubble(
                 )
             }
         }
-    }
-}
-
-/**
- * A message that arrives while the conversation is open rises from the bottom into place;
- * messages already there when it opened, and older pages, just appear. An own message animates
- * only as its local echo: once sent it can come back as a fresh row, and must not animate twice.
- */
-@Composable
-private fun Modifier.appear(isNew: Boolean, own: Boolean, sent: Boolean): Modifier {
-    val reducedMotion = LocalReducedMotion.current
-    val animate = isNew && !reducedMotion && !(own && sent)
-    val progress = remember { Animatable(if (animate) 0f else 1f) }
-    val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    LaunchedEffect(Unit) { if (progress.value < 1f) progress.animateTo(1f, spring) }
-    return graphicsLayer {
-        val value = progress.value
-        transformOrigin = TransformOrigin(if (own) 1f else 0f, 1f)
-        translationY = (1f - value) * APPEAR_RISE.toPx()
-        scaleX = APPEAR_SCALE + (1f - APPEAR_SCALE) * value
-        scaleY = APPEAR_SCALE + (1f - APPEAR_SCALE) * value
-        alpha = value.coerceIn(0f, 1f)
     }
 }
 

@@ -1,5 +1,7 @@
 package org.phalanx.android.ui.screens.roomlist
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,6 +31,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.tabular
 
 @Composable
 internal fun UnreadDot() {
@@ -74,7 +77,7 @@ internal fun UnreadBadge(count: Long, mention: Boolean, muted: Boolean) {
             ) { shown ->
                 Text(
                     text = if (shown > MAX_BADGE) "$MAX_BADGE+" else shown.toString(),
-                    style = MaterialTheme.typography.labelSmall
+                    style = MaterialTheme.typography.labelSmall.tabular()
                 )
             }
         }
@@ -83,14 +86,27 @@ internal fun UnreadBadge(count: Long, mention: Boolean, muted: Boolean) {
 
 private const val MAX_BADGE = 99L
 
-/** Today shows the time; anything older shows the date. */
-internal fun formatActivity(millis: Long): String {
+/**
+ * How long ago, the way people say it: the time today, "Yesterday", the short weekday within the
+ * week, then the day and month, with the year only once it is another year.
+ */
+internal fun formatActivity(context: Context, millis: Long): String {
     val zone = ZoneId.systemDefault()
     val moment = Instant.ofEpochMilli(millis).atZone(zone)
-    val formatter = if (moment.toLocalDate() == LocalDate.now(zone)) {
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    } else {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+    val day = moment.toLocalDate()
+    val today = LocalDate.now(zone)
+    val locale = context.resources.configuration.locales[0]
+    val dated = { skeleton: String ->
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(day)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
-    return formatter.format(moment)
+    return when {
+        day == today -> DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(moment)
+        day == today.minusDays(1) -> context.getString(R.string.timeline_yesterday)
+        day.isAfter(today.minusDays(WEEK_DAYS)) -> dated("EEE")
+        day.year == today.year -> dated("dMMM")
+        else -> dated("dMMMyyyy")
+    }
 }
+
+private const val WEEK_DAYS = 7L

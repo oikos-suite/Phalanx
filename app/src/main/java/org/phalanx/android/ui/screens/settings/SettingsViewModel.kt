@@ -61,6 +61,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setReduceMotion(enabled: Boolean) = edit { store.setReduceMotion(enabled) }
 
+    fun setHaptics(enabled: Boolean) = edit { store.setHaptics(enabled) }
+
     fun setMessageTextSize(size: TextSize) = edit { store.setMessageTextSize(size) }
 
     fun setEnterToSend(enabled: Boolean) = edit { store.setEnterToSend(enabled) }

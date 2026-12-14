@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.pressShrink
+import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.Symbols
 
 private const val MAX_LINES = 6
@@ -88,7 +89,7 @@ internal fun InputRow(
         TextField(
             value = state.input,
             onValueChange = actions.onDraftChange,
-            modifier = Modifier.weight(1f).focusRequester(focus),
+            modifier = Modifier.weight(1f).focusRequester(focus).composerAnchor(LocalComposerAnchor.current),
             placeholder = { Text(stringResource(R.string.composer_hint)) },
             shape = RoundedCornerShape(26.dp),
             maxLines = MAX_LINES,
@@ -126,7 +127,7 @@ private fun SendOrRecord(state: ComposerState, actions: ComposerActions, parts: 
             // The chat's own colour, like the user's bubbles: speaking is sending too.
             val tint = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
             FilledIconButton(
-                onClick = actions.onRecord,
+                onClick = withHaptic(HapticFeedbackType.ToggleOn, actions.onRecord),
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = tint, contentColor = inkOn(tint)),
                 modifier = Modifier.size(ButtonSize).pressShrink(interaction),
                 interactionSource = interaction
@@ -162,11 +163,13 @@ private fun SendButton(
     val scheduleLabel = stringResource(R.string.schedule_action)
     val interaction = remember { MutableInteractionSource() }
     val motion = MaterialTheme.motionScheme
+    // The chat's own colour, like the microphone it replaces: the button keeps its colour as typing starts.
+    val tint = LocalRoomTint.current.takeOrElse { colors.primary }
     Box {
         Surface(
             shape = SendShape,
-            color = if (enabled) colors.primary else colors.onSurface.copy(alpha = DISABLED_ALPHA),
-            contentColor = if (enabled) colors.onPrimary else colors.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
+            color = if (enabled) tint else colors.onSurface.copy(alpha = DISABLED_ALPHA),
+            contentColor = if (enabled) inkOn(tint) else colors.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
             modifier = Modifier
                 .size(ButtonSize)
                 .pressShrink(interaction)
@@ -176,7 +179,10 @@ private fun SendButton(
                     indication = LocalIndication.current,
                     enabled = enabled,
                     role = Role.Button,
-                    onClick = onSend,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onSend()
+                    },
                     onLongClickLabel = if (onLongPress != null) scheduleLabel else null,
                     onLongClick = onLongPress?.let { open ->
                         {

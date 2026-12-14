@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.components
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
@@ -81,7 +80,7 @@ internal fun <T : Any> LiftOverlay(
     if (listOf(scrimShown, stageShown, sheetShown).all { it.isIdle && !it.currentState } && !visible) return
     val motion = MaterialTheme.motionScheme
     val dismissOnTap = Modifier.pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
-    BackHandler(enabled = visible, onBack = onDismiss)
+    val back = rememberBackPreview(visible, onDismiss)
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
             scrimShown,
@@ -100,7 +99,7 @@ internal fun <T : Any> LiftOverlay(
                     .semantics { contentDescription = closeLabel }
             )
         }
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().sheetBackPreview(back)) {
             Box(
                 Modifier
                     .weight(1f)

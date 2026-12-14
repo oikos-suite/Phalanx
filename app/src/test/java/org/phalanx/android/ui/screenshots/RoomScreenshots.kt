@@ -4,16 +4,20 @@ import android.app.Application
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.room.ComposerActions
+import org.phalanx.android.ui.screens.room.ComposerAnchor
 import org.phalanx.android.ui.screens.room.ComposerState
 import org.phalanx.android.ui.screens.room.InputRow
+import org.phalanx.android.ui.screens.room.LocalComposerAnchor
 import org.phalanx.android.ui.screens.room.LocalRoomTint
 import org.phalanx.android.ui.screens.room.MessageActions
 import org.phalanx.android.ui.screens.room.RoomTopBar
@@ -37,15 +41,36 @@ class RoomScreenshots {
 
     @Test
     fun conversationLight() = compose.shoot("05_conversation_clair", dark = false) { Conversation() }
+
+    /** A draft in the field, so the send button shows in place of the microphone. */
+    @Test
+    fun conversationTyping() = compose.shoot("06_conversation_saisie") {
+        Conversation(ComposerState().withDraft(SampleChat.DRAFT))
+    }
+
+    /** The user's message is the newest one, and has been read. */
+    @Test
+    fun conversationRead() = compose.shoot("07_conversation_lu") {
+        Conversation(entries = listOf(SampleChat.read) + SampleChat.entries)
+    }
+
+    /** A photo that hasn't arrived yet: the bubble already has its size. */
+    @Test
+    fun conversationPhoto() = compose.shoot("07_conversation_photo") {
+        Conversation(entries = listOf(SampleChat.photo) + SampleChat.entries)
+    }
 }
 
 /** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
 @Composable
-private fun Conversation() {
-    val room = SampleRooms.rooms[1].copy(memberCount = 4)
+internal fun Conversation(
+    composer: ComposerState = ComposerState(),
+    entries: List<TimelineEntry> = SampleChat.entries
+) {
+    val room = SampleChat.room
     val tint = avatarTone(room.name)
-    val state = RoomUiState.Ready(room.name, isDirect = false, entries = SampleChat.entries, canLoadOlder = false)
-    CompositionLocalProvider(LocalRoomTint provides tint) {
+    val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
+    CompositionLocalProvider(LocalRoomTint provides tint, LocalComposerAnchor provides remember { ComposerAnchor() }) {
         Scaffold(
             modifier = Modifier.screenGlow(tint),
             containerColor = Color.Transparent,
@@ -53,7 +78,7 @@ private fun Conversation() {
                 RoomTopBar(room, null, onBack = {}, onOpenDetails = {}, onSummarize = {}, onSearch = {})
             },
             bottomBar = {
-                InputRow(ComposerState(), composerActions, enterToSend = false)
+                InputRow(composer, composerActions, enterToSend = false)
             }
         ) { padding ->
             TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}

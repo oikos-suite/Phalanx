@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.screens.room
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -29,7 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.rememberBackPreview
 import org.phalanx.android.ui.components.riseIn
+import org.phalanx.android.ui.components.sheetBackPreview
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.Symbols
@@ -44,7 +45,7 @@ internal class AttachChoice(val icon: ImageVector, @StringRes val label: Int, va
  */
 @Composable
 internal fun AttachTray(visible: Boolean, choices: List<AttachChoice>, onDismiss: () -> Unit) {
-    BackHandler(enabled = visible, onBack = onDismiss)
+    val back = rememberBackPreview(visible, onDismiss)
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
@@ -53,7 +54,10 @@ internal fun AttachTray(visible: Boolean, choices: List<AttachChoice>, onDismiss
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(18.dp),
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 12.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .sheetBackPreview(back)
+                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 12.dp)
         ) {
             choices.chunked(PER_ROW).forEachIndexed { row, three ->
                 Row(Modifier.fillMaxWidth()) {

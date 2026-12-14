@@ -32,14 +32,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 // Must match the recorder's sampling interval: one level per tenth of a second.
 private const val MILLIS_PER_SAMPLE = 100L
@@ -90,11 +93,17 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         .graphicsLayer { alpha = (grow.value * 2f - 1f).coerceIn(0f, 1f) }
                         .semantics { contentDescription = recording }
                 ) {
-                    RoundAction(Symbols.Delete, R.string.composer_record_cancel, ink, tint, onCancel)
+                    RoundAction(
+                        Symbols.Delete,
+                        R.string.composer_record_cancel,
+                        ink,
+                        tint,
+                        withHaptic(HapticFeedbackType.Reject, onCancel)
+                    )
                     RecordingDot()
                     Text(
                         formatDuration(levels.size * MILLIS_PER_SAMPLE),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.tabular(),
                         fontWeight = FontWeight.ExtraBold
                     )
                     // The newest samples on the right; older ones scroll off the left as it grows.
@@ -107,7 +116,8 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, tint, it)
                     }
                 }
-                Surface(onClick = onSend, shape = CircleShape, color = Color.Transparent, contentColor = ink) {
+                val send = withHaptic(HapticFeedbackType.ContextClick, onSend)
+                Surface(onClick = send, shape = CircleShape, color = Color.Transparent, contentColor = ink) {
                     Box(Modifier.size(PillHeight), contentAlignment = Alignment.Center) {
                         Icon(Symbols.Send, contentDescription = stringResource(R.string.composer_record_send))
                     }

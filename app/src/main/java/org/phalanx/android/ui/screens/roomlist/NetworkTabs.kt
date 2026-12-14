@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +31,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.tabular
 
 /**
  * Where the rooms come from, as tabs under the title: All, Matrix, then each network, busiest
@@ -64,33 +68,40 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
     val pillX by animateFloatAsState(placed?.first ?: 0f, spatial)
     val pillWidth by animateFloatAsState(placed?.second ?: 0f, spatial)
     val pill = colors.primary
-    LazyRow(
-        state = listState,
-        contentPadding = PaddingValues(horizontal = TrackInset),
-        modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .height(TrackHeight)
-            .clip(CircleShape)
-            .background(colors.surfaceContainer)
-            .drawBehind {
-                if (placed == null || pillWidth <= 0f) return@drawBehind
-                val height = size.height - TrackInset.toPx() * 2
-                drawRoundRect(
-                    color = pill,
-                    topLeft = Offset(pillX, TrackInset.toPx()),
-                    size = Size(pillWidth, height),
-                    cornerRadius = CornerRadius(height / 2)
-                )
+    val haptics = LocalHapticFeedback.current
+    // A few networks share the whole track when they all fit, each in proportion to its name and
+    // count; otherwise, or when there are more, they scroll at their own widths, never squeezed.
+    BoxWithConstraints {
+        val shares = if (sources.size <= EVEN_TABS) rememberTabShares(sources, maxWidth - TrackMargin * 2) else null
+        LazyRow(
+            state = listState,
+            contentPadding = PaddingValues(horizontal = TrackInset),
+            modifier = Modifier
+                .padding(horizontal = TrackMargin, vertical = 4.dp)
+                .height(TrackHeight)
+                .clip(CircleShape)
+                .background(colors.surfaceContainer)
+                .drawBehind {
+                    if (placed == null || pillWidth <= 0f) return@drawBehind
+                    val height = size.height - TrackInset.toPx() * 2
+                    drawRoundRect(
+                        color = pill,
+                        topLeft = Offset(pillX, TrackInset.toPx()),
+                        size = Size(pillWidth, height),
+                        cornerRadius = CornerRadius(height / 2)
+                    )
+                }
+        ) {
+            itemsIndexed(sources, key = { _, count -> count.source.toString() }) { position, count ->
+                NetworkTab(
+                    count,
+                    count.source == selected,
+                    shares?.let { Modifier.fillParentMaxWidth(it[position]) } ?: Modifier
+                ) {
+                    if (count.source != selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    onSelect(count.source)
+                }
             }
-    ) {
-        // A few networks share the track evenly; more than that scroll at their own widths.
-        val even = sources.size <= EVEN_TABS
-        items(sources, key = { it.source.toString() }) { count ->
-            NetworkTab(
-                count,
-                count.source == selected,
-                if (even) Modifier.fillParentMaxWidth(1f / sources.size) else Modifier
-            ) { onSelect(count.source) }
         }
     }
 }
@@ -102,7 +113,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
         if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
         MaterialTheme.motionScheme.defaultEffectsSpec()
     )
-    val label = stringResource(if (count.source == RoomSource.All) R.string.roomlist_filter_all else count.source.label)
+    val label = stringResource(tabLabel(count.source))
     val unread = count.unread.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     val description = if (unread > 0) {
         label + ", " + pluralStringResource(R.plurals.roomlist_unread, unread, unread)
@@ -126,7 +137,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            // The whole tab, so the label sits in its middle when the tabs share the track evenly.
+            // The whole tab, so the label sits in its middle when the tabs share the track.
             modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)
         ) {
             Text(
@@ -141,6 +152,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
 }
 
 private val TrackHeight = 48.dp
+private val TrackMargin = 16.dp
 private val TrackInset = 4.dp
 private const val EVEN_TABS = 4
 
@@ -157,12 +169,10 @@ private fun TabCount(unread: Int, isSelected: Boolean) {
             modifier = Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 6.dp)
         ) {
             Text(
-                text = if (unread > MAX_COUNT) "$MAX_COUNT+" else unread.toString(),
-                style = MaterialTheme.typography.labelSmall,
+                text = countText(unread),
+                style = MaterialTheme.typography.labelSmall.tabular(),
                 fontWeight = FontWeight.Bold
             )
         }
     }
 }
-
-private const val MAX_COUNT = 99

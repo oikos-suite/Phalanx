@@ -20,16 +20,20 @@ import org.phalanx.android.ui.theme.PhalanxTheme
 internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
-    setContent {
-        PhalanxTheme(dynamicColor = false, darkTheme = dark) {
-            // The same ground PhalanxApp lays under every screen, which also sets their content colour.
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
-        }
-    }
+    setContent { Themed(dark, content) }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
+}
+
+/** The app's theme on the fallback palette, over the ground PhalanxApp lays under every screen. */
+@Composable
+internal fun Themed(dark: Boolean = true, content: @Composable () -> Unit) {
+    PhalanxTheme(dynamicColor = false, darkTheme = dark) {
+        // The same ground PhalanxApp lays under every screen, which also sets their content colour.
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
+    }
 }
 
 /** A Pixel 7 in French, the language the app is written for first. */
 internal const val PHONE = "fr-rFR-" + RobolectricDeviceQualifiers.Pixel7
 
-private const val OUTPUT = "build/outputs/roborazzi"
+internal const val OUTPUT = "build/outputs/roborazzi"

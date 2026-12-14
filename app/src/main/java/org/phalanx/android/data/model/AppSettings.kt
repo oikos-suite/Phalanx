@@ -36,6 +36,8 @@ data class AppSettings(
     val amoledBlack: Boolean = false,
     /** Forces reduced motion on; the phone's "Remove animations" setting applies either way. */
     val reduceMotion: Boolean = false,
+    /** Touch feedback: switches, choices, keys and sent messages are felt as well as seen. */
+    val haptics: Boolean = true,
     val messageTextSize: TextSize = TextSize.Default,
     /** On: the keyboard's Enter key sends; a new line then needs Shift+Enter on a hardware keyboard. */
     val enterToSend: Boolean = false,

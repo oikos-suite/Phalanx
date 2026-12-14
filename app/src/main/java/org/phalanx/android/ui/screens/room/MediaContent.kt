@@ -38,6 +38,7 @@ import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 internal val MediaWidth = 260.dp
 private val StickerSize = 160.dp
@@ -149,7 +150,7 @@ internal fun VideoContent(
         body.durationMillis?.let {
             Text(
                 text = formatDuration(it),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.tabular(),
                 color = MaterialTheme.colorScheme.inverseOnSurface,
                 modifier = Modifier
                     .align(Alignment.BottomStart)

@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.screens.search
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -38,6 +37,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.TopNoticeHost
+import org.phalanx.android.ui.components.backPreview
+import org.phalanx.android.ui.components.rememberBackPreview
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -60,10 +61,13 @@ fun SearchOverlay(
         viewModel.reset()
         onClose()
     }
-    BackHandler(onBack = close)
+    val back = rememberBackPreview(enabled = true, onBack = close)
     OpenFileEffect(openRequest, viewModel::onOpened, onNoApp = viewModel::onNoApp)
 
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxSize()) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxSize().backPreview(back)
+    ) {
         Column(Modifier.statusBarsPadding()) {
             SearchField(query, viewModel::onQueryChange, onBack = close)
             SearchCategoryRow(category, viewModel::onCategory)

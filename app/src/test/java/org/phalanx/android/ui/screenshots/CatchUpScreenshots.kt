@@ -98,7 +98,7 @@ class CatchUpScreenshots {
 
 /** The details' face and first section, in the content colour the screen's Scaffold gives them. */
 @Composable
-private fun Details(room: RoomSummary, translating: Boolean?) {
+internal fun Details(room: RoomSummary, translating: Boolean?) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         DetailsHeader(room, null, translating, {}, {}, {}, {})
         DetailsNotifySection(NotifyMode.All) {}

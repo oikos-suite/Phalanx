@@ -39,6 +39,7 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.ui.screens.room.formatDuration
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 private const val TICK_MILLIS = 250L
 private const val HIDE_CONTROLS_MILLIS = 2_500L
@@ -127,7 +128,7 @@ internal fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(formatDuration(position.toLong()), style = MaterialTheme.typography.labelLarge)
+                        Text(formatDuration(position.toLong()), style = MaterialTheme.typography.labelLarge.tabular())
                         Slider(
                             value = position,
                             onValueChange = {
@@ -137,7 +138,7 @@ internal fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
                             valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
                             modifier = Modifier.weight(1f)
                         )
-                        Text(formatDuration(duration.toLong()), style = MaterialTheme.typography.labelLarge)
+                        Text(formatDuration(duration.toLong()), style = MaterialTheme.typography.labelLarge.tabular())
                     }
                 }
             }

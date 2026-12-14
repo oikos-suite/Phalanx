@@ -52,8 +52,8 @@ internal inline fun <reified T : Any> NavGraphBuilder.screen(
 /**
  * While [entry] leaves, its touches are swallowed; once another entry is on top, the screen is
  * frozen on its last frame and its content unplaced, so it holds no hit target at
- * all and taps reach the screen underneath. Screens sharing an element with the media viewer stay
- * live instead, as the element morphs out of their content.
+ * all and taps reach the screen underneath. Screens sharing an element with the next one (the media
+ * viewer, or a chat's face, see [sharedFace]) stay live instead, as the element morphs out of their content.
  */
 @Composable
 internal fun TouchesWhileShown(scope: AnimatedContentScope, entry: NavBackStackEntry, content: @Composable () -> Unit) {
@@ -87,8 +87,23 @@ internal fun TouchesWhileShown(scope: AnimatedContentScope, entry: NavBackStackE
     }
 }
 
-/** Another entry is on top, and neither shares an element with the other through the media viewer. */
+/** Another entry is on top, and the two share no element: not through the media viewer, nor a chat's face. */
 private fun handsOver(entry: NavBackStackEntry, top: NavBackStackEntry?) =
-    top != null && top !== entry && !top.isMedia() && !entry.isMedia()
+    top != null && top !== entry && !top.isMedia() && !entry.isMedia() && !sharesFace(entry, top)
+
+/** The list and a conversation, or a conversation and its details: a chat's face travels between them. */
+private fun sharesFace(one: NavBackStackEntry, other: NavBackStackEntry): Boolean {
+    val pair = setOf(one.faceStop(), other.faceStop())
+    return pair == setOf(FaceStop.List, FaceStop.Room) || pair == setOf(FaceStop.Room, FaceStop.Details)
+}
+
+private enum class FaceStop { List, Room, Details, None }
+
+private fun NavBackStackEntry.faceStop() = when {
+    destination.hasRoute<RoomListRoute>() -> FaceStop.List
+    destination.hasRoute<RoomRoute>() -> FaceStop.Room
+    destination.hasRoute<RoomDetailsRoute>() -> FaceStop.Details
+    else -> FaceStop.None
+}
 
 private fun NavBackStackEntry.isMedia() = destination.hasRoute<MediaViewerRoute>()
