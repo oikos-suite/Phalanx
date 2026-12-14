@@ -24,7 +24,9 @@ sealed interface MessageBody {
         val isSticker: Boolean,
         val filename: String,
         val mimeType: String?,
-        val sizeBytes: Long? = null
+        val sizeBytes: Long? = null,
+        /** The sender's BlurHash of it, painted while it loads. */
+        val blurhash: String? = null
     ) : MessageBody
 
     data class Video(
@@ -38,7 +40,9 @@ sealed interface MessageBody {
         val caption: Text?,
         val sizeBytes: Long? = null,
         /** A bridged GIF sent as video: played inline, silent and looping, without controls. */
-        val isGif: Boolean = false
+        val isGif: Boolean = false,
+        /** The sender's BlurHash of its first frame, painted while the preview loads. */
+        val blurhash: String? = null
     ) : MessageBody
 
     data class Audio(

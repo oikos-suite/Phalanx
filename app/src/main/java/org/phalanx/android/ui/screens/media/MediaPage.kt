@@ -32,6 +32,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.rememberFadeIn
 import org.phalanx.android.ui.navigation.sharedMedia
 
 private const val MAX_ZOOM = 5f
@@ -101,7 +102,7 @@ private fun ZoomableImage(id: String, body: MessageBody.Image, onTap: () -> Unit
             modifier = Modifier.fillMaxSize()
         )
         AsyncImage(
-            model = MediaRequest(body.media),
+            model = rememberFadeIn(MediaRequest(body.media)),
             contentDescription = description,
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()

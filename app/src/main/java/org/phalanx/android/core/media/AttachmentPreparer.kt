@@ -95,7 +95,10 @@ class AttachmentPreparer @Inject constructor(
         file.outputStream().use {
             bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, quality, it)
         }
-        return OutgoingMedia.Image(file, if (png) "image/png" else "image/jpeg", bitmap.width, bitmap.height)
+        val mimeType = if (png) "image/png" else "image/jpeg"
+        // Transparency would blur to black: a picture with see-through parts goes without one.
+        val blurhash = if (png) null else bitmap.blurhash()
+        return OutgoingMedia.Image(file, mimeType, bitmap.width, bitmap.height, blurhash)
     }
 
     /** Re-encoding would lose the animation; GIFs carry no location data to strip. */

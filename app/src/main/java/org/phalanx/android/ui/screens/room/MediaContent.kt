@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.room
 
 import android.text.format.Formatter
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,8 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
+import org.phalanx.android.ui.components.rememberBlurhash
+import org.phalanx.android.ui.components.rememberFadeIn
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.tabular
 
@@ -78,8 +81,10 @@ internal fun ImageContent(
         .width(MediaWidth)
         .aspectRatio(ratioOf(body.width, body.height))
         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+    // The sender's blur of it holds the place until it loads, and while it waits to be asked for.
+    val blur = rememberBlurhash(body.blurhash, body.width, body.height)
     if (!load) {
-        TapToLoad(description, frame, onLoad = { load = true }, onLongPress)
+        TapToLoad(description, blur, frame, onLoad = { load = true }, onLongPress)
         return
     }
     // A GIF's server thumbnail is a still frame; the file itself is small enough to play in place.
@@ -89,25 +94,13 @@ internal fun ImageContent(
         MediaRequest(body.thumbnail ?: body.media, THUMBNAIL_PX)
     }
     AsyncImage(
-        model = request,
+        model = rememberFadeIn(request),
         contentDescription = description,
+        placeholder = blur,
+        error = blur,
         contentScale = ContentScale.Crop,
         modifier = frame.combinedClickable(onClick = onOpen, onLongClick = onLongPress)
     )
-}
-
-/** Stands in for a picture until the user asks for it, when media isn't loaded automatically. */
-@Composable
-private fun TapToLoad(description: String, modifier: Modifier, onLoad: () -> Unit, onLongPress: () -> Unit) {
-    Box(modifier.combinedClickable(onClick = onLoad, onLongClick = onLongPress), contentAlignment = Alignment.Center) {
-        Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = MaterialTheme.colorScheme.secondaryContainer) {
-            Icon(
-                Symbols.Download,
-                contentDescription = stringResource(R.string.timeline_load_media, description),
-                modifier = Modifier.padding(14.dp).size(28.dp)
-            )
-        }
-    }
 }
 
 @Composable
@@ -127,13 +120,26 @@ internal fun VideoContent(
         contentAlignment = Alignment.Center
     ) {
         val load = LocalTimelinePrefs.current.autoLoadMedia
-        videoPreview(body, THUMBNAIL_PX)?.takeIf { load }?.let {
+        val blur = rememberBlurhash(body.blurhash, body.width, body.height)
+        val preview = videoPreview(body, THUMBNAIL_PX)?.takeIf { load }
+        if (preview != null) {
             AsyncImage(
-                model = it,
+                model = rememberFadeIn(preview),
                 contentDescription = null,
+                placeholder = blur,
+                error = blur,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
+        } else {
+            blur?.let {
+                Image(
+                    it,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
         if (body.isGif) {
             // Plays over its still frame like an image would, with nothing to press or time.

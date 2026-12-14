@@ -63,7 +63,8 @@ internal object SampleChat {
             caption = null,
             isSticker = false,
             filename = "fourviere.jpg",
-            mimeType = "image/jpeg"
+            mimeType = "image/jpeg",
+            blurhash = "LEHV6nWB2yk8pyo0adR*.7kCMdnj"
         )
     )
 
