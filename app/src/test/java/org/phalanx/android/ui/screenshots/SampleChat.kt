@@ -1,5 +1,7 @@
 package org.phalanx.android.ui.screenshots
 
+import org.phalanx.android.data.model.MediaRef
+import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.data.model.ReplyPreview
 import org.phalanx.android.data.model.SendState
@@ -46,6 +48,24 @@ internal object SampleChat {
     /** [DRAFT] as it leaves the field: a local echo, not yet sent. */
     val sending: TimelineEntry.Message = message("m10", "K", DRAFT, 0, own = true)
         .copy(eventId = null, transactionId = "t10", sendState = SendState.Sending, isRead = false)
+
+    /** [DRAFT] once sent and read: the newest message, and the user's. */
+    val read: TimelineEntry.Message =
+        sending.copy(eventId = "\$m10", transactionId = null, sendState = SendState.Sent, isRead = true)
+
+    /** A photo Inès just sent, still on its way to the phone. */
+    val photo: TimelineEntry.Message = message("m11", "Inès", "", 1).copy(
+        body = MessageBody.Image(
+            media = MediaRef("mxc://exemple.org/fourviere"),
+            thumbnail = null,
+            width = 1200,
+            height = 900,
+            caption = null,
+            isSticker = false,
+            filename = "fourviere.jpg",
+            mimeType = "image/jpeg"
+        )
+    )
 
     private fun cheers(count: Int, byMe: Boolean) =
         ReactionSummary("👍", count, byMe, senderIds = List(count) { "@$it:exemple.org" })

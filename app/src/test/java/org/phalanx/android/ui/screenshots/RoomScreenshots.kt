@@ -47,6 +47,18 @@ class RoomScreenshots {
     fun conversationTyping() = compose.shoot("06_conversation_saisie") {
         Conversation(ComposerState().withDraft(SampleChat.DRAFT))
     }
+
+    /** The user's message is the newest one, and has been read. */
+    @Test
+    fun conversationRead() = compose.shoot("07_conversation_lu") {
+        Conversation(entries = listOf(SampleChat.read) + SampleChat.entries)
+    }
+
+    /** A photo that hasn't arrived yet: the bubble already has its size. */
+    @Test
+    fun conversationPhoto() = compose.shoot("07_conversation_photo") {
+        Conversation(entries = listOf(SampleChat.photo) + SampleChat.entries)
+    }
 }
 
 /** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
