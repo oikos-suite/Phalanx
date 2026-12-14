@@ -12,7 +12,8 @@ import androidx.compose.ui.semantics.Role
  * The app's touch vocabulary, one short, clear effect per event and never a buzz: a switch ticks on
  * and off, a choice among segments ticks, a key ticks like a key, an action that went through
  * confirms and one that didn't is rejected. Everything reads LocalHapticFeedback, which the theme
- * swaps for [org.phalanx.android.ui.theme.NoHaptics] when the user turns touch feedback off, so one setting silences it all.
+ * swaps for [org.phalanx.android.ui.theme.NoHaptics] when the user turns touch feedback off, so one
+ * setting silences it all.
  */
 
 /** [toggleable] that ticks on or off as it flips. */
