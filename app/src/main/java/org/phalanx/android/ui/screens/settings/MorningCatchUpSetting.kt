@@ -3,7 +3,6 @@ package org.phalanx.android.ui.screens.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -27,6 +26,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -48,7 +48,11 @@ private fun MorningRows(current: AppSettings, viewModel: SettingsViewModel) {
         supporting = stringResource(R.string.settings_morning_summary),
         shape = segmentedShape(0, rows),
         leading = { Icon(Symbols.WbSunny, contentDescription = null) },
-        interaction = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = viewModel::setMorningCatchUp),
+        interaction = Modifier.hapticToggleable(
+            value = on,
+            role = Role.Switch,
+            onValueChange = viewModel::setMorningCatchUp
+        ),
         trailing = { Switch(checked = on, onCheckedChange = null) }
     )
     if (!on) return

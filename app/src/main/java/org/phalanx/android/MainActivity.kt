@@ -104,7 +104,8 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = current.dynamicColor,
                 amoledBlack = current.amoledBlack,
                 darkTheme = darkTheme,
-                reduceMotion = current.reduceMotion
+                reduceMotion = current.reduceMotion,
+                haptics = current.haptics
             ) {
                 val route by pendingRoute.collectAsStateWithLifecycle()
                 CompositionLocalProvider(

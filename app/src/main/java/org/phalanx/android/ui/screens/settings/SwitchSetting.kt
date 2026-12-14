@@ -1,13 +1,13 @@
 package org.phalanx.android.ui.screens.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.segmentedShape
 
 internal class SwitchSetting(
@@ -26,7 +26,11 @@ internal fun SwitchGroup(items: List<SwitchSetting>) {
             supporting = stringResource(item.summary),
             shape = segmentedShape(index, items.size),
             // The whole row toggles; the switch itself only shows the state, so TalkBack reads one control.
-            interaction = Modifier.toggleable(value = item.checked, role = Role.Switch, onValueChange = item.onChange),
+            interaction = Modifier.hapticToggleable(
+                value = item.checked,
+                role = Role.Switch,
+                onValueChange = item.onChange
+            ),
             trailing = {
                 Switch(checked = item.checked, onCheckedChange = null)
             }

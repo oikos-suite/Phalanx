@@ -147,7 +147,12 @@ internal fun ReactionRow(
                     .clip(CircleShape)
                     .combinedClickable(
                         onClickLabel = description,
-                        onClick = { onToggle(reaction.key) },
+                        onClick = {
+                            haptics.performHapticFeedback(
+                                if (reaction.byMe) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn
+                            )
+                            onToggle(reaction.key)
+                        },
                         onLongClickLabel = stringResource(R.string.timeline_reactors_show),
                         onLongClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)

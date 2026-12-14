@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.pressShrink
+import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.Symbols
 
 private const val MAX_LINES = 6
@@ -126,7 +127,7 @@ private fun SendOrRecord(state: ComposerState, actions: ComposerActions, parts: 
             // The chat's own colour, like the user's bubbles: speaking is sending too.
             val tint = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
             FilledIconButton(
-                onClick = actions.onRecord,
+                onClick = withHaptic(HapticFeedbackType.ToggleOn, actions.onRecord),
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = tint, contentColor = inkOn(tint)),
                 modifier = Modifier.size(ButtonSize).pressShrink(interaction),
                 interactionSource = interaction
@@ -178,7 +179,10 @@ private fun SendButton(
                     indication = LocalIndication.current,
                     enabled = enabled,
                     role = Role.Button,
-                    onClick = onSend,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onSend()
+                    },
                     onLongClickLabel = if (onLongPress != null) scheduleLabel else null,
                     onLongClick = onLongPress?.let { open ->
                         {

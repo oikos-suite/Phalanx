@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,6 +51,7 @@ import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
@@ -96,7 +98,14 @@ internal fun RoomListDrawer(
                         DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, order++)
                         DrawerItem(Symbols.Hub, R.string.bridges_title, onOpenBridges, order++)
                         DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order++)
-                        DrawerItem(Symbols.Incognito, R.string.ghost_mode, { ghost.set(!ghostOn) }, order) {
+                        DrawerItem(
+                            Symbols.Incognito,
+                            R.string.ghost_mode,
+                            withHaptic(if (ghostOn) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn) {
+                                ghost.set(!ghostOn)
+                            },
+                            order
+                        ) {
                             Switch(checked = ghostOn, onCheckedChange = null)
                         }
                         Spacer(Modifier.weight(1f))

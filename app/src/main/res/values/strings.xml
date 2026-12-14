@@ -106,6 +106,8 @@
     <string name="settings_amoled_summary">In dark theme. Saves battery on OLED screens</string>
     <string name="settings_reduce_motion">Reduce motion</string>
     <string name="settings_reduce_motion_summary">Shorten animations. Always on when animations are off in system settings</string>
+    <string name="settings_haptics">Touch feedback</string>
+    <string name="settings_haptics_summary">A light vibration for switches, choices, the code keypad and sent messages</string>
     <string name="settings_privacy">Privacy</string>
     <string name="ghost_mode">Ghost mode</string>
     <string name="ghost_mode_summary">Nobody sees you read or type, whatever the two settings below say. They apply again once it is off</string>

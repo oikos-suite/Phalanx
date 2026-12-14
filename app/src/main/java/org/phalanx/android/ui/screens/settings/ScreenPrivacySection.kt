@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.LockTimeout
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.lock.canLockApp
 import org.phalanx.android.ui.theme.ChipShape
@@ -50,7 +50,7 @@ internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewM
                 if (canLock) R.string.settings_app_lock_summary else R.string.settings_app_lock_no_screen_lock
             ),
             shape = segmentedShape(0, if (locked) 2 else 1),
-            interaction = Modifier.toggleable(
+            interaction = Modifier.hapticToggleable(
                 value = locked,
                 enabled = canLock,
                 role = Role.Switch,

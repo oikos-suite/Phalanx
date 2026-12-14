@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.phalanx.android.ui.components.withToggleHaptic
 
 /** One choice of a long-press menu. [checked] is set for an on/off one, drawn as a toggle up front. */
 @Immutable
@@ -113,7 +114,7 @@ internal fun RowScope.QuickButton(action: MenuAction, lead: Boolean, height: Dp 
     } else {
         TonalToggleButton(
             checked = checked,
-            onCheckedChange = { action.onClick() },
+            onCheckedChange = withToggleHaptic { action.onClick() },
             shapes = ToggleButtonShapes(
                 shape = shape,
                 pressedShape = pressed,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.theme.ChipShape
 
 /**
@@ -81,7 +81,7 @@ internal fun SearchCategoryRow(selected: SearchCategory, onSelect: (SearchCatego
                 modifier = Modifier
                     .height(ChipHeight)
                     .clip(ChipShape)
-                    .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(entry) })
+                    .hapticSelectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(entry) })
                     .padding(horizontal = 14.dp)
             ) {
                 Text(

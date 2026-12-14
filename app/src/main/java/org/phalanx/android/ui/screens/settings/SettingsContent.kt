@@ -158,6 +158,12 @@ internal fun AppearanceSettings(current: AppSettings, viewModel: SettingsViewMod
                         R.string.settings_reduce_motion_summary, current.reduceMotion, viewModel::setReduceMotion
                     )
                 )
+                add(
+                    SwitchSetting(
+                        R.string.settings_haptics,
+                        R.string.settings_haptics_summary, current.haptics, viewModel::setHaptics
+                    )
+                )
             }
         )
     }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -57,7 +57,7 @@ internal fun CloudSettings(enabled: Boolean, onEnabled: (Boolean) -> Unit, ai: A
             supporting = stringResource(R.string.settings_cloud_summary),
             shape = segmentedShape(1, 2),
             leading = { Icon(Symbols.Summarize, contentDescription = null) },
-            interaction = Modifier.toggleable(value = enabled, role = Role.Switch) { on ->
+            interaction = Modifier.hapticToggleable(value = enabled, role = Role.Switch) { on ->
                 when {
                     !on -> onEnabled(false)
                     hasKey -> confirm = true

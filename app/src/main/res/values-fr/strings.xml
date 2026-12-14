@@ -106,6 +106,8 @@
     <string name="settings_amoled_summary">En thème sombre. Économise la batterie des écrans OLED</string>
     <string name="settings_reduce_motion">Réduire les animations</string>
     <string name="settings_reduce_motion_summary">Raccourcit les animations. Toujours actif si elles sont désactivées dans les paramètres du système</string>
+    <string name="settings_haptics">Retour haptique</string>
+    <string name="settings_haptics_summary">Une vibration légère pour les interrupteurs, les choix, le clavier du code et les messages envoyés</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="ghost_mode">Mode ghost</string>
     <string name="ghost_mode_summary">Personne ne voit que vous lisez ou écrivez, quels que soient les deux réglages ci-dessous. Ils reprennent dès qu’il est coupé</string>

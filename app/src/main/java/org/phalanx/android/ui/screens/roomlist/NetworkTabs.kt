@@ -31,6 +31,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,6 +68,7 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
     val pillX by animateFloatAsState(placed?.first ?: 0f, spatial)
     val pillWidth by animateFloatAsState(placed?.second ?: 0f, spatial)
     val pill = colors.primary
+    val haptics = LocalHapticFeedback.current
     // A few networks share the whole track when they all fit, each in proportion to its name and
     // count; otherwise, or when there are more, they scroll at their own widths, never squeezed.
     BoxWithConstraints {
@@ -94,7 +97,10 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
                     count,
                     count.source == selected,
                     shares?.let { Modifier.fillParentMaxWidth(it[position]) } ?: Modifier
-                ) { onSelect(count.source) }
+                ) {
+                    if (count.source != selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    onSelect(count.source)
+                }
             }
         }
     }

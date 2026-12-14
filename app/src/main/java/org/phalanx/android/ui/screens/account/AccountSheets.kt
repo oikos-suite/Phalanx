@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.theme.Symbols
 
 /** Signing out deletes this device's keys, so the sheet says what that costs before it happens. */
@@ -105,7 +105,12 @@ internal fun DeactivateSheet(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .toggleable(value = draft.erase, enabled = !draft.busy, role = Role.Checkbox, onValueChange = onErase)
+                .hapticToggleable(
+                    value = draft.erase,
+                    enabled = !draft.busy,
+                    role = Role.Checkbox,
+                    onValueChange = onErase
+                )
         ) {
             Checkbox(checked = draft.erase, onCheckedChange = null, enabled = !draft.busy)
             Text(stringResource(R.string.account_deactivate_erase), modifier = Modifier.padding(start = 12.dp))

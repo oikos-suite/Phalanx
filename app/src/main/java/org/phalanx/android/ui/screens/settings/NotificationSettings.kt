@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -40,6 +39,7 @@ import org.phalanx.android.data.model.PushFailure
 import org.phalanx.android.data.model.PushStatus
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
+import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -79,7 +79,7 @@ internal fun NotificationSettings(viewModel: NotificationsViewModel = hiltViewMo
                     headline = distributor.label,
                     shape = segmentedShape(index, distributors.size),
                     leading = { RadioButton(selected = isSelected, onClick = null) },
-                    interaction = Modifier.selectable(
+                    interaction = Modifier.hapticSelectable(
                         selected = isSelected,
                         role = Role.RadioButton,
                         onClick = { viewModel.useDistributor(distributor.packageName) }

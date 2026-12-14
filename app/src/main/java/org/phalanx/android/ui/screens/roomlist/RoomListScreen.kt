@@ -39,6 +39,7 @@ import org.phalanx.android.ui.components.RoomListPlaceholder
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
+import org.phalanx.android.ui.components.withToggleHaptic
 import org.phalanx.android.ui.screens.search.SearchOverlay
 import org.phalanx.android.ui.theme.Symbols
 
@@ -145,7 +146,7 @@ fun RoomListScreen(
                         // Lit while focusing, so the way back out is where it was turned on.
                         IconToggleButton(
                             checked = focusing,
-                            onCheckedChange = viewModel::setFocus,
+                            onCheckedChange = withToggleHaptic(viewModel::setFocus),
                             enabled = loaded != null,
                             colors = IconButtonDefaults.iconToggleButtonColors(
                                 checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,

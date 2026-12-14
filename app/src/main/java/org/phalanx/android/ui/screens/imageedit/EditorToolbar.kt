@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
@@ -110,7 +110,7 @@ private fun ToolButton(icon: ImageVector, @StringRes label: Int, selected: Boole
                 if (selected == null) {
                     Modifier.clickable(role = Role.Button, onClick = onClick)
                 } else {
-                    Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                    Modifier.hapticSelectable(selected = selected, role = Role.Tab, onClick = onClick)
                 }
             )
             .padding(4.dp)
@@ -153,7 +153,7 @@ private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
             .background(color, CircleShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
             .clip(CircleShape)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .hapticSelectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = label }
     )
 }

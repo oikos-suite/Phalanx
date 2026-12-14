@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -77,7 +76,7 @@ internal fun <T> ConnectedToggleGroup(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .selectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(option) })
+                    .hapticSelectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(option) })
             ) {
                 // Steps down a size before it is cut, so "Mentions only" fits beside its neighbours.
                 val style = MaterialTheme.typography.labelLarge
