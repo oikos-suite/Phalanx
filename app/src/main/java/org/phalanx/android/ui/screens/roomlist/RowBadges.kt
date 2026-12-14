@@ -95,16 +95,18 @@ internal fun formatActivity(context: Context, millis: Long): String {
     val moment = Instant.ofEpochMilli(millis).atZone(zone)
     val day = moment.toLocalDate()
     val today = LocalDate.now(zone)
-    if (day == today) return DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(moment)
-    if (day == today.minusDays(1)) return context.getString(R.string.timeline_yesterday)
-    val skeleton = when {
-        day.isAfter(today.minusDays(WEEK_DAYS)) -> "EEE"
-        day.year == today.year -> "dMMM"
-        else -> "dMMMyyyy"
-    }
     val locale = context.resources.configuration.locales[0]
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(day)
-        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+    val dated = { skeleton: String ->
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(day)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+    }
+    return when {
+        day == today -> DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(moment)
+        day == today.minusDays(1) -> context.getString(R.string.timeline_yesterday)
+        day.isAfter(today.minusDays(WEEK_DAYS)) -> dated("EEE")
+        day.year == today.year -> dated("dMMM")
+        else -> dated("dMMMyyyy")
+    }
 }
 
 private const val WEEK_DAYS = 7L
