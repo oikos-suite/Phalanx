@@ -32,7 +32,7 @@ class SettingsViewModel @Inject constructor(
     private val blockedUsers: BlockedUsersRepository,
     private val morning: MorningCatchUpScheduler,
     account: AccountRepository
-) : ViewModel() {
+) : ViewModel(), AppearanceEditor {
     /** The signed-in account, for the profile card at the top of settings. */
     val profile: StateFlow<AccountProfile?> = account.profile
 
@@ -53,17 +53,17 @@ class SettingsViewModel @Inject constructor(
     private val mutableFailed = MutableStateFlow(false)
     val unblockFailed: StateFlow<Boolean> = mutableFailed.asStateFlow()
 
-    fun setThemeMode(mode: ThemeMode) = edit { store.setThemeMode(mode) }
+    override fun setThemeMode(mode: ThemeMode) = edit { store.setThemeMode(mode) }
 
-    fun setDynamicColor(enabled: Boolean) = edit { store.setDynamicColor(enabled) }
+    override fun setDynamicColor(enabled: Boolean) = edit { store.setDynamicColor(enabled) }
 
-    fun setAmoledBlack(enabled: Boolean) = edit { store.setAmoledBlack(enabled) }
+    override fun setAmoledBlack(enabled: Boolean) = edit { store.setAmoledBlack(enabled) }
 
-    fun setReduceMotion(enabled: Boolean) = edit { store.setReduceMotion(enabled) }
+    override fun setReduceMotion(enabled: Boolean) = edit { store.setReduceMotion(enabled) }
 
-    fun setHaptics(enabled: Boolean) = edit { store.setHaptics(enabled) }
+    override fun setHaptics(enabled: Boolean) = edit { store.setHaptics(enabled) }
 
-    fun setMessageTextSize(size: TextSize) = edit { store.setMessageTextSize(size) }
+    override fun setMessageTextSize(size: TextSize) = edit { store.setMessageTextSize(size) }
 
     fun setEnterToSend(enabled: Boolean) = edit { store.setEnterToSend(enabled) }
 

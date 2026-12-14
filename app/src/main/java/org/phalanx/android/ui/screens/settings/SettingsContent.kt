@@ -122,7 +122,7 @@ internal fun AboutSettings() {
 }
 
 @Composable
-internal fun AppearanceSettings(current: AppSettings, viewModel: SettingsViewModel) {
+internal fun AppearanceSettings(current: AppSettings, editor: AppearanceEditor) {
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
         ThemePreview(current.messageTextSize)
         SettingsLabel(R.string.settings_theme_label)
@@ -130,10 +130,10 @@ internal fun AppearanceSettings(current: AppSettings, viewModel: SettingsViewMod
             options = ThemeMode.entries,
             selected = current.themeMode,
             label = { stringResource(it.labelRes()) },
-            onSelect = viewModel::setThemeMode
+            onSelect = editor::setThemeMode
         )
         SettingsLabel(R.string.settings_text_size)
-        TextSizeSlider(current.messageTextSize, viewModel::setMessageTextSize) { stringResource(it.labelRes()) }
+        TextSizeSlider(current.messageTextSize, editor::setMessageTextSize) { stringResource(it.labelRes()) }
         SettingsLabel(R.string.settings_colours_motion)
         SwitchGroup(
             buildList {
@@ -142,26 +142,26 @@ internal fun AppearanceSettings(current: AppSettings, viewModel: SettingsViewMod
                     add(
                         SwitchSetting(
                             R.string.settings_dynamic_color,
-                            R.string.settings_dynamic_color_summary, current.dynamicColor, viewModel::setDynamicColor
+                            R.string.settings_dynamic_color_summary, current.dynamicColor, editor::setDynamicColor
                         )
                     )
                 }
                 add(
                     SwitchSetting(
                         R.string.settings_amoled,
-                        R.string.settings_amoled_summary, current.amoledBlack, viewModel::setAmoledBlack
+                        R.string.settings_amoled_summary, current.amoledBlack, editor::setAmoledBlack
                     )
                 )
                 add(
                     SwitchSetting(
                         R.string.settings_reduce_motion,
-                        R.string.settings_reduce_motion_summary, current.reduceMotion, viewModel::setReduceMotion
+                        R.string.settings_reduce_motion_summary, current.reduceMotion, editor::setReduceMotion
                     )
                 )
                 add(
                     SwitchSetting(
                         R.string.settings_haptics,
-                        R.string.settings_haptics_summary, current.haptics, viewModel::setHaptics
+                        R.string.settings_haptics_summary, current.haptics, editor::setHaptics
                     )
                 )
             }
