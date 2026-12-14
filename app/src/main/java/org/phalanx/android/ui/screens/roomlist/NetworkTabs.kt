@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,9 +39,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.ui.theme.tabular
 
@@ -68,35 +66,36 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
     val pillX by animateFloatAsState(placed?.first ?: 0f, spatial)
     val pillWidth by animateFloatAsState(placed?.second ?: 0f, spatial)
     val pill = colors.primary
-    val shares = rememberTabShares(sources)
-    LazyRow(
-        state = listState,
-        contentPadding = PaddingValues(horizontal = TrackInset),
-        modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .height(TrackHeight)
-            .clip(CircleShape)
-            .background(colors.surfaceContainer)
-            .drawBehind {
-                if (placed == null || pillWidth <= 0f) return@drawBehind
-                val height = size.height - TrackInset.toPx() * 2
-                drawRoundRect(
-                    color = pill,
-                    topLeft = Offset(pillX, TrackInset.toPx()),
-                    size = Size(pillWidth, height),
-                    cornerRadius = CornerRadius(height / 2)
-                )
+    // A few networks share the whole track when they all fit, each in proportion to its name and
+    // count; otherwise, or when there are more, they scroll at their own widths, never squeezed.
+    BoxWithConstraints {
+        val shares = if (sources.size <= EVEN_TABS) rememberTabShares(sources, maxWidth - TrackMargin * 2) else null
+        LazyRow(
+            state = listState,
+            contentPadding = PaddingValues(horizontal = TrackInset),
+            modifier = Modifier
+                .padding(horizontal = TrackMargin, vertical = 4.dp)
+                .height(TrackHeight)
+                .clip(CircleShape)
+                .background(colors.surfaceContainer)
+                .drawBehind {
+                    if (placed == null || pillWidth <= 0f) return@drawBehind
+                    val height = size.height - TrackInset.toPx() * 2
+                    drawRoundRect(
+                        color = pill,
+                        topLeft = Offset(pillX, TrackInset.toPx()),
+                        size = Size(pillWidth, height),
+                        cornerRadius = CornerRadius(height / 2)
+                    )
+                }
+        ) {
+            itemsIndexed(sources, key = { _, count -> count.source.toString() }) { position, count ->
+                NetworkTab(
+                    count,
+                    count.source == selected,
+                    shares?.let { Modifier.fillParentMaxWidth(it[position]) } ?: Modifier
+                ) { onSelect(count.source) }
             }
-    ) {
-        // A few networks share the whole track, each in proportion to its name and count; more
-        // than that scroll at their own widths.
-        val even = sources.size <= EVEN_TABS
-        itemsIndexed(sources, key = { _, count -> count.source.toString() }) { position, count ->
-            NetworkTab(
-                count,
-                count.source == selected,
-                if (even) Modifier.fillParentMaxWidth(shares[position]) else Modifier
-            ) { onSelect(count.source) }
         }
     }
 }
@@ -132,19 +131,14 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            // The whole tab, so the label sits in its middle when the tabs share the track evenly.
+            // The whole tab, so the label sits in its middle when the tabs share the track.
             modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)
         ) {
-            // A long network name steps down a size before it is ever cut, and is never cut mid-letter.
-            val style = MaterialTheme.typography.labelLarge
             Text(
                 text = label,
-                style = style,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = MinTabLabel, maxFontSize = style.fontSize),
-                modifier = Modifier.weight(1f, fill = false)
+                maxLines = 1
             )
             if (unread > 0) TabCount(unread, isSelected)
         }
@@ -152,7 +146,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
 }
 
 private val TrackHeight = 48.dp
-private val MinTabLabel = 11.sp
+private val TrackMargin = 16.dp
 private val TrackInset = 4.dp
 private const val EVEN_TABS = 4
 
