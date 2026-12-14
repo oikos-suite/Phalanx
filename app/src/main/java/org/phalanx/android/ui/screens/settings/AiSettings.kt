@@ -21,9 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -130,14 +128,13 @@ private fun LanguageModels(ai: AiSettingsViewModel) {
     )
 }
 
-/** Where the AI runs, on a card washed in the AI's own colour, its sparkle turning now and then. */
+/** Where the AI runs, on a plain card, its sparkle turning now and then. */
 @Composable
 private fun AiHero(@StringRes text: Int) {
     val colors = MaterialTheme.colorScheme
     val tone = toneOf(SettingsCategory.Ai)
-    val wash = Brush.linearGradient(listOf(lerp(colors.surfaceContainer, tone, WASH), colors.surfaceContainer))
     Row(
-        modifier = Modifier.fillMaxWidth().clip(CardShape).background(wash).padding(18.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(18.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -166,7 +163,6 @@ private fun AiHero(@StringRes text: Int) {
     }
 }
 
-private const val WASH = 0.22f
 private const val SPARKLE_MILLIS = 2000
 private const val SPARKLE_TURN = 18f
 private const val SPARKLE_GROW = 0.12f

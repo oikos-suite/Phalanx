@@ -27,8 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,17 +39,15 @@ import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The total at the top of the storage page, on a card washed in the page's colour from the top
- * down, like a conversation's header: the number counts up to its size, the bar sweeps in under
+ * The total at the top of the storage page, on a plain card: the number counts up to its size, the bar sweeps in under
  * it, and what clearing would free sits beneath. Null [usage] is the first measure, still running.
  */
 @Composable
 internal fun StorageHero(usage: StorageUsage?) {
     val colors = MaterialTheme.colorScheme
     val tone = toneOf(SettingsCategory.Storage)
-    val wash = Brush.verticalGradient(listOf(lerp(colors.surfaceContainer, tone, WASH), colors.surfaceContainer))
     Column(
-        modifier = Modifier.fillMaxWidth().clip(CardShape).background(wash).padding(20.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -110,5 +106,3 @@ private fun CountingTotal(bytes: Long) {
 /** A size as the phone's own settings write it, in the user's language. */
 @Composable
 internal fun sizeText(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
-
-private const val WASH = 0.35f

@@ -17,8 +17,8 @@ import androidx.compose.ui.text.style.TextOverflow
 /**
  * The bar over every screen reached from the drawer or the settings: back, the title large and
  * heavy, and the screen's own actions. The title folds into the bar as the content scrolls (give it
- * an exit-until-collapsed behaviour), and the bar stays clear until then so the screen's glow shows
- * through; it takes a ground once the content runs under it.
+ * an exit-until-collapsed behaviour), and the bar stays clear until then; it takes a ground once
+ * the content runs under it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,15 +43,13 @@ internal fun ScreenTopBar(
 }
 
 /**
- * What a [ScreenTopBar] screen's Scaffold sits on: the surface with the glow of [tint] at the top,
- * and the bar's scroll connection. The Scaffold's container must be [ScreenContainer].
+ * What a [ScreenTopBar] screen's Scaffold sits on: the plain surface, and the bar's scroll
+ * connection. Only the main screens (home, a conversation) carry a glow; the pages under them
+ * stay plain. The Scaffold's container must be [ScreenContainer].
  */
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun Modifier.screenGround(
-    scrollBehavior: TopAppBarScrollBehavior,
-    tint: Color = MaterialTheme.colorScheme.primary
-): Modifier = screenGlow(tint).nestedScroll(scrollBehavior.nestedScrollConnection)
+internal fun Modifier.screenGround(scrollBehavior: TopAppBarScrollBehavior): Modifier =
+    nestedScroll(scrollBehavior.nestedScrollConnection)
 
 /** The container of a Scaffold over [screenGround]: clear, so the ground shows. */
 internal val ScreenContainer = Color.Transparent

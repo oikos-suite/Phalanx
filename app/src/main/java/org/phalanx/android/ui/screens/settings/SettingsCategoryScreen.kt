@@ -84,7 +84,7 @@ internal fun SettingsCategoryFrame(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.screenGround(scrollBehavior, toneOf(category)),
+        modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(

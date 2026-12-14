@@ -105,7 +105,7 @@ internal fun CatchUpLayout(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         // The summaries are the assistant's work: the glow takes the tertiary accent it wears elsewhere.
-        modifier = Modifier.screenGround(scrollBehavior, MaterialTheme.colorScheme.tertiary),
+        modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(
