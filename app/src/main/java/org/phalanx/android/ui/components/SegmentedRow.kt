@@ -66,7 +66,7 @@ internal fun SegmentedSection(title: String, content: @Composable ColumnScope.()
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .padding(start = 16.dp, top = 18.dp, bottom = 8.dp)
+            .padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
             .semantics { heading() }
     )
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap), content = content)

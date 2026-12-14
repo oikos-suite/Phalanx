@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.core.format.EntityAction
 import org.phalanx.android.core.format.FoundEntity
@@ -41,6 +40,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 
 private val QuickReactions = listOf("👍", "❤️", "😂", "😮", "😢", "🙏")
@@ -64,7 +64,7 @@ internal fun MessageLiftStage(
     menu: @Composable () -> Unit
 ) {
     val align = if (message.isOwn) Alignment.End else Alignment.Start
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             metaOf(message, pinned, bookmarked),
             style = MaterialTheme.typography.labelMedium,
@@ -79,12 +79,12 @@ internal fun MessageLiftStage(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 12.dp,
+            shadowElevation = Elevation.Lifted,
             modifier = Modifier
                 .width(MenuWidth)
                 .riseIn(MENU_DELAY, 0.dp, MENU_FROM, TransformOrigin(if (message.isOwn) 1f else 0f, 0f))
         ) {
-            Column(Modifier.padding(top = 6.dp)) { menu() }
+            Column(Modifier.padding(top = 8.dp)) { menu() }
         }
     }
 }
@@ -113,13 +113,13 @@ private fun ReactionPill(
     Surface(
         shape = RoundedCornerShape(26.dp),
         color = colors.surfaceContainer,
-        shadowElevation = 6.dp,
+        shadowElevation = Elevation.Floating,
         modifier = Modifier.riseIn(0L, rise = 10.dp, from = BAR_FROM)
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             QuickReactions.forEachIndexed { index, key ->
                 val mine = message.reactions.any { it.key == key && it.byMe }
@@ -130,7 +130,9 @@ private fun ReactionPill(
                     color = if (mine) colors.secondaryContainer else Color.Transparent,
                     modifier = Modifier.size(size).riseIn(stagger(index, REACT_FIRST, REACT_STEP), 0.dp, from = 0f)
                 ) {
-                    Box(contentAlignment = Alignment.Center) { Text(key, fontSize = 24.sp) }
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(key, style = MaterialTheme.typography.headlineSmall)
+                    }
                 }
             }
             Surface(
@@ -187,7 +189,7 @@ private fun LiftedBubble(message: TimelineEntry.Message, found: List<FoundEntity
         shape = shape,
         color = if (own) tint else colors.surfaceContainerHigh,
         contentColor = if (own) inkOn(tint) else colors.onSurface,
-        shadowElevation = 8.dp,
+        shadowElevation = Elevation.Lifted,
         modifier = Modifier
             .widthIn(max = 320.dp)
             .graphicsLayer {
@@ -201,7 +203,7 @@ private fun LiftedBubble(message: TimelineEntry.Message, found: List<FoundEntity
             style = MaterialTheme.typography.bodyLarge,
             maxLines = MAX_LINES,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }
 }

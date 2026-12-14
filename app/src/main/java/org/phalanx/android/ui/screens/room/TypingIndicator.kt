@@ -57,7 +57,7 @@ internal fun TypingIndicator(typers: List<Member>, isGroupChat: Boolean, modifie
         Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 repeat(DOTS) { BobbingDot(it) }
             }

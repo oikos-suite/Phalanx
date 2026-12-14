@@ -62,14 +62,14 @@ internal fun BubbleContent(
         BubbleLayout.Padded -> Column(
             Modifier
                 .then(if (hasPicture(message.body)) Modifier.width(MediaWidth + MediaInset * 2) else Modifier)
-                .padding(bottom = 10.dp)
+                .padding(bottom = 8.dp)
         ) {
             message.replyTo?.let {
                 ReplyQuote(
                     reply = it,
                     // On this account's bubble the theme's accent is the bubble itself; elsewhere it stands out.
                     accent = if (message.isOwn) LocalContentColor.current else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp),
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
                     onClick = it.eventId?.let { id -> { actions.onJumpTo(id) } }
                 )
             }
@@ -86,7 +86,7 @@ private fun Content(
     actions: MessageActions,
     onLongPress: () -> Unit
 ) {
-    val textPadding = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp)
+    val textPadding = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
     when (val body = message.body) {
         is MessageBody.Text -> if (isEmojiOnly(body.text) && message.replyTo == null) {
             BigEmoji(body.text)

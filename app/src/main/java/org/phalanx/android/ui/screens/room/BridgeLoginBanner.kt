@@ -64,8 +64,8 @@ internal fun BridgeLoginBanner(
                 .semantics { liveRegion = LiveRegionMode.Polite }
         ) {
             Row(
-                modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Symbols.ErrorOutline, contentDescription = null, modifier = Modifier.size(20.dp))

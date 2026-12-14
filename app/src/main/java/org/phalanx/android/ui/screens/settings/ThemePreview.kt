@@ -52,7 +52,7 @@ internal fun ThemePreview(textSize: TextSize, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(16.dp).animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InitialAvatar(name = chat, size = 32.dp, textStyle = MaterialTheme.typography.labelLarge)
                 Text(chat, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
@@ -80,6 +80,6 @@ private fun Bubble(text: String, style: TextStyle, tone: Color?) {
         contentColor = if (own) AvatarInk else colors.onSurface,
         modifier = Modifier.widthIn(max = 240.dp)
     ) {
-        Text(text, style = style, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+        Text(text, style = style, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }
 }

@@ -67,7 +67,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
     val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(Unit) { grow.animateTo(1f, spring) }
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterEnd
     ) {
         Surface(
@@ -81,13 +81,13 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(start = 8.dp)
             ) {
                 // The contents show once the bar has room for them.
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .weight(1f)
                         .graphicsLayer { alpha = (grow.value * 2f - 1f).coerceIn(0f, 1f) }

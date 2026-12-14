@@ -48,7 +48,7 @@ internal fun RoomActions(
             selected = room.notifyMode,
             label = { stringResource(it.choiceLabel) },
             onSelect = onNotifyMode,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 10.dp)
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
         )
         PlainMenuItem(
             if (room.isFavourite) Symbols.Star else Symbols.StarOutline,

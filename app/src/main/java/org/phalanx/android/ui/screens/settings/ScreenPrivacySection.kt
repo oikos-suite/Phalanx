@@ -93,15 +93,15 @@ internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewM
 private fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = segmentedShape(1, 2), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)) {
             Text(
                 stringResource(R.string.settings_lock_timeout),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(top = 6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 8.dp)
             ) {
                 LockTimeout.entries.forEach {
                     FilterChip(

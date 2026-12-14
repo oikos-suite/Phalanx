@@ -75,8 +75,8 @@ internal fun NetworkPicker(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(start = 6.dp, end = 8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp)
             ) {
                 // Follows the others to the network they last wrote from: the change has to be seen.
                 AnimatedContent(
@@ -89,7 +89,7 @@ internal fun NetworkPicker(
                 ) { chat ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SourceIcon(sourceOf(chat), size = 20.dp)
                         Text(
@@ -151,7 +151,7 @@ private fun NetworkRow(chat: RoomSummary, budget: Int?, current: Boolean, onClic
         },
         onClick = onClick,
         modifier = Modifier
-            .padding(horizontal = 6.dp)
+            .padding(horizontal = 8.dp)
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(14.dp))
             .then(if (current) Modifier.background(colors.secondaryContainer) else Modifier)

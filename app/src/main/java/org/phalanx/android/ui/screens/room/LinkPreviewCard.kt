@@ -65,7 +65,7 @@ private fun Card(preview: LinkPreview, modifier: Modifier) {
                 modifier = Modifier.fillMaxWidth().height(ImageHeight)
             )
         }
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             preview.siteName?.let {
                 Text(
                     it,

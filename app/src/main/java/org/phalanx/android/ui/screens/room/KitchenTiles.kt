@@ -60,7 +60,7 @@ internal fun MixTile(
                 },
                 onLongClick = onLongClick,
                 onClick = onClick
-            ).padding(6.dp),
+            ).padding(8.dp),
             contentAlignment = Alignment.Center
         ) {
             when (val file = state) {

@@ -36,7 +36,7 @@ internal fun GhostLine(viewModel: GhostModeViewModel = hiltViewModel()) {
     ) {
         val color = MaterialTheme.colorScheme.tertiary
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.clickable(
                 role = Role.Button,

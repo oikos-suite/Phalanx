@@ -114,8 +114,8 @@ private fun StatusCard(status: SecurityStatus?, onVerify: () -> Unit, onEnterKey
         contentColor = if (verified) colors.onPrimaryContainer else colors.onErrorContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = AvatarShape,
                     color = if (verified) colors.primary else colors.error,

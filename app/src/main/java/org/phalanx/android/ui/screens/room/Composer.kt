@@ -137,7 +137,7 @@ private fun DictatingRow() {
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Row(
-                modifier = Modifier.height(32.dp).padding(horizontal = 14.dp),
+                modifier = Modifier.height(32.dp).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

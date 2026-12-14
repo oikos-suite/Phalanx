@@ -45,7 +45,7 @@ internal fun TapToLoad(
             Icon(
                 Symbols.Download,
                 contentDescription = stringResource(R.string.timeline_load_media, description),
-                modifier = Modifier.padding(14.dp).size(28.dp)
+                modifier = Modifier.padding(16.dp).size(28.dp)
             )
         }
     }

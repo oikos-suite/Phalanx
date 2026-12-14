@@ -79,7 +79,7 @@ private fun Swatch(fill: Brush, tint: Color, label: String, selected: Boolean, o
     val scale by animateFloatAsState(if (selected) 1f else RESTING, MaterialTheme.motionScheme.fastSpatialSpec())
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .width(68.dp)
             .clip(MaterialTheme.shapes.medium)
@@ -93,7 +93,7 @@ private fun Swatch(fill: Brush, tint: Color, label: String, selected: Boolean, o
                 .then(
                     if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier
                 )
-                .padding(5.dp)
+                .padding(4.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale

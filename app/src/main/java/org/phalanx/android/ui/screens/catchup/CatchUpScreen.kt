@@ -132,7 +132,7 @@ internal fun CatchUpLayout(
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "progress") { CatchUpProgress(cards, Modifier.riseIn(0L)) }
             item(key = "needs") {
@@ -248,8 +248,8 @@ private fun WhereItRuns(inCloud: Boolean) {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Icon(
                 if (inCloud) Symbols.Info else Symbols.PhonelinkLock,

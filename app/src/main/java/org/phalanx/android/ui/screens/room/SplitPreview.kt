@@ -67,7 +67,7 @@ internal fun SplitMeter(parts: List<MessageSplitter.Part>, budget: Int, length: 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             if (split) ShareBars(parts, budget)
             Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
@@ -78,7 +78,7 @@ internal fun SplitMeter(parts: List<MessageSplitter.Part>, budget: Int, length: 
 /** One short bar per message, filled to how much of the network's length it takes. */
 @Composable
 private fun ShareBars(parts: List<MessageSplitter.Part>, budget: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.width(44.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.width(44.dp)) {
         parts.take(MAX_BARS).forEach { part ->
             Box(
                 Modifier
@@ -117,7 +117,7 @@ internal fun SplitPreview(
         color = colors.surfaceContainer,
         modifier = Modifier.padding(bottom = 4.dp)
     ) {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 6.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(shape = RoundedCornerShape(14.dp), color = colors.tertiaryContainer) {
                     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
@@ -139,7 +139,7 @@ internal fun SplitPreview(
                     Icon(Symbols.Close, contentDescription = stringResource(R.string.split_preview_close))
                 }
             }
-            Column(Modifier.padding(top = 10.dp).heightIn(max = 244.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.padding(top = 8.dp).heightIn(max = 244.dp).verticalScroll(rememberScrollState())) {
                 parts.forEachIndexed { index, part ->
                     PartRow(index + 1, part.text, count.format(part.text.length))
                     part.cut?.let { CutRail(it) }
@@ -160,7 +160,7 @@ private fun PartRow(number: Int, text: String, length: String) {
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.surfaceContainerHighest, RoundedCornerShape(16.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {

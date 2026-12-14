@@ -82,8 +82,8 @@ internal fun RoomRow(
                     onClick = onClick,
                     onLongClick = onLongClick
                 )
-                .padding(horizontal = 16.dp, vertical = 11.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box {
@@ -112,7 +112,7 @@ internal fun RoomRow(
                 }
                 RowPreview(room, draft, unread)
             }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 room.lastActivityMillis?.let { millis ->
                     Text(
                         text = remember(millis) { formatActivity(context, millis) },

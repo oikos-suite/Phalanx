@@ -53,11 +53,11 @@ internal fun AttachTray(visible: Boolean, choices: List<AttachChoice>, onDismiss
         exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .sheetBackPreview(back)
-                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 12.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 12.dp)
         ) {
             choices.chunked(PER_ROW).forEachIndexed { row, three ->
                 Row(Modifier.fillMaxWidth()) {

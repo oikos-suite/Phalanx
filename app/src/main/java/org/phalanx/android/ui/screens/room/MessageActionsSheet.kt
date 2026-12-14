@@ -91,7 +91,7 @@ internal fun MessageActionsContent(
         if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
     }
     val style = MaterialTheme.typography.bodyLarge
-    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         if (quick.isNotEmpty()) MessageQuickBar(quick, Modifier.padding(bottom = 4.dp))
         actions.forEach {
             PlainMenuItem(
@@ -107,7 +107,7 @@ internal fun MessageActionsContent(
         LinkActions(remember(message.body) { linksOf(message.body) }, onCopyLink, onShareLink)
         if (!message.isOwn || live) {
             HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 color = MaterialTheme.colorScheme.outlineVariant
             )
         }

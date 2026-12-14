@@ -43,6 +43,7 @@ import org.phalanx.android.R
 import org.phalanx.android.core.ai.SummaryPoint
 import org.phalanx.android.core.ai.SummaryScope
 import org.phalanx.android.ui.components.CloudNote
+import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -72,14 +73,14 @@ internal fun SummaryCard(summary: SummaryViewModel, room: RoomViewModel, modifie
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 3.dp,
+            shadowElevation = Elevation.Resting,
             modifier = Modifier
                 .padding(horizontal = 12.dp)
                 .fillMaxWidth()
                 .animateContentSize(motion.defaultSpatialSpec())
         ) {
             Column(
-                modifier = Modifier.padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 14.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 CardHeader(shown, expanded, onToggle = { expanded = !expanded }, onClose = summary::dismiss)
@@ -97,7 +98,7 @@ internal fun SummaryCard(summary: SummaryViewModel, room: RoomViewModel, modifie
 @Composable
 private fun CardHeader(state: SummaryState, expanded: Boolean, onToggle: () -> Unit, onClose: () -> Unit) {
     val turn by animateFloatAsState(if (expanded) HALF_TURN else 0f, MaterialTheme.motionScheme.fastSpatialSpec())
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Symbols.Summarize, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
             Text(
@@ -188,7 +189,7 @@ private fun Point(point: SummaryPoint, onJump: (String) -> Unit) {
     val eventId = point.eventId
     val content: @Composable () -> Unit = {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

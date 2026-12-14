@@ -103,7 +103,7 @@ private fun RoomListBody(
                 CatchUpCard(
                     catchUp,
                     onOpenCatchUp,
-                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).animateItem(
+                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).animateItem(
                         fadeInSpec = motion.defaultEffectsSpec(),
                         placementSpec = motion.defaultSpatialSpec(),
                         fadeOutSpec = motion.defaultEffectsSpec()
@@ -130,7 +130,7 @@ private fun RoomListBody(
                     rail,
                     onOpenRoom,
                     onLongClick,
-                    Modifier.padding(bottom = 6.dp).animateItem(
+                    Modifier.padding(bottom = 8.dp).animateItem(
                         fadeInSpec = motion.defaultEffectsSpec(),
                         placementSpec = motion.defaultSpatialSpec(),
                         fadeOutSpec = motion.defaultEffectsSpec()
@@ -139,7 +139,7 @@ private fun RoomListBody(
             }
         }
         item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
-            RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 6.dp))
+            RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 8.dp))
         }
         if (focusing && deck.isNotEmpty() && listed.isNotEmpty()) {
             item(key = CALM_KEY, contentType = CALM_KEY) {
@@ -190,7 +190,7 @@ private fun RoomListBody(
                         fadeOutSpec = motion.defaultEffectsSpec()
                     )
                     .listEntrance(index, intro)
-                    .padding(start = 14.dp, end = 14.dp, bottom = SegmentGap)
+                    .padding(start = 16.dp, end = 16.dp, bottom = SegmentGap)
                     .clip(segmentedShape(index, listed.size, RowOuterCorner, RowInnerCorner))
             ) {
                 RoomRow(

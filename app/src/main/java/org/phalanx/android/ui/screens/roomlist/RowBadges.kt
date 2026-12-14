@@ -65,7 +65,7 @@ internal fun UnreadBadge(count: Long, mention: Boolean, muted: Boolean) {
             .defaultMinSize(minWidth = 24.dp, minHeight = 24.dp)
             .semantics { contentDescription = description }
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 7.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
             // A new message rolls the count up, like an odometer.
             val motion = MaterialTheme.motionScheme
             AnimatedContent(

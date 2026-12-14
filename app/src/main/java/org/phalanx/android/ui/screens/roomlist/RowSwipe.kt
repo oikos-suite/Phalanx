@@ -117,7 +117,7 @@ internal fun RowSwipe(
                     .padding(horizontal = 24.dp)
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .alpha(progress)

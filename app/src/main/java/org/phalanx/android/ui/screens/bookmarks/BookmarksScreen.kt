@@ -76,7 +76,7 @@ internal fun BookmarksLayout(
                 top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 16.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (failed) {
                 item(key = "failed") {

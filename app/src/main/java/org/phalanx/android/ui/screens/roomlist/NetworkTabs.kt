@@ -166,7 +166,7 @@ private fun TabCount(unread: Int, isSelected: Boolean) {
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 6.dp)
+            modifier = Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 8.dp)
         ) {
             Text(
                 text = countText(unread),

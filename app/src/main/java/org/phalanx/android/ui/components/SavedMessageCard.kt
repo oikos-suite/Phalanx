@@ -59,7 +59,7 @@ internal fun SavedMessageCard(
     val placeStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
     val body: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 14.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (tag != null) {
@@ -78,7 +78,7 @@ internal fun SavedMessageCard(
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MatrixAvatar(name = face, media = null, size = 32.dp)
                     Column(Modifier.weight(1f)) {
@@ -146,7 +146,7 @@ internal fun CardTag(icon: ImageVector, text: String, ringing: Boolean = false) 
     Surface(shape = CircleShape, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
         Row(
             modifier = Modifier.height(30.dp).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp).ringing(ringing))

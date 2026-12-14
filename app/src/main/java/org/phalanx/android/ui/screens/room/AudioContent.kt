@@ -141,8 +141,8 @@ private fun AudioPlayerRow(
     val ink = LocalContentColor.current
     val ground = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
     Row(
-        modifier = modifier.padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(onClick = onToggle, shape = CircleShape, color = ink, contentColor = ground) {

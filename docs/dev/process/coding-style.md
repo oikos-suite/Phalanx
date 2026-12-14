@@ -21,6 +21,8 @@ Formatting is enforced by ktlint (`.editorconfig`, `android_studio` style, 120 c
 - Every `LazyColumn`/`LazyRow` item has a stable, unique `key`. A timeline item's key is its event or transaction id.
 - Immutable `data class` state, annotated `@Immutable`/`@Stable` where it helps recomposition.
 - All user-visible text is a `@StringRes Int` in `strings.xml`, with `<plurals>` and positional format args.
+- Text sizes come from `MaterialTheme.typography`; only `ui/theme` imports `sp` (detekt `ForbiddenImport`).
+- Paddings and gaps sit on the 4 dp grid (2 dp for a hairline); `SpacingGridTest` checks it. Shadows use `Elevation`'s three levels.
 
 ## 4. Coroutines & Concurrency
 

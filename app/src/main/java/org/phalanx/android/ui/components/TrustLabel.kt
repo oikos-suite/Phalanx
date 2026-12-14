@@ -26,7 +26,7 @@ internal fun TrustLabel(trust: UserTrust, modifier: Modifier = Modifier) {
     }
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))

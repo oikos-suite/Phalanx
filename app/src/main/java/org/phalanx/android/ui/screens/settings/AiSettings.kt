@@ -134,8 +134,8 @@ private fun AiHero(@StringRes text: Int) {
     val colors = MaterialTheme.colorScheme
     val tone = toneOf(SettingsCategory.Ai)
     Row(
-        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(18.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val turn = if (LocalReducedMotion.current) {

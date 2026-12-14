@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.ui.components.withToggleHaptic
 
 /** One choice of a long-press menu. [checked] is set for an on/off one, drawn as a toggle up front. */
@@ -143,7 +142,8 @@ private fun QuickContent(action: MenuAction) {
             style = style,
             maxLines = 2,
             textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased(minFontSize = MIN_LABEL, maxFontSize = style.fontSize)
+            // No smaller than the smallest label of the type scale.
+            autoSize = TextAutoSize.StepBased(MaterialTheme.typography.labelSmall.fontSize, style.fontSize)
         )
     }
 }
@@ -175,4 +175,3 @@ private fun MenuList(actions: List<MenuAction>, destructive: Boolean) {
 
 private const val QUICK = 4
 private val QUICK_HEIGHT = 84.dp
-private val MIN_LABEL = 10.sp

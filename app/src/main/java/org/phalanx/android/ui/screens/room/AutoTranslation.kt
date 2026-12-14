@@ -54,14 +54,14 @@ internal fun TranslatableText(
                 stringResource(R.string.auto_translate_show_translation),
                 Modifier
                     .combinedClickable(role = Role.Button, onLongClick = onLongPress) { auto.toggleOriginal(key) }
-                    .padding(start = 14.dp, end = 14.dp, top = 4.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp)
             )
         }
         else -> Column(
             Modifier
                 .combinedClickable(role = Role.Button, onLongClick = onLongPress) { auto.toggleOriginal(key) }
                 .then(modifier)
-                .padding(bottom = 10.dp),
+                .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(translated, style = MaterialTheme.typography.bodyLarge)

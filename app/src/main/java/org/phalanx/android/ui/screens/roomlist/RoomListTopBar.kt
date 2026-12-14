@@ -108,7 +108,7 @@ private fun ConnectionLine(viewModel: ConnectionViewModel = hiltViewModel()) {
         val offline = settled == ConnectionState.Offline
         val color = if (offline) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clickable(enabled = offline, onClick = viewModel::reconnect)

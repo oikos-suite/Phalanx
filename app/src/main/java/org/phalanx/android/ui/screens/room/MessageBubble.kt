@@ -111,7 +111,7 @@ internal fun MessageBubble(
                         maxLines = 1,
                         modifier = Modifier
                             .clickable(role = Role.Button) { actions.onOpenProfile(message.senderId) }
-                            .padding(start = 14.dp, bottom = 4.dp)
+                            .padding(start = 16.dp, bottom = 4.dp)
                     )
                 }
                 Bubble(message, startsRun, actions)
@@ -134,7 +134,7 @@ internal fun MessageBubble(
                 SendStatus(
                     message = message,
                     onTap = { actions.onRetry(message) },
-                    modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                 )
             }
         }

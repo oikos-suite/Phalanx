@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 
 enum class NoticeKind { Info, Done, Scheduled, Error }
@@ -97,7 +98,7 @@ private fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
         shape = RoundedCornerShape(28.dp),
         color = container,
         contentColor = content,
-        shadowElevation = 6.dp,
+        shadowElevation = Elevation.Floating,
         modifier = Modifier
             .widthIn(max = 560.dp)
             .semantics { liveRegion = LiveRegionMode.Polite }
@@ -107,12 +108,12 @@ private fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
             )
     ) {
         Row(
-            modifier = Modifier.padding(start = 10.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = accent, contentColor = container) {
-                Icon(iconOf(notice.kind), contentDescription = null, modifier = Modifier.padding(10.dp).size(24.dp))
+                Icon(iconOf(notice.kind), contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp))
             }
             Column(Modifier.weight(1f, fill = false)) {
                 notice.atMillis?.let {

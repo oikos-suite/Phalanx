@@ -65,8 +65,8 @@ internal fun LoginLayout(state: LoginUiState, actions: LoginActions) {
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 72.dp, bottom = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = 24.dp, end = 24.dp, top = 72.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Welcome()
             // The next step slides in from the side, the way back slides it out again.

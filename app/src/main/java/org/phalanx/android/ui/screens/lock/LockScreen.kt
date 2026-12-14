@@ -88,7 +88,7 @@ internal fun LockLayout(
                 stringResource(R.string.lock_title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 10.dp)
+                modifier = Modifier.padding(top = 8.dp)
             )
             Text(
                 stringResource(R.string.lock_body),

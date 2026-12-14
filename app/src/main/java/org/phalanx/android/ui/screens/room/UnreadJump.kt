@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 
 // The down arrow turned to point up, towards older messages.
@@ -67,7 +68,7 @@ internal fun UnreadJump(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = 6.dp,
+            shadowElevation = Elevation.Floating,
             modifier = Modifier.semantics { contentDescription = label }
         ) {
             Row(
@@ -92,7 +93,7 @@ internal fun UnreadJump(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ),
-                        contentPadding = PaddingValues(horizontal = 14.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                         modifier = Modifier.height(36.dp)
                     ) {
                         Icon(Symbols.Summarize, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -100,7 +101,7 @@ internal fun UnreadJump(
                             stringResource(R.string.summary_action),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 6.dp)
+                            modifier = Modifier.padding(start = 8.dp)
                         )
                     }
                 }

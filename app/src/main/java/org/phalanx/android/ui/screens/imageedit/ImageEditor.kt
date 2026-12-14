@@ -109,7 +109,7 @@ private fun EditorContent(source: android.graphics.Bitmap, onDone: (ImageEdits) 
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(Color.Black),
             contentAlignment = Alignment.Center

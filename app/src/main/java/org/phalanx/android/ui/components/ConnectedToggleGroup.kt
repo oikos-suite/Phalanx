@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * A single choice as a rounded track with one pill in it: choosing slides the pill over to the
@@ -87,7 +86,8 @@ internal fun <T> ConnectedToggleGroup(
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = MinLabel, maxFontSize = style.fontSize),
+                    // No smaller than the smallest label of the type scale.
+                    autoSize = TextAutoSize.StepBased(MaterialTheme.typography.labelSmall.fontSize, style.fontSize),
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
             }
@@ -96,5 +96,4 @@ internal fun <T> ConnectedToggleGroup(
 }
 
 private val TrackHeight = 44.dp
-private val MinLabel = 11.sp
 private val TrackInset = 4.dp

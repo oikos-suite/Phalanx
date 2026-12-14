@@ -105,7 +105,7 @@ private fun Tile(media: OutgoingMedia?) {
                 Icon(Symbols.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
             }
             is OutgoingMedia.Document, is OutgoingMedia.Voice -> Column(
-                modifier = Modifier.padding(6.dp),
+                modifier = Modifier.padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {

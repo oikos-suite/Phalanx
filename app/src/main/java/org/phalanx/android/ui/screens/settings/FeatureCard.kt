@@ -130,8 +130,8 @@ private fun StatusChip(status: FeatureStatus) {
             .padding(top = 4.dp)
             .clip(MaterialTheme.shapes.small)
             .background(if (status.ready) colors.secondaryContainer else colors.errorContainer)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

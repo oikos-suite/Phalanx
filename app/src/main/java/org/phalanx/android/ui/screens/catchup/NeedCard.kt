@@ -84,7 +84,7 @@ internal fun NeedCard(
                 alpha = 1f - away.value
             }
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val waiting = need.kind == NeedKind.Waiting
             Surface(
                 shape = CircleShape,
@@ -95,7 +95,7 @@ internal fun NeedCard(
                     stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -167,8 +167,8 @@ private fun PresetChips(onPick: (Long) -> Unit, onCancel: () -> Unit) {
     val now = ZonedDateTime.now()
     FlowRow(
         verticalArrangement = Arrangement.Center,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.padding(top = 6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 8.dp)
     ) {
         TimePreset.available(now).forEachIndexed { index, preset ->
             Button(

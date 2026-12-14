@@ -57,7 +57,7 @@ internal fun MessageQuickBar(actions: List<QuickAction>, modifier: Modifier = Mo
                     .clip(RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button, onClick = action.onClick)
                     .semantics(mergeDescendants = true) { contentDescription = description }
-                    .padding(vertical = 6.dp)
+                    .padding(vertical = 8.dp)
             ) {
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
                     Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
@@ -70,7 +70,7 @@ internal fun MessageQuickBar(actions: List<QuickAction>, modifier: Modifier = Mo
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 6.dp)
+                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
         }

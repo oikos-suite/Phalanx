@@ -91,7 +91,7 @@ internal fun ScheduleSheet(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TimePreset.available(now).forEach { preset ->
                     Choice(Symbols.Schedule, stringResource(preset.label), selected = preset == chosen) {
                         if (chosen == null) chosen = preset
@@ -134,7 +134,7 @@ private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick:
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             AnimatedContent(
