@@ -89,7 +89,7 @@ internal fun InputRow(
         TextField(
             value = state.input,
             onValueChange = actions.onDraftChange,
-            modifier = Modifier.weight(1f).focusRequester(focus),
+            modifier = Modifier.weight(1f).focusRequester(focus).composerAnchor(LocalComposerAnchor.current),
             placeholder = { Text(stringResource(R.string.composer_hint)) },
             shape = RoundedCornerShape(26.dp),
             maxLines = MAX_LINES,

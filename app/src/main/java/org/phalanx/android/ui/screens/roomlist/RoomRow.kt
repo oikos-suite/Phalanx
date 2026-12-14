@@ -40,6 +40,7 @@ import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.icon
+import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.tabular
@@ -171,6 +172,7 @@ private fun RoomAvatar(room: RoomSummary) {
         name = room.name,
         media = room.avatar,
         size = 52.dp,
+        modifier = Modifier.sharedFace(room.id),
         shape = faceShape(room.isDirect),
         textStyle = MaterialTheme.typography.titleMedium
     )

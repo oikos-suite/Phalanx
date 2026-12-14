@@ -36,6 +36,7 @@ import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.CopyIdChip
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.hapticToggleable
+import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 
@@ -64,6 +65,7 @@ internal fun DetailsHeader(
             name = room.name,
             media = room.avatar,
             size = 112.dp,
+            modifier = Modifier.sharedFace(room.id),
             shape = faceShape(room.isDirect),
             textStyle = MaterialTheme.typography.displaySmall
         )

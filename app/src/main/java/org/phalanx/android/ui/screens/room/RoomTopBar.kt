@@ -30,6 +30,7 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.screenGlow
+import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.Symbols
@@ -67,7 +68,13 @@ internal fun RoomTopBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (title.isNotEmpty()) {
-                    MatrixAvatar(title, header?.avatar, 42.dp, shape = faceShape(header?.isDirect != false))
+                    MatrixAvatar(
+                        title,
+                        header?.avatar,
+                        42.dp,
+                        modifier = header?.let { Modifier.sharedFace(it.id) } ?: Modifier,
+                        shape = faceShape(header?.isDirect != false)
+                    )
                 }
                 Column {
                     Text(

@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screens.room
 
 import android.text.format.DateUtils
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,6 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.ui.components.BackButton
+import org.phalanx.android.ui.components.backPreview
+import org.phalanx.android.ui.components.rememberBackPreview
 import org.phalanx.android.ui.screens.search.highlight
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
@@ -72,14 +73,14 @@ internal fun RoomSearchOverlay(
     onClose: () -> Unit
 ) {
     LaunchedEffect(visible, roomIds) { if (visible) search.start(roomIds) else search.stop() }
-    BackHandler(enabled = visible, onBack = onClose)
+    val back = rememberBackPreview(visible, onClose)
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { -it / RISE },
         exit = fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / RISE }
     ) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(Modifier.fillMaxSize().backPreview(back), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
                 SearchField(search, onClose)
                 Results(search, onPick = {

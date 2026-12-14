@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -13,8 +14,10 @@ import org.junit.runner.RunWith
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.room.ComposerActions
+import org.phalanx.android.ui.screens.room.ComposerAnchor
 import org.phalanx.android.ui.screens.room.ComposerState
 import org.phalanx.android.ui.screens.room.InputRow
+import org.phalanx.android.ui.screens.room.LocalComposerAnchor
 import org.phalanx.android.ui.screens.room.LocalRoomTint
 import org.phalanx.android.ui.screens.room.MessageActions
 import org.phalanx.android.ui.screens.room.RoomTopBar
@@ -55,7 +58,7 @@ internal fun Conversation(
     val room = SampleChat.room
     val tint = avatarTone(room.name)
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
-    CompositionLocalProvider(LocalRoomTint provides tint) {
+    CompositionLocalProvider(LocalRoomTint provides tint, LocalComposerAnchor provides remember { ComposerAnchor() }) {
         Scaffold(
             modifier = Modifier.screenGlow(tint),
             containerColor = Color.Transparent,
