@@ -37,11 +37,17 @@ class RoomScreenshots {
 
     @Test
     fun conversationLight() = compose.shoot("05_conversation_clair", dark = false) { Conversation() }
+
+    /** A draft in the field, so the send button shows in place of the microphone. */
+    @Test
+    fun conversationTyping() = compose.shoot("06_conversation_saisie") {
+        Conversation(ComposerState().withDraft("On réserve pour 20 h ?"))
+    }
 }
 
 /** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
 @Composable
-private fun Conversation() {
+private fun Conversation(composer: ComposerState = ComposerState()) {
     val room = SampleRooms.rooms[1].copy(memberCount = 4)
     val tint = avatarTone(room.name)
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = SampleChat.entries, canLoadOlder = false)
@@ -53,7 +59,7 @@ private fun Conversation() {
                 RoomTopBar(room, null, onBack = {}, onOpenDetails = {}, onSummarize = {}, onSearch = {})
             },
             bottomBar = {
-                InputRow(ComposerState(), composerActions, enterToSend = false)
+                InputRow(composer, composerActions, enterToSend = false)
             }
         ) { padding ->
             TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}

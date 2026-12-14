@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.data.model.StoragePart
+import org.phalanx.android.data.model.StorageUsage
 import org.phalanx.android.data.repository.AccountDetails
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.screens.account.AccountActions
@@ -16,6 +18,7 @@ import org.phalanx.android.ui.screens.settings.AboutSettings
 import org.phalanx.android.ui.screens.settings.SettingsCategory
 import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
 import org.phalanx.android.ui.screens.settings.SettingsLayout
+import org.phalanx.android.ui.screens.settings.StorageHero
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -42,6 +45,22 @@ class SettingsScreenshots {
     @Test
     fun about() = compose.shoot("21_a_propos") {
         SettingsCategoryFrame(SettingsCategory.About, remember { SnackbarHostState() }, onBack = {}) { AboutSettings() }
+    }
+
+    /** The storage total: the large number counts up in the display style. */
+    @Test
+    fun storage() = compose.shoot("23_stockage") {
+        val usage = StorageUsage(
+            listOf(
+                StoragePart.Messages to 182_000_000L,
+                StoragePart.Media to 412_000_000L,
+                StoragePart.Keys to 3_000_000L,
+                StoragePart.App to 96_000_000L
+            )
+        )
+        SettingsCategoryFrame(SettingsCategory.Storage, remember { SnackbarHostState() }, onBack = {}) {
+            StorageHero(usage)
+        }
     }
 
     @Test
