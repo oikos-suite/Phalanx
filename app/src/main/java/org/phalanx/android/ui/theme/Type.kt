@@ -46,21 +46,13 @@ private val FullLineHeight = LineHeightStyle(
     trim = LineHeightStyle.Trim.None
 )
 
-/*
- * Tabular figures (the font's `tnum` feature) on titles and labels: times, counts and the storage
- * total keep the same width as they change, so a column of times lines up and a number counting
- * up does not wobble. Body text keeps proportional figures, which read better inside a sentence.
- */
-private const val TABULAR_FIGURES = "tnum"
-
 private fun title(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
     fontFamily = PhalanxRoundedFontFamily,
     lineHeightStyle = FullLineHeight,
     fontWeight = weight,
     fontSize = size,
     lineHeight = line,
-    letterSpacing = spacing,
-    fontFeatureSettings = TABULAR_FIGURES
+    letterSpacing = spacing
 )
 
 private fun body(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
@@ -72,8 +64,12 @@ private fun body(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: Te
     letterSpacing = spacing
 )
 
-private fun label(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) =
-    body(weight, size, line, spacing).copy(fontFeatureSettings = TABULAR_FIGURES)
+/**
+ * The font's tabular figures: every digit one width, so times in a column line up and a number that
+ * changes in place (a count, a duration, the storage total) does not wobble. Only for such numbers:
+ * in this font the feature also widens the space, which loosens ordinary words.
+ */
+internal fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 /** One weight step up: the Expressive "emphasized" twin of a style, for a selected or key element. */
 private fun TextStyle.emphasized(): TextStyle {
@@ -95,9 +91,9 @@ private val TitleSmall = title(FontWeight.Medium, 14.sp, 20.sp, 0.1.sp)
 private val BodyLarge = body(FontWeight.Normal, 16.sp, 24.sp, 0.3.sp)
 private val BodyMedium = body(FontWeight.Normal, 14.sp, 20.sp, 0.2.sp)
 private val BodySmall = body(FontWeight.Normal, 12.sp, 16.sp)
-private val LabelLarge = label(FontWeight.SemiBold, 14.sp, 20.sp, 0.1.sp)
-private val LabelMedium = label(FontWeight.Medium, 12.sp, 16.sp, 0.4.sp)
-private val LabelSmall = label(FontWeight.SemiBold, 10.sp, 14.sp, 0.5.sp)
+private val LabelLarge = body(FontWeight.SemiBold, 14.sp, 20.sp, 0.1.sp)
+private val LabelMedium = body(FontWeight.Medium, 12.sp, 16.sp, 0.4.sp)
+private val LabelSmall = body(FontWeight.SemiBold, 10.sp, 14.sp, 0.5.sp)
 
 /**
  * Every style of the scale, the emphasized ones included. A style left out falls back to Material's

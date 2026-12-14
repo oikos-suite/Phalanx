@@ -42,6 +42,7 @@ import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.icon
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
+import org.phalanx.android.ui.theme.tabular
 
 /** One chat. Unread ones stand out in weight and colour; a long press opens its menu. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -114,7 +115,7 @@ internal fun RoomRow(
                 room.lastActivityMillis?.let { millis ->
                     Text(
                         text = remember(millis) { formatActivity(context, millis) },
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.tabular(),
                         fontWeight = if (unread) FontWeight.Bold else null,
                         color = if (unread) colors.primary else colors.onSurfaceVariant
                     )

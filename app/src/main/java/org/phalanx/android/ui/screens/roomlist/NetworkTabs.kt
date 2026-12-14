@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.tabular
 
 /**
  * Where the rooms come from, as tabs under the title: All, Matrix, then each network, busiest
@@ -67,6 +68,7 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
     val pillX by animateFloatAsState(placed?.first ?: 0f, spatial)
     val pillWidth by animateFloatAsState(placed?.second ?: 0f, spatial)
     val pill = colors.primary
+    val shares = rememberTabShares(sources)
     LazyRow(
         state = listState,
         contentPadding = PaddingValues(horizontal = TrackInset),
@@ -86,13 +88,14 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
                 )
             }
     ) {
-        // A few networks share the track evenly; more than that scroll at their own widths.
+        // A few networks share the whole track, each in proportion to its name and count; more
+        // than that scroll at their own widths.
         val even = sources.size <= EVEN_TABS
-        items(sources, key = { it.source.toString() }) { count ->
+        itemsIndexed(sources, key = { _, count -> count.source.toString() }) { position, count ->
             NetworkTab(
                 count,
                 count.source == selected,
-                if (even) Modifier.fillParentMaxWidth(1f / sources.size) else Modifier
+                if (even) Modifier.fillParentMaxWidth(shares[position]) else Modifier
             ) { onSelect(count.source) }
         }
     }
@@ -105,7 +108,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
         if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
         MaterialTheme.motionScheme.defaultEffectsSpec()
     )
-    val label = stringResource(if (count.source == RoomSource.All) R.string.roomlist_filter_all else count.source.label)
+    val label = stringResource(tabLabel(count.source))
     val unread = count.unread.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     val description = if (unread > 0) {
         label + ", " + pluralStringResource(R.plurals.roomlist_unread, unread, unread)
@@ -166,12 +169,10 @@ private fun TabCount(unread: Int, isSelected: Boolean) {
             modifier = Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 6.dp)
         ) {
             Text(
-                text = if (unread > MAX_COUNT) "$MAX_COUNT+" else unread.toString(),
-                style = MaterialTheme.typography.labelSmall,
+                text = countText(unread),
+                style = MaterialTheme.typography.labelSmall.tabular(),
                 fontWeight = FontWeight.Bold
             )
         }
     }
 }
-
-private const val MAX_COUNT = 99

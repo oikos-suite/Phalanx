@@ -49,6 +49,7 @@ import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.VoiceSpeed
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 private const val PROGRESS_TICK_MILLIS = 100L
 private const val MIN_BAR = 0.08f
@@ -165,7 +166,7 @@ private fun AudioPlayerRow(
         } else {
             Text(
                 text = body.durationMillis?.let(::formatDuration) ?: stringResource(kindLabel(body)),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.tabular(),
                 fontWeight = FontWeight.Bold
             )
         }

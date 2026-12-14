@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 // Must match the recorder's sampling interval: one level per tenth of a second.
 private const val MILLIS_PER_SAMPLE = 100L
@@ -94,7 +95,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                     RecordingDot()
                     Text(
                         formatDuration(levels.size * MILLIS_PER_SAMPLE),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.tabular(),
                         fontWeight = FontWeight.ExtraBold
                     )
                     // The newest samples on the right; older ones scroll off the left as it grows.

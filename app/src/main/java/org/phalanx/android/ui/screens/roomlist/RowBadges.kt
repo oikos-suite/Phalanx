@@ -31,6 +31,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.tabular
 
 @Composable
 internal fun UnreadDot() {
@@ -76,7 +77,7 @@ internal fun UnreadBadge(count: Long, mention: Boolean, muted: Boolean) {
             ) { shown ->
                 Text(
                     text = if (shown > MAX_BADGE) "$MAX_BADGE+" else shown.toString(),
-                    style = MaterialTheme.typography.labelSmall
+                    style = MaterialTheme.typography.labelSmall.tabular()
                 )
             }
         }
