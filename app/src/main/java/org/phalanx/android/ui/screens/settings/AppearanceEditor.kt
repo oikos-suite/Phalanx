@@ -16,4 +16,6 @@ interface AppearanceEditor {
     fun setReduceMotion(enabled: Boolean)
 
     fun setHaptics(enabled: Boolean)
+
+    fun setSounds(enabled: Boolean)
 }

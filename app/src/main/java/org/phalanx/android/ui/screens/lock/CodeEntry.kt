@@ -44,6 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.core.security.CodeHash
+import org.phalanx.android.ui.components.LocalUiSounds
+import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
@@ -72,9 +74,11 @@ internal fun CodeEntry(check: CodeCheck, onSubmit: (String) -> Unit, onEdited: (
     val reducedMotion = LocalReducedMotion.current
     val fast = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val haptics = LocalHapticFeedback.current
+    val sounds = LocalUiSounds.current
     LaunchedEffect(wrong) {
         if (!wrong) return@LaunchedEffect
         haptics.performHapticFeedback(HapticFeedbackType.Reject)
+        sounds.play(UiSound.Wrong)
         code = ""
         if (reducedMotion) return@LaunchedEffect
         repeat(SHAKES) { step -> shake.animateTo(if (step % 2 == 0) reach else -reach, fast) }

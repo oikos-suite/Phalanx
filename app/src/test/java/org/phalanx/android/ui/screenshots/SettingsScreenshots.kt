@@ -115,5 +115,7 @@ class SettingsScreenshots {
         override fun setReduceMotion(enabled: Boolean) = Unit
 
         override fun setHaptics(enabled: Boolean) = Unit
+
+        override fun setSounds(enabled: Boolean) = Unit
     }
 }

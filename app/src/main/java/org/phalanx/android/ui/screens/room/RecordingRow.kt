@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.LocalUiSounds
+import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
@@ -116,7 +118,11 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, tint, it)
                     }
                 }
-                val send = withHaptic(HapticFeedbackType.ContextClick, onSend)
+                val sounds = LocalUiSounds.current
+                val send = withHaptic(HapticFeedbackType.ContextClick) {
+                    sounds.play(UiSound.Sent)
+                    onSend()
+                }
                 Surface(onClick = send, shape = CircleShape, color = Color.Transparent, contentColor = ink) {
                     Box(Modifier.size(PillHeight), contentAlignment = Alignment.Center) {
                         Icon(Symbols.Send, contentDescription = stringResource(R.string.composer_record_send))

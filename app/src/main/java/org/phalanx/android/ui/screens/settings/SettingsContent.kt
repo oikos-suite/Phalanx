@@ -164,6 +164,12 @@ internal fun AppearanceSettings(current: AppSettings, editor: AppearanceEditor) 
                         R.string.settings_haptics_summary, current.haptics, editor::setHaptics
                     )
                 )
+                add(
+                    SwitchSetting(
+                        R.string.settings_sounds,
+                        R.string.settings_sounds_summary, current.sounds, editor::setSounds
+                    )
+                )
             }
         )
     }

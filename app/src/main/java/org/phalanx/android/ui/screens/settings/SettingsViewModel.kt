@@ -63,6 +63,8 @@ class SettingsViewModel @Inject constructor(
 
     override fun setHaptics(enabled: Boolean) = edit { store.setHaptics(enabled) }
 
+    override fun setSounds(enabled: Boolean) = edit { store.setSounds(enabled) }
+
     override fun setMessageTextSize(size: TextSize) = edit { store.setMessageTextSize(size) }
 
     fun setEnterToSend(enabled: Boolean) = edit { store.setEnterToSend(enabled) }
