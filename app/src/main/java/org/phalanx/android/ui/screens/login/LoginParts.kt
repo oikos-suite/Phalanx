@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,7 +80,7 @@ internal fun LoginField(
         shape = FieldShape,
         leadingIcon = { Icon(icon, contentDescription = null) },
         placeholder = { Text(stringResource(placeholder)) },
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+        textStyle = MaterialTheme.typography.bodyLarge,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
@@ -165,15 +164,13 @@ internal fun Welcome() {
     }
     Text(
         text = stringResource(R.string.login_welcome),
-        fontSize = 40.sp,
-        lineHeight = 42.sp,
-        fontWeight = FontWeight.ExtraBold,
+        style = MaterialTheme.typography.displaySmallEmphasized,
         color = colors.onSurface,
         modifier = Modifier.padding(top = 10.dp).riseIn(STAGGER_MILLIS).semantics { heading() }
     )
     Text(
         text = stringResource(R.string.login_tagline),
-        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+        style = MaterialTheme.typography.bodyLarge,
         color = colors.onSurfaceVariant,
         modifier = Modifier.riseIn(STAGGER_MILLIS * 2)
     )

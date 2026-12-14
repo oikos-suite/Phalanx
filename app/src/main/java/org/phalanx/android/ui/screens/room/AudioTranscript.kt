@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
@@ -74,7 +73,7 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
                     } else {
                         stringResource(R.string.transcript_quoted, text)
                     },
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp)
+                    style = MaterialTheme.typography.bodyMedium
                 )
                 if (state.transcript.partial) Muted(stringResource(R.string.transcript_partial), Modifier)
             }

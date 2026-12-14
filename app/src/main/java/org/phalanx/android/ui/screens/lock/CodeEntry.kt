@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.core.security.CodeHash
 import org.phalanx.android.ui.theme.LocalReducedMotion
@@ -201,7 +200,7 @@ private const val DISABLED_ALPHA = 0.38f
 private fun KeyText(digit: String) {
     Text(
         digit,
-        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
+        style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold
     )
 }

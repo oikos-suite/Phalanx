@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
@@ -87,13 +86,13 @@ internal fun LockLayout(
             LockMark()
             Text(
                 stringResource(R.string.lock_title),
-                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 10.dp)
             )
             Text(
                 stringResource(R.string.lock_body),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(onClick = onUnlock) {

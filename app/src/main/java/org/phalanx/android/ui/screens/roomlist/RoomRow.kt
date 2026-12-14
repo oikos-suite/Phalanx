@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +58,7 @@ internal fun RoomRow(
     lifted: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
     val unread = room.hasUnread
     val interaction = remember { MutableInteractionSource() }
     val container by animateColorAsState(
@@ -111,7 +113,7 @@ internal fun RoomRow(
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 room.lastActivityMillis?.let { millis ->
                     Text(
-                        text = remember(millis) { formatActivity(millis) },
+                        text = remember(millis) { formatActivity(context, millis) },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (unread) FontWeight.Bold else null,
                         color = if (unread) colors.primary else colors.onSurfaceVariant

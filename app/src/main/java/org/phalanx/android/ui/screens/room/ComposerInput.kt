@@ -162,11 +162,13 @@ private fun SendButton(
     val scheduleLabel = stringResource(R.string.schedule_action)
     val interaction = remember { MutableInteractionSource() }
     val motion = MaterialTheme.motionScheme
+    // The chat's own colour, like the microphone it replaces: the button keeps its colour as typing starts.
+    val tint = LocalRoomTint.current.takeOrElse { colors.primary }
     Box {
         Surface(
             shape = SendShape,
-            color = if (enabled) colors.primary else colors.onSurface.copy(alpha = DISABLED_ALPHA),
-            contentColor = if (enabled) colors.onPrimary else colors.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
+            color = if (enabled) tint else colors.onSurface.copy(alpha = DISABLED_ALPHA),
+            contentColor = if (enabled) inkOn(tint) else colors.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
             modifier = Modifier
                 .size(ButtonSize)
                 .pressShrink(interaction)

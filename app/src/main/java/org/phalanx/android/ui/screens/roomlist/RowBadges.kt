@@ -1,5 +1,7 @@
 package org.phalanx.android.ui.screens.roomlist
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -83,14 +85,25 @@ internal fun UnreadBadge(count: Long, mention: Boolean, muted: Boolean) {
 
 private const val MAX_BADGE = 99L
 
-/** Today shows the time; anything older shows the date. */
-internal fun formatActivity(millis: Long): String {
+/**
+ * How long ago, the way people say it: the time today, "Yesterday", the short weekday within the
+ * week, then the day and month, with the year only once it is another year.
+ */
+internal fun formatActivity(context: Context, millis: Long): String {
     val zone = ZoneId.systemDefault()
     val moment = Instant.ofEpochMilli(millis).atZone(zone)
-    val formatter = if (moment.toLocalDate() == LocalDate.now(zone)) {
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    } else {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+    val day = moment.toLocalDate()
+    val today = LocalDate.now(zone)
+    if (day == today) return DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(moment)
+    if (day == today.minusDays(1)) return context.getString(R.string.timeline_yesterday)
+    val skeleton = when {
+        day.isAfter(today.minusDays(WEEK_DAYS)) -> "EEE"
+        day.year == today.year -> "dMMM"
+        else -> "dMMMyyyy"
     }
-    return formatter.format(moment)
+    val locale = context.resources.configuration.locales[0]
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(day)
+        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
 }
+
+private const val WEEK_DAYS = 7L

@@ -42,7 +42,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -152,7 +151,7 @@ private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick:
                     modifier = Modifier.size(18.dp)
                 )
             }
-            Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+            Text(label, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -180,7 +179,7 @@ private fun ExactTimingRow(exact: Boolean) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 stringResource(R.string.schedule_exact),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
+                style = MaterialTheme.typography.bodyLarge
             )
             if (!exact) {
                 Text(

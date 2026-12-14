@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.CustomEmote
 import org.phalanx.android.data.model.MessageBody
@@ -91,7 +90,7 @@ internal fun MessageActionsContent(
         }
         if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
     }
-    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
+    val style = MaterialTheme.typography.bodyLarge
     Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
         if (quick.isNotEmpty()) MessageQuickBar(quick, Modifier.padding(bottom = 4.dp))
         actions.forEach {

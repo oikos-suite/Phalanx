@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,7 +39,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 
 /**
@@ -129,11 +132,16 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
             // The whole tab, so the label sits in its middle when the tabs share the track evenly.
             modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)
         ) {
+            // A long network name steps down a size before it is ever cut, and is never cut mid-letter.
+            val style = MaterialTheme.typography.labelLarge
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = style,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = MinTabLabel, maxFontSize = style.fontSize),
+                modifier = Modifier.weight(1f, fill = false)
             )
             if (unread > 0) TabCount(unread, isSelected)
         }
@@ -141,6 +149,7 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
 }
 
 private val TrackHeight = 48.dp
+private val MinTabLabel = 11.sp
 private val TrackInset = 4.dp
 private const val EVEN_TABS = 4
 
