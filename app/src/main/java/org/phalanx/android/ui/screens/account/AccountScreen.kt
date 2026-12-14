@@ -40,7 +40,6 @@ import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
-import org.phalanx.android.ui.theme.avatarTone
 
 @Composable
 fun AccountScreen(
@@ -94,10 +93,8 @@ internal fun AccountLayout(
 ) {
     val scroll = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    // The face's own colour glows behind the title, as a chat's does behind its own.
-    val wash = profile?.let { avatarTone(it.label) } ?: MaterialTheme.colorScheme.primary
     Scaffold(
-        modifier = Modifier.screenGround(scrollBehavior, wash),
+        modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
             ScreenTopBar(stringResource(R.string.account_title), onBack, scrollBehavior)
