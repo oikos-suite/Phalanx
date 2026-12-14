@@ -34,6 +34,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.pressShrink
+import org.phalanx.android.ui.components.rememberFadeIn
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.screens.room.videoPreview
 import org.phalanx.android.ui.theme.Symbols
@@ -80,7 +81,7 @@ internal fun MediaTile(
         Box(contentAlignment = Alignment.Center) {
             thumbnail?.let {
                 AsyncImage(
-                    model = it,
+                    model = rememberFadeIn(it),
                     contentDescription = summaryOf(body),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

@@ -43,7 +43,7 @@ internal fun Timeline.upload(
                 size = size,
                 thumbnailInfo = null,
                 thumbnailSource = null,
-                blurhash = null,
+                blurhash = media.blurhash,
                 isAnimated = media.mimeType == "image/gif"
             )
         )
@@ -60,7 +60,7 @@ internal fun Timeline.upload(
                     ThumbnailInfo(it.height.toULong(), it.width.toULong(), it.mimeType, it.file.length().toULong())
                 },
                 thumbnailSource = null,
-                blurhash = null
+                blurhash = media.thumbnail?.blurhash
             )
         )
         is OutgoingMedia.Document -> sendFile(

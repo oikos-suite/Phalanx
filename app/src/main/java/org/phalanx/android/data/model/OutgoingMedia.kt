@@ -15,7 +15,9 @@ sealed interface OutgoingMedia {
         override val file: File,
         override val mimeType: String,
         val width: Int,
-        val height: Int
+        val height: Int,
+        /** Its colours in a few characters, for the receiver to paint while it loads; null for GIFs. */
+        val blurhash: String? = null
     ) : OutgoingMedia
 
     data class Video(

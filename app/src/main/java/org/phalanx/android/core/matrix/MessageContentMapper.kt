@@ -51,7 +51,8 @@ internal fun MessageType.toBody(isReply: Boolean): MessageBody = when (val type 
             isSticker = false,
             filename = filename,
             mimeType = info?.mimetype,
-            sizeBytes = info?.size?.toLong()
+            sizeBytes = info?.size?.toLong(),
+            blurhash = info?.blurhash
         )
     }
     is MessageType.Video -> with(type.content) {
@@ -64,7 +65,8 @@ internal fun MessageType.toBody(isReply: Boolean): MessageBody = when (val type 
             filename = filename,
             mimeType = info?.mimetype,
             caption = caption(caption, formattedCaption),
-            sizeBytes = info?.size?.toLong()
+            sizeBytes = info?.size?.toLong(),
+            blurhash = info?.blurhash
         )
     }
     is MessageType.Audio -> with(type.content) {

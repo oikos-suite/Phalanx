@@ -48,7 +48,7 @@ internal fun MatrixAvatar(
         if (media != null) {
             // Decorative: the name is always beside the avatar or in its button's description.
             AsyncImage(
-                model = MediaRequest(media, px),
+                model = rememberFadeIn(MediaRequest(media, px)),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize().clip(shape)

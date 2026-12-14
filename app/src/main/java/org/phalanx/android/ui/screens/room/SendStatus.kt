@@ -1,10 +1,19 @@
 package org.phalanx.android.ui.screens.room
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -87,4 +96,38 @@ private fun FailedMark(@StringRes description: Int, onTap: () -> Unit, modifier:
         tint = MaterialTheme.colorScheme.error,
         modifier = modifier.size(16.dp).clickable(role = Role.Button, onClick = onTap)
     )
+}
+
+/**
+ * Under the conversation's newest message when it is the user's own, where it stands in a word:
+ * read, delivered by the bridge, or sent. The question "have they seen it?" is answered at a
+ * glance, without dragging the conversation for its marks; it changes in place and leaves as
+ * soon as anyone answers.
+ */
+@Composable
+internal fun ReceiptLine(message: TimelineEntry.Message, newest: Boolean, modifier: Modifier = Modifier) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = newest && message.isOwn && !message.statusNeedsAttention(),
+        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+        exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        modifier = modifier
+    ) {
+        val label = when {
+            message.isRead -> R.string.timeline_read
+            message.bridgeDelivery == BridgeDelivery.Delivered -> R.string.timeline_receipt_delivered
+            else -> R.string.timeline_sent
+        }
+        AnimatedContent(
+            targetState = label,
+            transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) }
+        ) { shown ->
+            Text(
+                text = stringResource(shown),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, end = 6.dp)
+            )
+        }
+    }
 }

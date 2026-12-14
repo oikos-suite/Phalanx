@@ -184,6 +184,7 @@ internal fun TimelineList(
                                     actions = actions,
                                     modifier = Modifier.focusHighlight(entry.id == highlighted) { highlighted = null }
                                 )
+                                ReceiptLine(entry, newest = index == 0, Modifier.align(Alignment.End))
                                 marks.at(entry.eventId)?.let { SummaryMark(it, marks.onOpen) }
                             }
                         }
