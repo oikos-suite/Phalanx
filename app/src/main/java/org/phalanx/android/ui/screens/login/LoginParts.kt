@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -40,9 +38,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.rememberMorphShape
 import org.phalanx.android.ui.components.riseIn
-import org.phalanx.android.ui.theme.Symbols
 
 private val FieldShape = RoundedCornerShape(16.dp)
 
@@ -148,33 +144,22 @@ internal fun OrDivider(@StringRes text: Int) {
     }
 }
 
-/** The mark, slowly changing shape, the greeting large and bold, and what the app is in a line. */
+/** The greeting large and bold, and what the app is in a line. */
 @Composable
 internal fun Welcome() {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = rememberMorphShape(),
-        color = colors.primary,
-        contentColor = colors.onPrimary,
-        modifier = Modifier.riseIn(0L, from = LOGO_FROM)
-    ) {
-        Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-            Icon(Symbols.Chat, contentDescription = null, modifier = Modifier.size(34.dp))
-        }
-    }
     Text(
         text = stringResource(R.string.login_welcome),
         style = MaterialTheme.typography.displaySmallEmphasized,
         color = colors.onSurface,
-        modifier = Modifier.padding(top = 10.dp).riseIn(STAGGER_MILLIS).semantics { heading() }
+        modifier = Modifier.riseIn(0L).semantics { heading() }
     )
     Text(
         text = stringResource(R.string.login_tagline),
         style = MaterialTheme.typography.bodyLarge,
         color = colors.onSurfaceVariant,
-        modifier = Modifier.riseIn(STAGGER_MILLIS * 2)
+        modifier = Modifier.riseIn(STAGGER_MILLIS)
     )
 }
 
-private const val LOGO_FROM = 0.6f
 private const val STAGGER_MILLIS = 60L
