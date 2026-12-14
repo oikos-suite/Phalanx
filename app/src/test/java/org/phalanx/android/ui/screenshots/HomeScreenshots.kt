@@ -57,7 +57,7 @@ class HomeScreenshots {
 }
 
 @Composable
-private fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null) {
+internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.screenGlow(state.source.glowTint()).nestedScroll(scrollBehavior.nestedScrollConnection),

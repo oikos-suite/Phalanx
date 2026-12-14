@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.room.ComposerActions
 import org.phalanx.android.ui.screens.room.ComposerState
@@ -41,16 +42,19 @@ class RoomScreenshots {
     /** A draft in the field, so the send button shows in place of the microphone. */
     @Test
     fun conversationTyping() = compose.shoot("06_conversation_saisie") {
-        Conversation(ComposerState().withDraft("On réserve pour 20 h ?"))
+        Conversation(ComposerState().withDraft(SampleChat.DRAFT))
     }
 }
 
 /** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
 @Composable
-private fun Conversation(composer: ComposerState = ComposerState()) {
-    val room = SampleRooms.rooms[1].copy(memberCount = 4)
+internal fun Conversation(
+    composer: ComposerState = ComposerState(),
+    entries: List<TimelineEntry> = SampleChat.entries
+) {
+    val room = SampleChat.room
     val tint = avatarTone(room.name)
-    val state = RoomUiState.Ready(room.name, isDirect = false, entries = SampleChat.entries, canLoadOlder = false)
+    val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
     CompositionLocalProvider(LocalRoomTint provides tint) {
         Scaffold(
             modifier = Modifier.screenGlow(tint),

@@ -37,6 +37,16 @@ internal object SampleChat {
         isRead = own
     )
 
+    /** The group the conversation is in, as the list shows it. */
+    val room = SampleRooms.rooms[1].copy(memberCount = 4)
+
+    /** What the user types in the conversation. */
+    const val DRAFT = "On réserve pour 20 h ?"
+
+    /** [DRAFT] as it leaves the field: a local echo, not yet sent. */
+    val sending: TimelineEntry.Message = message("m10", "K", DRAFT, 0, own = true)
+        .copy(eventId = null, transactionId = "t10", sendState = SendState.Sending, isRead = false)
+
     private fun cheers(count: Int, byMe: Boolean) =
         ReactionSummary("👍", count, byMe, senderIds = List(count) { "@$it:exemple.org" })
 
