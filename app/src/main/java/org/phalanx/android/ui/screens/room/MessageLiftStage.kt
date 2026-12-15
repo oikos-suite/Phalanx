@@ -42,6 +42,7 @@ import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.TileShape
 
 private val QuickReactions = listOf("👍", "❤️", "😂", "😮", "😢", "🙏")
 
@@ -77,7 +78,7 @@ internal fun MessageLiftStage(
         LiftedBubble(message, found)
         SmartChips(found, onEntityAction)
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = TileShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             shadowElevation = Elevation.Lifted,
             modifier = Modifier

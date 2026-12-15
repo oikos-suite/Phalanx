@@ -10,11 +10,14 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -58,17 +61,24 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
 /** The welcome, then the server or the credentials step, from what [LoginScreen] collects. */
 @Composable
 internal fun LoginLayout(state: LoginUiState, actions: LoginActions) {
-    Box(Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary)) {
+    // The welcome stays at the top and the step sits at the bottom, under the thumb and right
+    // above the keyboard when it opens; a step taller than the screen scrolls.
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .screenGlow(MaterialTheme.colorScheme.primary)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .imePadding()
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 72.dp, bottom = 32.dp),
+                .heightIn(min = maxHeight)
+                .padding(start = 24.dp, end = 24.dp, top = 72.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Welcome()
+            Spacer(Modifier.weight(1f))
             // The next step slides in from the side, the way back slides it out again.
             val motion = MaterialTheme.motionScheme
             AnimatedContent(
@@ -82,7 +92,7 @@ internal fun LoginLayout(state: LoginUiState, actions: LoginActions) {
                             fadeOut(motion.fastEffectsSpec())
                     )
                 },
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                modifier = Modifier.fillMaxWidth()
             ) { step ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (step) {

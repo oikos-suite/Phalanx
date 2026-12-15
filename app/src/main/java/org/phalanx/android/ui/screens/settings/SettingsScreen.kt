@@ -1,11 +1,7 @@
 package org.phalanx.android.ui.screens.settings
 
-import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -17,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,13 +21,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,17 +32,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
-import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.components.stagger
-import org.phalanx.android.ui.theme.AvatarInk
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** The settings home: who is signed in, then one row per page of settings. */
@@ -103,7 +95,7 @@ internal fun SettingsLayout(
                 headline = stringResource(R.string.bridges_title),
                 supporting = stringResource(R.string.bridges_summary),
                 shape = segmentedShape(0, 1),
-                leading = { Icon(Symbols.Hub, contentDescription = null) },
+                leading = { IconTile(Symbols.Hub) },
                 trailing = { Icon(Symbols.KeyboardArrowRight, contentDescription = null) },
                 interaction = Modifier.clickable { onOpenBridges() }
             )
@@ -134,7 +126,7 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
+        shape = CardShape,
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
         modifier = Modifier.fillMaxWidth()
@@ -177,55 +169,3 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
 
 private const val TILE_STAGGER = 40L
 private val TileGap = 8.dp
-
-/** One page of settings as a tile: its shape and accent, its name, and what it holds. */
-@Composable
-private fun CategoryTile(category: SettingsCategory, onClick: () -> Unit, modifier: Modifier) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        interactionSource = interaction,
-        modifier = modifier.pressShrink(interaction, TILE_PRESSED_SCALE)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CategoryIcon(category, pressed)
-            Text(
-                text = stringResource(category.title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = stringResource(category.summary),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-private const val TILE_PRESSED_SCALE = 0.95f
-
-/**
- * Each page gets its own pastel, the icon on a rounded square in it; pressed, the square rounds
- * further towards a circle, so the tile answers the finger.
- */
-@Composable
-private fun CategoryIcon(category: SettingsCategory, pressed: Boolean) {
-    val round by animateIntAsState(
-        if (pressed) PRESSED_ROUND else REST_ROUND,
-        MaterialTheme.motionScheme.fastSpatialSpec()
-    )
-    Surface(shape = RoundedCornerShape(percent = round), color = toneOf(category), contentColor = AvatarInk) {
-        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-            Icon(painterResource(category.icon), contentDescription = null, modifier = Modifier.size(22.dp))
-        }
-    }
-}
-
-private const val REST_ROUND = 40
-private const val PRESSED_ROUND = 50

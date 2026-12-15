@@ -26,7 +26,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.theme.ChipShape
@@ -87,7 +86,6 @@ internal fun SearchCategoryRow(selected: SearchCategory, onSelect: (SearchCatego
                 Text(
                     stringResource(entry.label),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
                     color = content
                 )
             }

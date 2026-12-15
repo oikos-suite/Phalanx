@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -173,7 +174,7 @@ private fun LiftSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.()
                     .align(Alignment.CenterHorizontally)
                     .padding(top = 8.dp)
                     .size(width = 32.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.outline)
             )
             content()

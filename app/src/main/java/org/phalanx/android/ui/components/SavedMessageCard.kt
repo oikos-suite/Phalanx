@@ -150,7 +150,7 @@ internal fun CardTag(icon: ImageVector, text: String, ringing: Boolean = false) 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp).ringing(ringing))
-            Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

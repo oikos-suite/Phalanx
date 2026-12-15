@@ -25,6 +25,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountPage
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentedRow
@@ -105,13 +106,12 @@ internal fun AccountLayout(
                     avatar = avatar,
                     state = state,
                     onPickPhoto = actions.onPickPhoto,
-                    onRemovePhoto = actions.onRemovePhoto,
                     onEditName = actions.onEditName,
                     onNameChange = actions.onNameChange,
                     onSaveName = actions.onSaveName,
                     onCancelName = actions.onCancelName
                 )
-                HowOthersSeeYou(it, avatar, state.nameDraft)
+                ProfileSection(it, avatar, state, actions.onRemovePhoto)
             }
             state.details?.let { details ->
                 SegmentedSection(stringResource(R.string.account_section_device)) {

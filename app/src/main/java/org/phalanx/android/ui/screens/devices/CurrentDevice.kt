@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,11 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.data.model.Device
 import org.phalanx.android.ui.theme.AvatarShape
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** The phone in hand, on the accent colour so it reads apart from the sessions that can be ended. */
@@ -27,7 +25,7 @@ import org.phalanx.android.ui.theme.Symbols
 internal fun CurrentDevice(device: Device, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = CardShape,
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
         modifier = modifier.fillMaxWidth()
@@ -45,8 +43,7 @@ internal fun CurrentDevice(device: Device, modifier: Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = device.name?.takeIf { it.isNotBlank() } ?: device.id,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleMedium
                 )
                 Text(
                     deviceSummary(device),
@@ -55,14 +52,6 @@ internal fun CurrentDevice(device: Device, modifier: Modifier) {
                 )
             }
         }
-    }
-}
-
-/** A 40dp rounded square holding a device's icon. */
-@Composable
-internal fun IconTile(icon: ImageVector) {
-    Surface(shape = AvatarShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null) }
     }
 }
 

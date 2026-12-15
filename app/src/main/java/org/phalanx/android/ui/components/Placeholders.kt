@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -94,7 +93,7 @@ internal fun TimelinePlaceholder(padding: PaddingValues) {
                     Modifier
                         .fillMaxWidth(fraction)
                         .height(40.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(CircleShape)
                         .background(if (own) colors.primaryContainer else colors.surfaceContainerHigh)
                 )
             }

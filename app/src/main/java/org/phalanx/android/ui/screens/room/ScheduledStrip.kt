@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,12 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ScheduledMessage
 import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** This room's messages waiting to be sent, above the composer, each with "send now" and cancel. */
@@ -50,7 +49,7 @@ private fun ScheduledRow(message: ScheduledMessage, onSendNow: (String) -> Unit,
     val context = LocalContext.current
     val failed = message.failed
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MediumShape,
         color = if (failed) colors.errorContainer else colors.surfaceContainer,
         contentColor = if (failed) colors.onErrorContainer else colors.onSurface,
         modifier = Modifier.fillMaxWidth()
@@ -78,8 +77,7 @@ private fun ScheduledRow(message: ScheduledMessage, onSendNow: (String) -> Unit,
                     } else {
                         stringResource(R.string.schedule_at, time)
                     },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelLarge
                 )
                 Text(
                     text = message.text,

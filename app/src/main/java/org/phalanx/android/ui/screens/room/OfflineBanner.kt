@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ConnectionState
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -47,7 +47,7 @@ internal fun OfflineBanner(modifier: Modifier = Modifier, viewModel: ConnectionV
     ) {
         val colors = MaterialTheme.colorScheme
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = MediumShape,
             color = colors.inverseSurface,
             contentColor = colors.inverseOnSurface,
             modifier = Modifier

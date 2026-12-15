@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -36,14 +35,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.core.ai.SummaryPoint
 import org.phalanx.android.core.ai.SummaryScope
 import org.phalanx.android.ui.components.CloudNote
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Elevation
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -71,7 +71,7 @@ internal fun SummaryCard(summary: SummaryViewModel, room: RoomViewModel, modifie
         modifier = modifier
     ) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = CardShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             shadowElevation = Elevation.Resting,
             modifier = Modifier
@@ -103,8 +103,7 @@ private fun CardHeader(state: SummaryState, expanded: Boolean, onToggle: () -> U
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.summary_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold
+                style = MaterialTheme.typography.titleMediumEmphasized
             )
             val line = when (state) {
                 is SummaryState.Done -> stringResource(scopeText(state.scope), state.count)
@@ -203,7 +202,7 @@ private fun Point(point: SummaryPoint, onJump: (String) -> Unit) {
             }
         }
     }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = MediumShape
     val color = MaterialTheme.colorScheme.surfaceContainerHighest
     if (eventId == null) {
         Surface(shape = shape, color = color, modifier = Modifier.fillMaxWidth(), content = content)

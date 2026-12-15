@@ -54,7 +54,7 @@ private const val PRESSED_SCALE = 0.96f
 /**
  * One message. Consecutive messages from one sender form a run, shaped like a segmented list: the
  * run's outer corners are round and the seams on the sender's side tight. Only the first message
- * of a run shows the sender's name, and only the last the avatar.
+ * of a run shows the sender's name, and only the last the avatar and the time.
  */
 @Composable
 internal fun MessageBubble(
@@ -63,6 +63,7 @@ internal fun MessageBubble(
     startsRun: Boolean,
     endsRun: Boolean,
     isNew: Boolean,
+    newest: Boolean,
     actions: MessageActions,
     modifier: Modifier = Modifier
 ) {
@@ -129,6 +130,7 @@ internal fun MessageBubble(
                             .padding(bottom = 2.dp)
                     )
                 }
+                if (endsRun) RunFooter(message, time, newest)
             }
             if (own && message.statusNeedsAttention()) {
                 SendStatus(

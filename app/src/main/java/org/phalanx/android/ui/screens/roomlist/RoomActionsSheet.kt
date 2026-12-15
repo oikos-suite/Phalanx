@@ -3,13 +3,10 @@ package org.phalanx.android.ui.screens.roomlist
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.NotifyMode
@@ -17,6 +14,7 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.ConnectedToggleGroup
 import org.phalanx.android.ui.components.InlineConfirm
 import org.phalanx.android.ui.components.PlainMenuItem
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.choiceLabel
 import org.phalanx.android.ui.theme.Symbols
 
@@ -36,13 +34,7 @@ internal fun RoomActions(
     onLeave: () -> Unit
 ) {
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-        Text(
-            stringResource(R.string.notify_section),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
-        )
+        SectionLabel(stringResource(R.string.notify_section), Modifier.padding(horizontal = 8.dp))
         ConnectedToggleGroup(
             options = NotifyMode.entries,
             selected = room.notifyMode,

@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -29,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +41,7 @@ import org.phalanx.android.ui.components.InlineConfirm
 import org.phalanx.android.ui.components.LocalPageGlass
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.OpenFileEffect
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.barGround
 import org.phalanx.android.ui.components.screenGlow
@@ -232,11 +230,5 @@ private fun LazyListScope.pinnedSection(pinned: List<TimelineEntry.Message>?, on
 
 @Composable
 internal fun DetailsSectionTitle(@StringRes title: Int) {
-    Text(
-        text = stringResource(title),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
-    )
+    SectionLabel(stringResource(title))
 }

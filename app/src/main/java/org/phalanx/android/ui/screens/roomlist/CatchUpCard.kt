@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,11 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.TileShape
 
 /**
  * The first thing in the list when there is something to catch up on: how much is waiting and an
@@ -36,7 +36,7 @@ internal fun CatchUpCard(summary: CatchUpSummary, onOpen: () -> Unit, modifier: 
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onOpen,
-        shape = RoundedCornerShape(24.dp),
+        shape = TileShape,
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
         interactionSource = interaction,
@@ -47,7 +47,7 @@ internal fun CatchUpCard(summary: CatchUpSummary, onOpen: () -> Unit, modifier: 
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 16.dp, bottom = 16.dp)
         ) {
-            Surface(shape = RoundedCornerShape(16.dp), color = colors.primary, contentColor = colors.onPrimary) {
+            Surface(shape = MediumShape, color = colors.primary, contentColor = colors.onPrimary) {
                 Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
                     Icon(Symbols.Summarize, contentDescription = null)
                 }
@@ -55,8 +55,7 @@ internal fun CatchUpCard(summary: CatchUpSummary, onOpen: () -> Unit, modifier: 
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.catch_up_open),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleLarge
                 )
                 Text(
                     text = summaryLine(summary),

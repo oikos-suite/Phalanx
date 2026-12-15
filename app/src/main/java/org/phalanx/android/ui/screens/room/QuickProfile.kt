@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
@@ -34,6 +32,7 @@ import org.phalanx.android.ui.components.MenuActions
 import org.phalanx.android.ui.components.TrustLabel
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.screens.details.AlsoOnChips
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -84,7 +83,6 @@ internal fun QuickProfile(
         Text(
             member.name,
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         trust?.let { TrustLabel(it) }
@@ -120,7 +118,7 @@ internal fun QuickProfile(
 private fun IdentityChanged() {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MediumShape,
         color = colors.errorContainer,
         contentColor = colors.onErrorContainer,
         modifier = Modifier.fillMaxWidth().riseIn(0L)

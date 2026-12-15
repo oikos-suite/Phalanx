@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +33,7 @@ import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.screenGround
@@ -150,16 +150,12 @@ internal fun RemindersLayout(
 @Composable
 private fun DayLabel(day: LocalDate) {
     val today = LocalDate.now()
-    Text(
-        text = when (day) {
+    SectionLabel(
+        when (day) {
             today -> stringResource(R.string.reminders_today)
             today.plusDays(1) -> stringResource(R.string.reminders_tomorrow)
             else -> DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).format(day)
-        },
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+        }
     )
 }
 

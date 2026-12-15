@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -28,10 +27,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.phalanx.android.R
 import org.phalanx.android.data.model.OutgoingMedia
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 private val TileSize = 76.dp
-private val TileShape = RoundedCornerShape(16.dp)
+private val StripTileShape = MediumShape
 
 /** The files waiting to be sent with the next message, each removable before it goes. */
 @Composable
@@ -93,7 +93,7 @@ internal fun AttachmentStrip(
 @Composable
 private fun Tile(media: OutgoingMedia?) {
     Surface(
-        shape = TileShape,
+        shape = StripTileShape,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier.size(TileSize)
     ) {

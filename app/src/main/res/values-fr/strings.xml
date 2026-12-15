@@ -824,6 +824,10 @@
         <item quantity="other">Les %d discussions lues</item>
     </plurals>
     <string name="account_how_others_see">Comment les autres vous voient</string>
+    <string name="account_how_others_see_summary">Votre nom et votre photo dans une discussion</string>
+    <string name="account_section_profile">Profil</string>
+    <string name="account_preview_show">Afficher l’aperçu</string>
+    <string name="account_preview_hide">Masquer l’aperçu</string>
     <string name="account_preview_bubble">Votre nom et votre photo, tels qu’une discussion les montre.</string>
     <string name="account_copy_id">Copier votre identifiant Matrix</string>
     <string name="account_edit_name">Modifier votre nom affiché</string>

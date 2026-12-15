@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.SectionLabel
 
 /**
  * "Also on": the same conversation's chats on other networks, each opening that chat, and a chip to
@@ -24,12 +25,7 @@ internal fun AlsoOnSection(onOpenRoom: (String) -> Unit, viewModel: AlsoOnViewMo
     val state by viewModel.state.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     var picking by rememberSaveable { mutableStateOf(false) }
-    Text(
-        text = stringResource(R.string.details_also_on),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
-    )
+    SectionLabel(stringResource(R.string.details_also_on))
     AlsoOnChips(
         chats = state.others,
         onOpen = onOpenRoom,

@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.edgeFade
@@ -145,7 +144,6 @@ private fun NetworkTab(count: SourceCount, isSelected: Boolean, modifier: Modifi
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
             if (unread > 0) TabCount(unread, isSelected)
@@ -172,8 +170,7 @@ private fun TabCount(unread: Int, isSelected: Boolean) {
         ) {
             Text(
                 text = countText(unread),
-                style = MaterialTheme.typography.labelSmall.tabular(),
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.labelSmall.tabular()
             )
         }
     }

@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -133,8 +132,7 @@ internal fun DuressSheet(
             Icon(Symbols.Password, contentDescription = null, tint = colors.primary)
             Text(
                 stringResource(R.string.duress_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.headlineSmall
             )
             Text(stringResource(R.string.duress_body), color = colors.onSurfaceVariant)
             CodeField(code, R.string.duress_code) { code = it }

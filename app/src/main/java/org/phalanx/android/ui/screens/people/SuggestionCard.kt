@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
@@ -88,7 +87,7 @@ internal fun SuggestionCard(
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(suggestion.first.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(suggestion.first.name, style = MaterialTheme.typography.titleMedium)
                 Text(
                     reason,
                     style = MaterialTheme.typography.bodyMedium,

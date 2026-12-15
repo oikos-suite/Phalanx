@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.theme.MediumShape
 
 private const val COLUMNS = 3
 
@@ -101,7 +101,7 @@ private fun GridPlaceholder() {
     ) {
         repeat(COLUMNS) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = MediumShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.weight(1f).aspectRatio(1f)
             ) {}

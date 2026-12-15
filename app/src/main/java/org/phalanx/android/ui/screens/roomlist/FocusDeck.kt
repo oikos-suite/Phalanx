@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.PressButton
-import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.PressTonalButton
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** At most this many chats wait in the deck; the rest are in the list as usual. */
@@ -131,14 +132,16 @@ internal fun FocusDeck(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PressOutlinedButton(onClick = { thrown = 1 }) {
+        // One filled button, the one most taps go to; the two ways to set the card aside are tonal
+        // and compact, and the row runs the card's full width.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PressTonalButton(onClick = { thrown = 1 }, contentPadding = CompactPadding) {
                 ButtonLabel(Symbols.Schedule, R.string.focus_later)
             }
-            PressTonalButton(onClick = { thrown = -1 }) {
+            PressTonalButton(onClick = { thrown = -1 }, contentPadding = CompactPadding) {
                 ButtonLabel(Symbols.MarkChatRead, R.string.focus_read)
             }
-            PressButton(onClick = { onOpenRoom(top.id) }) {
+            PressButton(onClick = { onOpenRoom(top.id) }, modifier = Modifier.weight(1f)) {
                 ButtonLabel(Symbols.Chat, R.string.focus_open)
             }
         }
@@ -149,7 +152,7 @@ internal fun FocusDeck(
 @Composable
 private fun BoxScope.NextCard() {
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier
             .matchParentSize()
@@ -167,5 +170,6 @@ private fun ButtonLabel(icon: ImageVector, @StringRes label: Int) {
     Text(stringResource(label), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
 }
 
+private val CompactPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 private val NextOffset = 12.dp
 private const val NEXT_SCALE = 0.94f

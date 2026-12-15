@@ -9,12 +9,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -24,6 +27,7 @@ import org.phalanx.android.data.model.BridgeDelivery
 import org.phalanx.android.data.model.SendState
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 /**
  * The mark of one of this account's messages: pending, waiting for the network, failed, sent,
@@ -105,7 +109,7 @@ private fun FailedMark(@StringRes description: Int, onTap: () -> Unit, modifier:
  * soon as anyone answers.
  */
 @Composable
-internal fun ReceiptLine(message: TimelineEntry.Message, newest: Boolean, modifier: Modifier = Modifier) {
+private fun ReceiptLine(message: TimelineEntry.Message, newest: Boolean, modifier: Modifier = Modifier) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = newest && message.isOwn && !message.statusNeedsAttention(),
@@ -123,11 +127,30 @@ internal fun ReceiptLine(message: TimelineEntry.Message, newest: Boolean, modifi
             transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) }
         ) { shown ->
             Text(
-                text = stringResource(shown),
+                text = stringResource(R.string.dot_separator) + " " + stringResource(shown),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, end = 8.dp)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+/**
+ * Under the last message of a run: its time, so a conversation reads back without dragging it.
+ * Under the newest own message the same quiet line goes on to say sent, delivered or read.
+ */
+@Composable
+internal fun RunFooter(message: TimelineEntry.Message, time: String, newest: Boolean, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = time,
+            style = MaterialTheme.typography.labelSmall.tabular(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ReceiptLine(message, newest)
     }
 }

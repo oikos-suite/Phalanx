@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -41,6 +40,7 @@ import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** Whether pushes work, which distributor delivers them, and the gateway that relays them. */
@@ -128,7 +128,7 @@ private fun StatusCard(status: PushStatus, permitted: Boolean, onAllow: () -> Un
     val broken = !permitted || status is PushStatus.Failed || status == PushStatus.NoDistributor
     val (title, body) = statusText(status)
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = CardShape,
         color = when {
             working -> colors.tertiaryContainer
             broken -> colors.errorContainer

@@ -34,6 +34,8 @@ import java.text.NumberFormat
 import org.phalanx.android.R
 import org.phalanx.android.core.format.MessageSplitter
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.theme.MediumShape
+import org.phalanx.android.ui.theme.SmallShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -57,7 +59,7 @@ internal fun SplitMeter(parts: List<MessageSplitter.Part>, budget: Int, length: 
     }
     Surface(
         onClick = onToggle,
-        shape = RoundedCornerShape(16.dp),
+        shape = MediumShape,
         color = if (split) colors.tertiaryContainer else colors.surfaceContainerHigh,
         contentColor = if (split) colors.onTertiaryContainer else colors.onSurface,
         modifier = Modifier
@@ -119,7 +121,7 @@ internal fun SplitPreview(
     ) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(shape = RoundedCornerShape(14.dp), color = colors.tertiaryContainer) {
+                Surface(shape = SmallShape, color = colors.tertiaryContainer) {
                     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                         Icon(Symbols.CallSplit, contentDescription = null, tint = colors.onTertiaryContainer)
                     }
@@ -159,7 +161,7 @@ private fun PartRow(number: Int, text: String, length: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surfaceContainerHighest, RoundedCornerShape(16.dp))
+            .background(colors.surfaceContainerHighest, MediumShape)
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
