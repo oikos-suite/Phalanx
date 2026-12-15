@@ -8,9 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -71,14 +69,15 @@ class OikosScreenshots {
     @Test
     fun homeScrolled() {
         start { Home(long) }
-        compose.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp() }
+        // From the middle of the screen, so the list scrolls, not the network row above it.
+        compose.onRoot().performTouchInput { swipeUp() }
         compose.onRoot().captureRoboImage("$OUTPUT/35_accueil_defile.png")
     }
 
     @Test
     fun homeScrolledLight() {
         start(dark = false) { Home(long) }
-        compose.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp() }
+        compose.onRoot().performTouchInput { swipeUp() }
         compose.onRoot().captureRoboImage("$OUTPUT/35_accueil_defile_clair.png")
     }
 
