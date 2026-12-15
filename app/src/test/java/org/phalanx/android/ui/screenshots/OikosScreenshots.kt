@@ -12,11 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -85,6 +85,8 @@ class OikosScreenshots {
     @Test
     fun removeDevice() {
         val device = Device("LAPTOP", "Element Desktop", null, 0L, isCurrent = false)
+        // The password field's cursor blinks forever: the clock is stepped by hand.
+        compose.mainClock.autoAdvance = false
         start { RemoveDialog(device, DevicesUiState(removing = device), {}, {}, {}) }
         settle()
         captureScreenRoboImage("$OUTPUT/27_appareil_deconnecter.png")
@@ -142,7 +144,7 @@ class OikosScreenshots {
     /** Lets a window's entrance animation finish. */
     private fun settle() {
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
-        compose.waitForIdle()
+        if (compose.mainClock.autoAdvance) compose.waitForIdle()
     }
 }
 

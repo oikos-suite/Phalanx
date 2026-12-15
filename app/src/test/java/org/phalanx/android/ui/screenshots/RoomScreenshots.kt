@@ -1,20 +1,24 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.room.AttachTray
-import org.phalanx.android.ui.screens.room.Composer
 import org.phalanx.android.ui.screens.room.ComposerActions
 import org.phalanx.android.ui.screens.room.ComposerAnchor
 import org.phalanx.android.ui.screens.room.ComposerState
@@ -87,8 +91,12 @@ internal fun Conversation(
             },
             bottomBar = {
                 if (attaching) {
-                    Composer(composer, composerActions, false, emptyList(), false, false, attaching = true) {
-                        AttachTray(true, attachChoices({}, {}, {}, {}, {}, {})) {}
+                    // Composer's own panel, without its sticker suggestions (they need a view model).
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = AttachPanelShape) {
+                        Column {
+                            AttachTray(true, attachChoices({}, {}, {}, {}, {}, {})) {}
+                            InputRow(composer, composerActions, enterToSend = false, attaching = true)
+                        }
                     }
                 } else {
                     InputRow(composer, composerActions, enterToSend = false)
@@ -132,3 +140,5 @@ private val composerActions = ComposerActions(
     onSendScheduledNow = {},
     onCancelScheduled = {}
 )
+
+private val AttachPanelShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
