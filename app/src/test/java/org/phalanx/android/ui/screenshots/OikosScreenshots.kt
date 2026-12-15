@@ -56,7 +56,7 @@ class OikosScreenshots {
     /** Twice the chats, older copies below, so the list is long enough to run under the bar. */
     private val long = all.copy(
         rooms = SampleRooms.rooms + SampleRooms.rooms.map {
-            it.copy(id = it.id + "-2", lastActivityMillis = it.lastActivityMillis - WEEK, unreadCount = 0)
+            it.copy(id = it.id + "-2", lastActivityMillis = it.lastActivityMillis?.minus(WEEK), unreadCount = 0)
         }
     )
 
