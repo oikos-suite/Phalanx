@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ScheduledMessage
+import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.theme.Symbols
 
 /** This room's messages waiting to be sent, above the composer, each with "send now" and cancel. */
@@ -90,10 +90,10 @@ private fun ScheduledRow(message: ScheduledMessage, onSendNow: (String) -> Unit,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            OutlinedButton(
+            PressOutlinedButton(
                 onClick = { onSendNow(message.id) },
                 contentPadding = PaddingValues(horizontal = 12.dp),
-                modifier = Modifier.height(36.dp)
+                modifier = Modifier.height(40.dp)
             ) {
                 Text(stringResource(R.string.schedule_send_now), style = MaterialTheme.typography.labelLarge)
             }

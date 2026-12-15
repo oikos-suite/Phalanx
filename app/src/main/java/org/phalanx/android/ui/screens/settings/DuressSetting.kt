@@ -11,11 +11,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +29,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.core.security.CodeHash
+import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -53,7 +53,7 @@ internal fun DuressSetting(viewModel: DuressViewModel = hiltViewModel()) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            OutlinedButton(onClick = { editing = true }) {
+            PressOutlinedButton(onClick = { editing = true }) {
                 Icon(Symbols.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
                     stringResource(if (isSet) R.string.duress_change else R.string.duress_set),
@@ -111,15 +111,15 @@ private fun DuressDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = if (failed || mismatch) colors.error else colors.onSurfaceVariant
                 )
-                if (isSet) TextButton(onClick = onRemove) { Text(stringResource(R.string.duress_remove)) }
+                if (isSet) PressTextButton(onClick = onRemove) { Text(stringResource(R.string.duress_remove)) }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(code) }, enabled = CodeHash.isValid(code) && again == code) {
+            PressTextButton(onClick = { onSave(code) }, enabled = CodeHash.isValid(code) && again == code) {
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

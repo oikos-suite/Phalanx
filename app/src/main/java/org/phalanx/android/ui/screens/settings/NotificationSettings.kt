@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -37,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.PushFailure
 import org.phalanx.android.data.model.PushStatus
+import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.hapticSelectable
@@ -156,7 +156,7 @@ private fun StatusCard(status: PushStatus, permitted: Boolean, onAllow: () -> Un
             }
             if (body != null) Text(text = body, style = MaterialTheme.typography.bodyMedium)
             if (!permitted) {
-                Button(onClick = onAllow, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                PressButton(onClick = onAllow, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                     Text(stringResource(R.string.push_permission))
                 }
             }

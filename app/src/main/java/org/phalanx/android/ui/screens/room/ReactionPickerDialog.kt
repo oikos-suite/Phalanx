@@ -6,7 +6,6 @@ import android.icu.text.BreakIterator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTextButton
 
 /**
  * Reacts with any emoji, not just the quick ones: the system keyboard's own emoji panel does the
@@ -44,7 +44,7 @@ internal fun ReactionPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Uni
                 modifier = Modifier.focusRequester(focus)
             )
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        confirmButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +29,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.TimelinePlaceholder
 import org.phalanx.android.ui.components.TopNoticeHost
@@ -135,7 +135,7 @@ fun RoomScreen(
         LocalChatTheme provides chatTheme,
         LocalComposerAnchor provides remember { ComposerAnchor() }
     ) {
-        Scaffold(
+        GlassScaffold(
             modifier = Modifier.screenGlow(tint),
             containerColor = Color.Transparent,
             topBar = {

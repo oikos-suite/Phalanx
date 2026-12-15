@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.hasScrollAction
@@ -22,6 +21,7 @@ import org.phalanx.android.data.model.TextSize
 import org.phalanx.android.data.model.ThemeMode
 import org.phalanx.android.data.repository.AccountDetails
 import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.screens.account.AccountActions
 import org.phalanx.android.ui.screens.account.AccountLayout
 import org.phalanx.android.ui.screens.account.AccountUiState
@@ -57,7 +57,7 @@ class SettingsScreenshots {
 
     @Test
     fun about() = compose.shoot("21_a_propos") {
-        SettingsCategoryFrame(SettingsCategory.About, remember { SnackbarHostState() }, onBack = {}) { AboutSettings() }
+        SettingsCategoryFrame(SettingsCategory.About, remember { NoticeHostState() }, onBack = {}) { AboutSettings() }
     }
 
     /** The storage total: the large number counts up in the display style. */
@@ -71,7 +71,7 @@ class SettingsScreenshots {
                 StoragePart.App to 96_000_000L
             )
         )
-        SettingsCategoryFrame(SettingsCategory.Storage, remember { SnackbarHostState() }, onBack = {}) {
+        SettingsCategoryFrame(SettingsCategory.Storage, remember { NoticeHostState() }, onBack = {}) {
             StorageHero(usage)
         }
     }
@@ -97,7 +97,7 @@ class SettingsScreenshots {
 
     @Composable
     private fun Appearance() {
-        SettingsCategoryFrame(SettingsCategory.Appearance, remember { SnackbarHostState() }, onBack = {}) {
+        SettingsCategoryFrame(SettingsCategory.Appearance, remember { NoticeHostState() }, onBack = {}) {
             AppearanceSettings(AppSettings(dynamicColor = false), NoEdits)
         }
     }
@@ -109,6 +109,8 @@ class SettingsScreenshots {
         override fun setMessageTextSize(size: TextSize) = Unit
 
         override fun setDynamicColor(enabled: Boolean) = Unit
+
+        override fun setFrostedGlass(enabled: Boolean) = Unit
 
         override fun setAmoledBlack(enabled: Boolean) = Unit
 

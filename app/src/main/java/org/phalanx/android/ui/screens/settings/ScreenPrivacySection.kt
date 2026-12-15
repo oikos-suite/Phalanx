@@ -8,15 +8,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,12 +23,13 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.LockTimeout
+import org.phalanx.android.ui.components.CheckSwitch
+import org.phalanx.android.ui.components.ConnectedToggleGroup
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.lock.canLockApp
-import org.phalanx.android.ui.theme.ChipShape
 
 /** App lock with its delay and duress code, screenshot blocking and the incognito keyboard. */
 @Composable
@@ -56,7 +52,7 @@ internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewM
                 role = Role.Switch,
                 onValueChange = viewModel::setAppLock
             ),
-            trailing = { Switch(checked = locked, onCheckedChange = null, enabled = canLock) }
+            trailing = { CheckSwitch(locked, enabled = canLock) }
         )
         // The delay unfolds under the switch that it belongs to.
         val motion = MaterialTheme.motionScheme
@@ -88,37 +84,43 @@ internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewM
     }
 }
 
-/** How long after leaving the app it locks, as a row of chips. */
+/**
+ * How long after leaving the app it locks: one choice of four, so a connected toggle group, with
+ * what the chosen delay does written under it.
+ */
 @Composable
 internal fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = segmentedShape(1, 2), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)
+        ) {
             Text(
                 stringResource(R.string.settings_lock_timeout),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            ConnectedToggleGroup(
+                options = LockTimeout.entries,
+                selected = selected,
+                label = { stringResource(it.labelRes()) },
+                onSelect = onSelect
+            )
+            Text(
+                stringResource(selected.consequenceRes()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                LockTimeout.entries.forEach {
-                    FilterChip(
-                        selected = it == selected,
-                        onClick = { onSelect(it) },
-                        label = { Text(stringResource(it.labelRes())) },
-                        shape = ChipShape,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = colors.primaryContainer,
-                            selectedLabelColor = colors.onPrimaryContainer
-                        ),
-                        modifier = Modifier.height(36.dp)
-                    )
-                }
-            }
         }
     }
+}
+
+@StringRes
+private fun LockTimeout.consequenceRes(): Int = when (this) {
+    LockTimeout.Immediately -> R.string.settings_lock_now_effect
+    LockTimeout.OneMinute -> R.string.settings_lock_1_min_effect
+    LockTimeout.FiveMinutes -> R.string.settings_lock_5_min_effect
+    LockTimeout.FifteenMinutes -> R.string.settings_lock_15_min_effect
 }
 
 @StringRes

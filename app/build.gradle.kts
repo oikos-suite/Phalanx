@@ -203,6 +203,8 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
     implementation(libs.coil.compose)
     implementation(libs.coil.gif)
     implementation(libs.androidx.work.runtime)

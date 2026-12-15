@@ -13,7 +13,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.Symbols
 
 private const val MUTED = 0.7f
@@ -43,7 +43,10 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
     LaunchedEffect(key, auto) { if (auto) transcripts.transcribeOnSight(key, body) else transcripts.restore(key) }
     when (val state = states[key]) {
         null -> if (available) {
-            TextButton(onClick = { transcripts.transcribe(key, body) }, modifier = Modifier.padding(start = 4.dp)) {
+            PressTextButton(
+                onClick = { transcripts.transcribe(key, body) },
+                modifier = Modifier.padding(start = 4.dp)
+            ) {
                 Icon(Symbols.SpeechToText, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.transcript_action), modifier = Modifier.padding(start = 8.dp))
             }
@@ -78,7 +81,7 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
                 if (state.transcript.partial) Muted(stringResource(R.string.transcript_partial), Modifier)
             }
         }
-        is TranscriptState.Failed -> TextButton(
+        is TranscriptState.Failed -> PressTextButton(
             onClick = { transcripts.transcribe(key, body) },
             modifier = Modifier.padding(start = 4.dp)
         ) {

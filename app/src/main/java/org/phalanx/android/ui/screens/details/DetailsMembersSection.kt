@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.MemberRole
 import org.phalanx.android.data.model.Participant
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.segmentedShape
 
@@ -45,7 +45,7 @@ internal fun LazyListScope.membersSection(members: List<Participant>?, showAll: 
     if (!showAll && members.size > MEMBERS_CAP) {
         item(key = "members-all") {
             Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) {
-                FilledTonalButton(onClick = onShowAll) { Text(stringResource(R.string.details_show_all)) }
+                PressTonalButton(onClick = onShowAll) { Text(stringResource(R.string.details_show_all)) }
             }
         }
     }

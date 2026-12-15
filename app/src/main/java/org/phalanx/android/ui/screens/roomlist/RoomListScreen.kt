@@ -10,8 +10,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -33,12 +31,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.LiftOverlay
-import org.phalanx.android.ui.components.PhalanxSnackbarHost
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.RoomListPlaceholder
 import org.phalanx.android.ui.components.screenGlow
-import org.phalanx.android.ui.components.showReport
-import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.components.withToggleHaptic
 import org.phalanx.android.ui.screens.search.SearchOverlay
 import org.phalanx.android.ui.theme.Symbols
@@ -73,11 +70,11 @@ fun RoomListScreen(
     val deckPeek: PeekViewModel = hiltViewModel(key = DECK_PEEK)
     val deckLines by deckPeek.lines.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
     val failure = stringResource(R.string.timeline_action_failed)
     LaunchedEffect(actionFailed) {
         if (actionFailed) {
-            snackbar.showSnackbar(failure)
+            snackbar.showReport(failure, failure = true)
             viewModel.dismissFailure()
         }
     }
@@ -129,7 +126,7 @@ fun RoomListScreen(
             onOpenSettings()
         }
     ) {
-        Scaffold(
+        GlassScaffold(
             modifier = Modifier
                 .screenGlow((loaded?.source ?: RoomSource.All).glowTint())
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -168,7 +165,7 @@ fun RoomListScreen(
                     tabs = { if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource) }
                 )
             },
-            snackbarHost = { PhalanxSnackbarHost(snackbar) }
+            notices = snackbar
         ) { padding ->
             // Keyed on the kind of state, so the skeleton fades into the list once, not on every update.
             val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()

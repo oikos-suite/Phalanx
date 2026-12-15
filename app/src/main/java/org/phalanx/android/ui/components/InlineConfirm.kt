@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressTextButton
 
 /**
  * A destructive choice that asks in place instead of in a dialog: the row's label turns into the
@@ -101,11 +101,11 @@ internal fun InlineConfirm(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
                 ) {
-                    TextButton(
+                    PressTextButton(
                         onClick = { asking = false },
                         colors = ButtonDefaults.textButtonColors(contentColor = ink)
                     ) { Text(stringResource(R.string.cancel)) }
-                    Button(
+                    PressButton(
                         onClick = { asking = false; onConfirm() },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.error,

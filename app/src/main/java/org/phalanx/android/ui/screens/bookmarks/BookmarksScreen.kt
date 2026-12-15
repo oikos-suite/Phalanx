@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bookmark
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
@@ -57,7 +57,7 @@ internal fun BookmarksLayout(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {

@@ -11,6 +11,8 @@ interface AppearanceEditor {
 
     fun setDynamicColor(enabled: Boolean)
 
+    fun setFrostedGlass(enabled: Boolean)
+
     fun setAmoledBlack(enabled: Boolean)
 
     fun setReduceMotion(enabled: Boolean)

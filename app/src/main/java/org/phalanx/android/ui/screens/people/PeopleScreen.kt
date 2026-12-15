@@ -9,9 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -30,6 +27,8 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.LinkReason
 import org.phalanx.android.data.model.LinkSuggestion
 import org.phalanx.android.data.model.Person
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.screenGround
@@ -42,11 +41,11 @@ import org.phalanx.android.ui.components.screenGround
 fun PeopleScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: PeopleViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
     val failure = stringResource(R.string.people_failed)
     LaunchedEffect(failed) {
         if (failed) {
-            snackbar.showSnackbar(failure)
+            snackbar.showReport(failure, failure = true)
             viewModel.dismissFailure()
         }
     }
@@ -57,7 +56,7 @@ fun PeopleScreen(onBack: () -> Unit, onOpenRoom: (String) -> Unit, viewModel: Pe
 @Composable
 internal fun PeopleLayout(
     state: PeopleState?,
-    snackbar: SnackbarHostState,
+    snackbar: NoticeHostState,
     onBack: () -> Unit,
     onOpenRoom: (String) -> Unit,
     onLink: (LinkSuggestion) -> Unit,
@@ -65,7 +64,7 @@ internal fun PeopleLayout(
     onUnlink: (Person) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
@@ -75,7 +74,7 @@ internal fun PeopleLayout(
                 scrollBehavior = scrollBehavior
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) }
+        notices = snackbar
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

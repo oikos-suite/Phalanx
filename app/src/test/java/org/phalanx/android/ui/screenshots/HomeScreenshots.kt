@@ -3,7 +3,6 @@ package org.phalanx.android.ui.screenshots
 import android.app.Application
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.Bridge
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.roomlist.AccountButton
 import org.phalanx.android.ui.screens.roomlist.FocusActions
@@ -59,7 +59,7 @@ class HomeScreenshots {
 @Composable
 internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGlow(state.source.glowTint()).nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = Color.Transparent,
         topBar = {

@@ -21,9 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.StorageUsage
 import org.phalanx.android.ui.components.InlineConfirm
+import org.phalanx.android.ui.components.NoticeHostState
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
@@ -56,7 +56,7 @@ import org.phalanx.android.ui.theme.Symbols
  * cache. Measured again each time the page opens, so it is never out of date.
  */
 @Composable
-internal fun StorageSettings(snackbar: SnackbarHostState, viewModel: StorageViewModel = hiltViewModel()) {
+internal fun StorageSettings(snackbar: NoticeHostState, viewModel: StorageViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -71,7 +71,7 @@ internal fun StorageSettings(snackbar: SnackbarHostState, viewModel: StorageView
             StorageNotice.ClearFailed -> resources.getString(R.string.storage_clear_failed)
         }
         viewModel.noticeShown()
-        snackbar.showSnackbar(text)
+        snackbar.showReport(text)
     }
     val usage = state.usage
     StorageHero(usage)
@@ -164,7 +164,7 @@ private fun MeasureFailed(onRetry: () -> Unit) {
         shape = segmentedShape(0, 1),
         headlineColor = MaterialTheme.colorScheme.error,
         leading = { Icon(Symbols.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-        trailing = { TextButton(onClick = onRetry) { Text(stringResource(R.string.storage_retry)) } }
+        trailing = { PressTextButton(onClick = onRetry) { Text(stringResource(R.string.storage_retry)) } }
     )
 }
 

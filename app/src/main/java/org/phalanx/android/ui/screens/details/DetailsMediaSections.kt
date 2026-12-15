@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.segmentedShape
 
 private const val COLUMNS = 3
@@ -87,7 +87,7 @@ private fun noneNote(none: Int, hasMore: Boolean) = if (hasMore) R.string.detail
 @Composable
 private fun ShowAllButton(onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) {
-        FilledTonalButton(onClick = onClick) { Text(stringResource(R.string.details_show_all)) }
+        PressTonalButton(onClick = onClick) { Text(stringResource(R.string.details_show_all)) }
     }
 }
 

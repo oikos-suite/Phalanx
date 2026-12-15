@@ -22,10 +22,11 @@ import androidx.compose.ui.graphics.luminance
  *
  * It fades in once and follows a new tint, then stays still: no animation runs while the screen
  * sits idle, so it costs no frames. Applied to the Scaffold, whose own container must then be
- * transparent, so the glow shows under a transparent top bar.
+ * transparent, so the glow shows under a transparent top bar. Not [opaque], it lays only the washes,
+ * for a glass bar that carries the glow over the blur.
  */
 @Composable
-internal fun Modifier.screenGlow(tint: Color): Modifier {
+internal fun Modifier.screenGlow(tint: Color, opaque: Boolean = true): Modifier {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val dark = colors.surface.luminance() < HALF
@@ -33,7 +34,7 @@ internal fun Modifier.screenGlow(tint: Color): Modifier {
     val color by animateColorAsState(tint, motion.slowEffectsSpec())
     val shown = remember { Animatable(0f) }
     LaunchedEffect(Unit) { shown.animateTo(1f, motion.slowEffectsSpec()) }
-    return background(colors.surface).drawWithCache {
+    return (if (opaque) background(colors.surface) else this).drawWithCache {
         val width = size.width
         val alpha = strength * shown.value
         val main = Brush.radialGradient(

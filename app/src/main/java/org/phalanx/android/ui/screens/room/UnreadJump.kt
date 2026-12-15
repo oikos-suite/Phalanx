@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 
@@ -87,14 +87,14 @@ internal fun UnreadJump(
                     fontWeight = FontWeight.Bold
                 )
                 if (onSummarize != null) {
-                    FilledTonalButton(
+                    PressTonalButton(
                         onClick = onSummarize,
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ),
                         contentPadding = PaddingValues(horizontal = 16.dp),
-                        modifier = Modifier.height(36.dp)
+                        modifier = Modifier.height(40.dp)
                     ) {
                         Icon(Symbols.Summarize, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text(

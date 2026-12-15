@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -86,16 +87,39 @@ fun TopNoticeHost(notice: Notice?, onDismiss: () -> Unit, modifier: Modifier = M
 
 @Composable
 private fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val date = notice.atMillis?.let {
+        DateUtils.formatDateTime(
+            context,
+            it,
+            DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY
+        )
+    }
+    NoticeSurface(stringResource(notice.text), notice.kind, onDismiss, date)
+}
+
+/**
+ * One notice card: an icon in a cookie of the kind's accent, the sentence, and at most one text
+ * action. Solid (a notice inside a page is not glass), error-container for failures, the oikos
+ * notice radius; flicked up, it goes.
+ */
+@Composable
+internal fun NoticeSurface(
+    text: String,
+    kind: NoticeKind,
+    onDismiss: () -> Unit,
+    dateLine: String? = null,
+    action: Pair<String, () -> Unit>? = null
+) {
     val colors = MaterialTheme.colorScheme
-    val (container, content, accent) = when (notice.kind) {
+    val (container, content, accent) = when (kind) {
         NoticeKind.Error -> Triple(colors.errorContainer, colors.onErrorContainer, colors.error)
         NoticeKind.Scheduled -> Triple(colors.tertiaryContainer, colors.onTertiaryContainer, colors.tertiary)
         NoticeKind.Done -> Triple(colors.primaryContainer, colors.onPrimaryContainer, colors.primary)
         NoticeKind.Info -> Triple(colors.inverseSurface, colors.inverseOnSurface, colors.inversePrimary)
     }
-    val context = LocalContext.current
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = NoticeShape,
         color = container,
         contentColor = content,
         shadowElevation = Elevation.Floating,
@@ -108,37 +132,42 @@ private fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
             )
     ) {
         Row(
-            modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(
+                start = 8.dp,
+                end = if (action == null) 20.dp else 8.dp,
+                top = 8.dp,
+                bottom = 8.dp
+            ),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = accent, contentColor = container) {
-                Icon(iconOf(notice.kind), contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp))
+                Icon(iconOf(kind), contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp))
             }
-            Column(Modifier.weight(1f, fill = false)) {
-                notice.atMillis?.let {
-                    Text(
-                        text = DateUtils.formatDateTime(
-                            context,
-                            it,
-                            DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY
-                        ),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+            Column(Modifier.weight(1f, fill = action != null)) {
+                dateLine?.let { Text(text = it, style = MaterialTheme.typography.titleMedium) }
                 Text(
-                    text = stringResource(notice.text),
-                    style = if (notice.atMillis == null) {
+                    text = text,
+                    style = if (dateLine == null) {
                         MaterialTheme.typography.titleSmall
                     } else {
                         MaterialTheme.typography.bodyMedium
                     },
-                    color = if (notice.atMillis == null) Color.Unspecified else content.copy(alpha = 0.85f)
+                    color = if (dateLine == null) Color.Unspecified else content.copy(alpha = 0.85f)
                 )
+            }
+            action?.let { (label, onAction) ->
+                PressTextButton(
+                    onClick = onAction,
+                    colors = ButtonDefaults.textButtonColors(contentColor = accent)
+                ) { Text(label) }
             }
         }
     }
 }
+
+/** oikos radius-md, the notices' corner. */
+private val NoticeShape = RoundedCornerShape(18.dp)
 
 @Composable
 private fun iconOf(kind: NoticeKind): ImageVector = when (kind) {

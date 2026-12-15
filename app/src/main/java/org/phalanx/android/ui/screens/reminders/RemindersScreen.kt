@@ -8,8 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -31,14 +29,14 @@ import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Reminder
 import org.phalanx.android.ui.components.CardTag
-import org.phalanx.android.ui.components.PhalanxSnackbarHost
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.screenGround
-import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.theme.Symbols
 
 /** Every reminder still to come, soonest first: one opens its message, or is cancelled. */
@@ -49,7 +47,7 @@ fun RemindersScreen(
     viewModel: RemindersViewModel = hiltViewModel()
 ) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
     val scope = rememberCoroutineScope()
     val cancelled = stringResource(R.string.reminders_cancelled)
     val undo = stringResource(R.string.undo)
@@ -64,7 +62,7 @@ fun RemindersScreen(
 @Composable
 internal fun RemindersLayout(
     reminders: List<Reminder>,
-    snackbar: SnackbarHostState,
+    snackbar: NoticeHostState,
     onBack: () -> Unit,
     onOpenMessage: (roomId: String, eventId: String) -> Unit,
     cancel: (Reminder) -> Unit
@@ -72,10 +70,10 @@ internal fun RemindersLayout(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
-        snackbarHost = { PhalanxSnackbarHost(snackbar) },
+        notices = snackbar,
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.reminders_title),

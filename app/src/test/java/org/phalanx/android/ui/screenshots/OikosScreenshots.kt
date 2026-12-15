@@ -1,10 +1,9 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -26,13 +25,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
+import org.phalanx.android.data.model.Device
 import org.phalanx.android.data.model.LockTimeout
 import org.phalanx.android.data.model.ReactionSummary
-import org.phalanx.android.ui.components.PhalanxSnackbarHost
-import org.phalanx.android.ui.components.showReport
-import org.phalanx.android.ui.components.showUndo
+import org.phalanx.android.ui.components.NoticeHost
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.screens.account.SignOutSheet
 import org.phalanx.android.ui.screens.deleted.DeletedMessagesLayout
+import org.phalanx.android.ui.screens.devices.DevicesUiState
+import org.phalanx.android.ui.screens.devices.RemoveDialog
 import org.phalanx.android.ui.screens.room.Reactors
 import org.phalanx.android.ui.screens.room.ReactorsSheet
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
@@ -80,6 +81,14 @@ class OikosScreenshots {
     }
 
     @Test
+    fun removeDevice() {
+        val device = Device("LAPTOP", "Element Desktop", null, 0L, isCurrent = false)
+        start { RemoveDialog(device, DevicesUiState(removing = device), {}, {}, {}) }
+        settle()
+        captureScreenRoboImage("$OUTPUT/27_appareil_deconnecter.png")
+    }
+
+    @Test
     fun clearDeleted() {
         val now = System.currentTimeMillis()
         val deleted = listOf(
@@ -111,18 +120,21 @@ class OikosScreenshots {
 
     /** A failure reported over the home screen. */
     @Test
-    fun failureNotice() = notice("29_bandeau_erreur") { showReport("L'action n'a pas pu aboutir.") }
+    fun failureNotice() = notice("29_bandeau_erreur") { showReport("L'action n'a pas pu aboutir.", failure = true) }
 
     /** Something done that can be taken back. */
     @Test
     fun undoNotice() = notice("29_bandeau_annuler") { showUndo("Rappel annulé", "Annuler") {} }
 
-    private fun notice(name: String, show: suspend SnackbarHostState.() -> Unit) {
+    private fun notice(name: String, show: suspend NoticeHostState.() -> Unit) {
         compose.mainClock.autoAdvance = false
         start {
-            val host = remember { SnackbarHostState() }
+            val host = remember { NoticeHostState() }
             LaunchedEffect(Unit) { host.show() }
-            Scaffold(snackbarHost = { PhalanxSnackbarHost(host) }) { Home(all) }
+            Box {
+                Home(all)
+                NoticeHost(host)
+            }
         }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
         compose.onRoot().captureRoboImage("$OUTPUT/$name.png")

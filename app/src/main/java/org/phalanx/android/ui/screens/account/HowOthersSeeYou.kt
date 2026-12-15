@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.InitialAvatar
+import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -49,7 +49,7 @@ internal fun HowOthersSeeYou(profile: AccountProfile, avatar: ImageBitmap?, name
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedButton(onClick = { open = !open }, modifier = Modifier.height(44.dp)) {
+        PressOutlinedButton(onClick = { open = !open }, modifier = Modifier.height(40.dp)) {
             Icon(
                 if (shown) Symbols.VisibilityOff else Symbols.Visibility,
                 contentDescription = null,

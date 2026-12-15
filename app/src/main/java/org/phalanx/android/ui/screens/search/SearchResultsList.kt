@@ -26,7 +26,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -47,6 +46,7 @@ import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
@@ -189,7 +189,7 @@ private fun Title(title: Int, more: Boolean, modifier: Modifier, onMore: () -> U
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
-        if (more) TextButton(onClick = onMore) { Text(stringResource(R.string.details_show_all)) }
+        if (more) PressTextButton(onClick = onMore) { Text(stringResource(R.string.details_show_all)) }
     }
 }
 

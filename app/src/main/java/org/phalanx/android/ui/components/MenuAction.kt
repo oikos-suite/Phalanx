@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -35,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.withToggleHaptic
 
 /** One choice of a long-press menu. [checked] is set for an on/off one, drawn as a toggle up front. */
@@ -91,7 +91,7 @@ internal fun RowScope.QuickButton(action: MenuAction, lead: Boolean, height: Dp 
     val padding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
     val checked = action.checked
     if (checked == null) {
-        FilledTonalButton(
+        PressTonalButton(
             onClick = action.onClick,
             shapes = ButtonDefaults.shapes(shape = shape, pressedShape = pressed),
             // The first choice is what the menu is opened for most; it alone takes the accent.

@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.components.CheckSwitch
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
@@ -106,7 +106,7 @@ internal fun RoomListDrawer(
                             },
                             order
                         ) {
-                            Switch(checked = ghostOn, onCheckedChange = null)
+                            CheckSwitch(ghostOn)
                         }
                         Spacer(Modifier.weight(1f))
                         Text(

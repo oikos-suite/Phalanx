@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.room.AttachTray
 import org.phalanx.android.ui.screens.room.ComposerActions
@@ -83,7 +83,7 @@ internal fun Conversation(
     val tint = avatarTone(room.name)
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
     CompositionLocalProvider(LocalRoomTint provides tint, LocalComposerAnchor provides remember { ComposerAnchor() }) {
-        Scaffold(
+        GlassScaffold(
             modifier = Modifier.screenGlow(tint),
             containerColor = Color.Transparent,
             topBar = {

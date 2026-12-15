@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.VerificationStep
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.Symbols
 
 /** The recovery key, shown once: the user must save it somewhere safe before closing. */
@@ -61,7 +61,7 @@ internal fun RecoveryKeyDialog(key: String, onDismiss: () -> Unit) {
                         )
                     }
                 }
-                TextButton(onClick = {
+                PressTextButton(onClick = {
                     // Marked sensitive, so the clipboard preview and keyboard suggestions hide it.
                     val clip = ClipData.newPlainText(null, key).apply {
                         description.extras = PersistableBundle().apply {
@@ -75,7 +75,7 @@ internal fun RecoveryKeyDialog(key: String, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.security_key_saved)) } }
+        confirmButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.security_key_saved)) } }
     )
 }
 
@@ -103,11 +103,11 @@ internal fun EnterKeyDialog(busy: Boolean, rejected: Boolean, onSubmit: (String)
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSubmit(key) }, enabled = key.isNotBlank() && !busy) {
+            PressTextButton(onClick = { onSubmit(key) }, enabled = key.isNotBlank() && !busy) {
                 if (busy) LoadingIndicator(Modifier.size(20.dp)) else Text(stringResource(R.string.security_unlock))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -117,7 +117,7 @@ internal fun FailedDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         icon = { Icon(Symbols.ErrorOutline, contentDescription = null) },
         text = { Text(stringResource(R.string.timeline_action_failed)) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } }
+        confirmButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } }
     )
 }
 
@@ -155,15 +155,15 @@ internal fun VerificationDialog(
         },
         confirmButton = {
             when {
-                step is VerificationStep.CompareEmoji -> TextButton(onClick = onMatch) {
+                step is VerificationStep.CompareEmoji -> PressTextButton(onClick = onMatch) {
                     Text(stringResource(R.string.security_emoji_match))
                 }
-                finished -> TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) }
+                finished -> PressTextButton(onClick = onClose) { Text(stringResource(R.string.ok)) }
             }
         },
         dismissButton = {
             if (!finished) {
-                TextButton(onClick = onNoMatch) {
+                PressTextButton(onClick = onNoMatch) {
                     Text(
                         stringResource(
                             when (step) {

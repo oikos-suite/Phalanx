@@ -7,7 +7,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.Symbols
 
 /** Edits the push gateway; saving an empty field goes back to automatic. */
@@ -47,13 +47,13 @@ internal fun GatewayDialog(current: String, invalid: Boolean, onSave: (String) -
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.save)) }
+            PressTextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
             if (current.isNotEmpty()) {
-                TextButton(onClick = { onSave("") }) { Text(stringResource(R.string.push_gateway_use_automatic)) }
+                PressTextButton(onClick = { onSave("") }) { Text(stringResource(R.string.push_gateway_use_automatic)) }
             } else {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         }
     )

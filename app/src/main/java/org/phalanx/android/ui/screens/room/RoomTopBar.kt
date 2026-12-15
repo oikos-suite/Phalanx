@@ -17,6 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.pluralStringResource
@@ -27,7 +30,10 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.BackButton
+import org.phalanx.android.ui.components.LocalPageGlass
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.glass
+import org.phalanx.android.ui.components.glassEdgeColor
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.screens.people.sourceOf
@@ -53,9 +59,15 @@ internal fun RoomTopBar(
     val title = header?.name ?: fallbackTitle.orEmpty()
     // The bar paints the page's own ground and wash over its height: at rest it can't be told from
     // the page, and messages scrolling up pass under it instead of through the title.
+    // With glass on, messages show through it blurred, the wash laid over the blur.
     val wash = LocalRoomTint.current.takeOrElse { MaterialTheme.colorScheme.primary }
+    val glass = LocalPageGlass.current
+    val edge = if (glass != null) glassEdgeColor() else Color.Transparent
     TopAppBar(
-        modifier = Modifier.screenGlow(wash),
+        modifier = Modifier
+            .glass(glass, MaterialTheme.colorScheme.surfaceContainerHigh)
+            .screenGlow(wash, opaque = glass == null)
+            .drawBehind { drawRect(edge, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) },
         title = {
             // The whole title opens the conversation's details, as in other messengers.
             Row(

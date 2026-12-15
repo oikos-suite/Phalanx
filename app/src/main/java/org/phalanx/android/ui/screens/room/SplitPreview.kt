@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import org.phalanx.android.R
 import org.phalanx.android.core.format.MessageSplitter
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -146,7 +146,7 @@ internal fun SplitPreview(
                 }
             }
             if (instead != null) {
-                TextButton(onClick = onSendInstead) { Text(stringResource(R.string.split_send_instead, instead)) }
+                PressTextButton(onClick = onSendInstead) { Text(stringResource(R.string.split_send_instead, instead)) }
             }
         }
     }

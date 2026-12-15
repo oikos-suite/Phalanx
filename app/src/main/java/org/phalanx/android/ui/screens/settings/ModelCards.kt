@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,6 +32,8 @@ import org.phalanx.android.R
 import org.phalanx.android.core.ai.KnownModel
 import org.phalanx.android.core.ai.ModelTransfer
 import org.phalanx.android.ui.components.GradientBar
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.AvatarShape
@@ -127,7 +127,7 @@ internal fun ModelCard(
                     Icon(Symbols.Delete, contentDescription = stringResource(R.string.settings_ai_model_remove))
                 }
             } else {
-                Button(onClick = onDownload, enabled = !busy, modifier = Modifier.height(36.dp)) {
+                PressButton(onClick = onDownload, enabled = !busy, modifier = Modifier.height(40.dp)) {
                     Text(stringResource(R.string.settings_ai_download))
                 }
             }
@@ -157,7 +157,7 @@ internal fun TransferStatus(
                 )
                 val progress by animateFloatAsState(transfer.progress, MaterialTheme.motionScheme.slowSpatialSpec())
                 GradientBar(progress, 6.dp, track = MaterialTheme.colorScheme.surfaceContainerHighest)
-                TextButton(
+                PressTextButton(
                     onClick = onCancel,
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.align(Alignment.End)
@@ -176,7 +176,7 @@ internal fun TransferStatus(
         ModelTransfer.Idle -> Unit
     }
     if (transfer !is ModelTransfer.Copying) {
-        TextButton(onClick = onImport, shapes = ButtonDefaults.shapes()) {
+        PressTextButton(onClick = onImport, shapes = ButtonDefaults.shapes()) {
             Icon(Symbols.InsertDriveFile, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Text(stringResource(R.string.settings_ai_model_from_file), Modifier.padding(start = 8.dp))
         }

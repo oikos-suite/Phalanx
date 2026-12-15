@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -24,6 +22,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
+import org.phalanx.android.ui.components.CheckSwitch
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.hapticToggleable
@@ -53,7 +53,7 @@ private fun MorningRows(current: AppSettings, viewModel: SettingsViewModel) {
             role = Role.Switch,
             onValueChange = viewModel::setMorningCatchUp
         ),
-        trailing = { Switch(checked = on, onCheckedChange = null) }
+        trailing = { CheckSwitch(on) }
     )
     if (!on) return
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -82,13 +82,13 @@ private fun MorningTimeDialog(initial: LocalTime, onDismiss: () -> Unit, onPick:
         title = { Text(stringResource(R.string.settings_morning_time)) },
         text = { TimePicker(state) },
         confirmButton = {
-            TextButton(onClick = {
+            PressTextButton(onClick = {
                 onPick(LocalTime.of(state.hour, state.minute))
                 onDismiss()
             }) { Text(stringResource(R.string.settings_morning_set)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

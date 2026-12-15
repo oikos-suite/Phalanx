@@ -34,6 +34,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
     val dynamicColor: Boolean = true,
     val amoledBlack: Boolean = false,
+    /** Frosted glass on the bars and notices, where the phone can blur; solid surfaces otherwise. */
+    val frostedGlass: Boolean = true,
     /** Forces reduced motion on; the phone's "Remove animations" setting applies either way. */
     val reduceMotion: Boolean = false,
     /** Touch feedback: switches, choices, keys and sent messages are felt as well as seen. */

@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +30,8 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.LinkSuggestion
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
@@ -99,11 +99,11 @@ internal fun SuggestionCard(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onLink, modifier = Modifier.height(44.dp)) {
+                PressButton(onClick = onLink, modifier = Modifier.height(40.dp)) {
                     Icon(Symbols.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.people_link), modifier = Modifier.padding(start = 8.dp))
                 }
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.height(44.dp)) {
+                PressOutlinedButton(onClick = onDismiss, modifier = Modifier.height(40.dp)) {
                     Text(stringResource(R.string.people_not_same))
                 }
             }

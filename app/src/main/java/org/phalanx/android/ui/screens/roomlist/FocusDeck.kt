@@ -18,12 +18,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.theme.Symbols
 
 /** At most this many chats wait in the deck; the rest are in the list as usual. */
@@ -132,13 +132,13 @@ internal fun FocusDeck(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { thrown = 1 }) {
+            PressOutlinedButton(onClick = { thrown = 1 }) {
                 ButtonLabel(Symbols.Schedule, R.string.focus_later)
             }
-            FilledTonalButton(onClick = { thrown = -1 }) {
+            PressTonalButton(onClick = { thrown = -1 }) {
                 ButtonLabel(Symbols.MarkChatRead, R.string.focus_read)
             }
-            Button(onClick = { onOpenRoom(top.id) }) {
+            PressButton(onClick = { onOpenRoom(top.id) }) {
                 ButtonLabel(Symbols.Chat, R.string.focus_open)
             }
         }

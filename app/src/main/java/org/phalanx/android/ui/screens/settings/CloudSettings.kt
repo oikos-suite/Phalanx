@@ -12,7 +12,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.segmentedShape
@@ -99,14 +99,14 @@ internal fun CloudSettings(enabled: Boolean, onEnabled: (Boolean) -> Unit, ai: A
             title = { Text(stringResource(R.string.settings_cloud_confirm_title)) },
             text = { Text(stringResource(R.string.settings_cloud_confirm_text)) },
             confirmButton = {
-                TextButton(
+                PressTextButton(
                     onClick = {
                         onEnabled(true)
                         confirm = false
                     }
                 ) { Text(stringResource(R.string.settings_cloud_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { PressTextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }
@@ -130,15 +130,15 @@ private fun CloudKeyDialog(hasKey: Boolean, onSave: (String) -> Unit, onRemove: 
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave(draft) }, enabled = draft.isNotBlank()) {
+            PressTextButton(onClick = { onSave(draft) }, enabled = draft.isNotBlank()) {
                 Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             if (hasKey) {
-                TextButton(onClick = onRemove) { Text(stringResource(R.string.settings_cloud_key_remove)) }
+                PressTextButton(onClick = onRemove) { Text(stringResource(R.string.settings_cloud_key_remove)) }
             } else {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         }
     )

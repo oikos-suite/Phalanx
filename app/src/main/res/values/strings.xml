@@ -102,6 +102,10 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
     <string name="settings_dynamic_color_summary">Take the app’s colors from your wallpaper</string>
+    <string name="settings_frosted_glass">Frosted glass</string>
+    <string name="settings_frosted_glass_summary">Top bars let the content show through, blurred</string>
+    <string name="settings_frosted_glass_power_save">Paused while battery saver is on</string>
+    <string name="settings_frosted_glass_system_off">Paused: the system has turned blurs off</string>
     <string name="settings_amoled">Black background</string>
     <string name="settings_amoled_summary">In dark theme. Saves battery on OLED screens</string>
     <string name="settings_reduce_motion">Reduce motion</string>
@@ -527,7 +531,7 @@
     <string name="notification_checking">Checking for new messages…</string>
     <string name="notification_invite">%1$s invited you</string>
     <string name="notification_new_message">New message</string>
-    <string name="notification_voice">🎤 %1$s</string>
+    <string name="notification_voice">Voice: %1$s</string>
     <string name="notification_action_mark_read">Mark as read</string>
     <string name="notification_action_reply">Reply</string>
     <string name="notification_reply_hint">Message</string>
@@ -614,6 +618,10 @@
     <string name="settings_lock_1_min">1 min</string>
     <string name="settings_lock_5_min">5 min</string>
     <string name="settings_lock_15_min">15 min</string>
+    <string name="settings_lock_now_effect">Locks as soon as you leave Phalanx</string>
+    <string name="settings_lock_1_min_effect">One minute to come back without unlocking</string>
+    <string name="settings_lock_5_min_effect">Five minutes to come back without unlocking</string>
+    <string name="settings_lock_15_min_effect">A quarter of an hour to come back without unlocking</string>
     <string name="settings_block_screenshots">Block screenshots</string>
     <string name="settings_block_screenshots_summary">No screenshots or screen recordings of the app, and no preview of it in Recents. Single conversations can also be protected from their details</string>
     <string name="settings_incognito_keyboard">Incognito keyboard</string>
