@@ -26,7 +26,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
-import org.phalanx.android.data.model.Device
 import org.phalanx.android.data.model.LockTimeout
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.ui.components.PhalanxSnackbarHost
@@ -34,8 +33,6 @@ import org.phalanx.android.ui.components.showReport
 import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.screens.account.SignOutSheet
 import org.phalanx.android.ui.screens.deleted.DeletedMessagesLayout
-import org.phalanx.android.ui.screens.devices.DevicesUiState
-import org.phalanx.android.ui.screens.devices.RemoveDialog
 import org.phalanx.android.ui.screens.room.Reactors
 import org.phalanx.android.ui.screens.room.ReactorsSheet
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
@@ -83,20 +80,10 @@ class OikosScreenshots {
     }
 
     @Test
-    fun removeDevice() {
-        val device = Device("LAPTOP", "Element Desktop", null, 0L, isCurrent = false)
-        // The password field's cursor blinks forever: the clock is stepped by hand.
-        compose.mainClock.autoAdvance = false
-        start { RemoveDialog(device, DevicesUiState(removing = device), {}, {}, {}) }
-        settle()
-        captureScreenRoboImage("$OUTPUT/27_appareil_deconnecter.png")
-    }
-
-    @Test
     fun clearDeleted() {
         val now = System.currentTimeMillis()
         val deleted = listOf(
-            DeletedMessage("\$d1", "Weekend à Lyon", "Tom", ArchivedKind.Text, "Finalement je viens pas", false, now, now)
+            DeletedMessage("\$d1", "Weekend à Lyon", "Tom", ArchivedKind.Text, "Je viens pas", false, now, now)
         )
         start { DeletedMessagesLayout(deleted, onBack = {}, onClear = {}) }
         compose.onNodeWithText("Tout effacer").performClick()
@@ -114,7 +101,7 @@ class OikosScreenshots {
     @Test
     fun reactors() {
         val reactions = listOf(
-            ReactionSummary("👍", 3, byMe = true, senderIds = listOf("@lea:exemple.org", "@sam:exemple.org", "@k:exemple.org")),
+            ReactionSummary("👍", 3, byMe = true, senderIds = listOf("@lea:ex.org", "@sam:ex.org", "@k:ex.org")),
             ReactionSummary("❤️", 2, byMe = false, senderIds = listOf("@lea:exemple.org", "@noe:exemple.org"))
         )
         start { ReactorsSheet(Reactors(reactions, "👍", members = null)) {} }
