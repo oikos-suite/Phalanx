@@ -159,7 +159,7 @@ internal fun deviceSummary(device: Device): String {
 }
 
 @Composable
-private fun RemoveDialog(
+internal fun RemoveDialog(
     device: Device,
     state: DevicesUiState,
     onPassword: (String) -> Unit,

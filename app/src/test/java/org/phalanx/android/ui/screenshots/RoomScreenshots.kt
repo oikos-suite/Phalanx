@@ -13,6 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.screenGlow
+import org.phalanx.android.ui.screens.room.AttachTray
+import org.phalanx.android.ui.screens.room.Composer
 import org.phalanx.android.ui.screens.room.ComposerActions
 import org.phalanx.android.ui.screens.room.ComposerAnchor
 import org.phalanx.android.ui.screens.room.ComposerState
@@ -24,6 +26,7 @@ import org.phalanx.android.ui.screens.room.RoomTopBar
 import org.phalanx.android.ui.screens.room.RoomUiState
 import org.phalanx.android.ui.screens.room.SummaryMarks
 import org.phalanx.android.ui.screens.room.TimelineList
+import org.phalanx.android.ui.screens.room.attachChoices
 import org.phalanx.android.ui.theme.avatarTone
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -59,13 +62,18 @@ class RoomScreenshots {
     fun conversationPhoto() = compose.shoot("07_conversation_photo") {
         Conversation(entries = listOf(SampleChat.photo) + SampleChat.entries)
     }
+
+    /** The "+" open: the composer rises into the attachment tray. */
+    @Test
+    fun conversationAttach() = compose.shoot("36_conversation_piece_jointe") { Conversation(attaching = true) }
 }
 
 /** The conversation as RoomScreen lays it out, from its own bar, timeline and composer field. */
 @Composable
 internal fun Conversation(
     composer: ComposerState = ComposerState(),
-    entries: List<TimelineEntry> = SampleChat.entries
+    entries: List<TimelineEntry> = SampleChat.entries,
+    attaching: Boolean = false
 ) {
     val room = SampleChat.room
     val tint = avatarTone(room.name)
@@ -78,7 +86,13 @@ internal fun Conversation(
                 RoomTopBar(room, null, onBack = {}, onOpenDetails = {}, onSummarize = {}, onSearch = {})
             },
             bottomBar = {
-                InputRow(composer, composerActions, enterToSend = false)
+                if (attaching) {
+                    Composer(composer, composerActions, false, emptyList(), false, false, attaching = true) {
+                        AttachTray(true, attachChoices({}, {}, {}, {}, {}, {})) {}
+                    }
+                } else {
+                    InputRow(composer, composerActions, enterToSend = false)
+                }
             }
         ) { padding ->
             TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}

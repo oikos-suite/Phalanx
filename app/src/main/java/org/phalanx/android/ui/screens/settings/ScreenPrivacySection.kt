@@ -90,7 +90,7 @@ internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewM
 
 /** How long after leaving the app it locks, as a row of chips. */
 @Composable
-private fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
+internal fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = segmentedShape(1, 2), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)) {
