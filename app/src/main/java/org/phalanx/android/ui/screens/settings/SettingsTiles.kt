@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.ui.components.pressShrink
@@ -49,6 +50,8 @@ internal fun CategoryTile(category: SettingsCategory, onClick: () -> Unit, modif
             Text(
                 text = stringResource(category.title),
                 style = MaterialTheme.typography.titleMedium,
+                // oikos: a tile names its page in title-medium at 700.
+                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
