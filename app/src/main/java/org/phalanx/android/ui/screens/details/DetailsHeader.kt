@@ -57,7 +57,7 @@ internal fun DetailsHeader(
     val colors = MaterialTheme.colorScheme
     val person = room.isDirect
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 18.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -73,7 +73,7 @@ internal fun DetailsHeader(
             text = room.name,
             style = MaterialTheme.typography.headlineMediumEmphasized,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp, start = 24.dp, end = 24.dp)
+            modifier = Modifier.padding(top = 8.dp, start = 24.dp, end = 24.dp)
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val line = MaterialTheme.typography.bodyMedium
@@ -110,7 +110,7 @@ internal fun DetailsHeader(
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             QuickTile(
                 if (room.isFavourite) Symbols.Star else Symbols.StarOutline,
                 R.string.details_favourite,
@@ -141,7 +141,7 @@ private fun QuickTile(icon: ImageVector, @StringRes label: Int, on: Boolean, onC
     )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .width(76.dp)
             .hapticToggleable(value = on, role = Role.Button, onValueChange = { onClick() })
@@ -189,8 +189,8 @@ private fun InfoChip(
     Surface(shape = CircleShape, color = container, contentColor = content, modifier = Modifier.heightIn(min = 28.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
             Text(label, style = MaterialTheme.typography.labelMedium)

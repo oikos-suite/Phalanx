@@ -61,7 +61,7 @@ internal fun HappenedCard(
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
-            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Header(card)
@@ -81,7 +81,7 @@ internal fun HappenedCard(
                         stringResource(state.message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 10.dp)
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                     is CardState.Done -> Done(state, card.markedRead, onOpen, onMarkRead)
                 }
@@ -133,7 +133,7 @@ private fun Header(card: CatchUpCard) {
 /** Two grey lines where the points will be, while the model reads. */
 @Composable
 private fun Skeleton() {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)) {
         SKELETON.forEach { width ->
             Box(
                 Modifier
@@ -149,13 +149,13 @@ private fun Skeleton() {
 private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit, onMarkRead: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             state.catchUp.points.forEachIndexed { index, point ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.riseIn(stagger(index, first = POINTS_FIRST, step = POINTS_STEP))
                 ) {
-                    Box(Modifier.padding(top = 7.dp).size(6.dp).background(colors.primary, CircleShape))
+                    Box(Modifier.padding(top = 8.dp).size(6.dp).background(colors.primary, CircleShape))
                     Text(point, style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -174,7 +174,7 @@ private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit,
             } else {
                 TextButton(onClick = { onMarkRead(true) }) {
                     Icon(Symbols.DoneAll, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.catch_up_mark_read), modifier = Modifier.padding(start = 6.dp))
+                    Text(stringResource(R.string.catch_up_mark_read), modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }

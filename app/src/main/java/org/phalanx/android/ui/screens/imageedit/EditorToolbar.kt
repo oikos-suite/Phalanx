@@ -77,7 +77,7 @@ internal fun EditorToolbar(
             LazyRow(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 items(InkColors) { swatch -> Swatch(swatch, swatch == color) { onColor(swatch) } }
             }
@@ -103,7 +103,7 @@ private fun ToolButton(icon: ImageVector, @StringRes label: Int, selected: Boole
     )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .then(

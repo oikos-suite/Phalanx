@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
@@ -74,9 +73,9 @@ internal fun TimelineList(
     val thread = LocalPersonThread.current
     val motion = MaterialTheme.motionScheme
     val reducedMotion = LocalReducedMotion.current
-    // Whether the list sticks to the newest message as they arrive; see below. Saved, like the
+    // Whether the list sticks to the newest message as they arrive; see FollowNewest. Saved, like the
     // scroll position, for when the conversation comes back from the media viewer.
-    var following by rememberSaveable { mutableStateOf(true) }
+    val following = rememberSaveable { mutableStateOf(true) }
 
     // A message asked for from elsewhere (a pinned message, a photo, a search hit): brought a little
     // above the middle and highlighted, so the eye finds it.
@@ -86,7 +85,7 @@ internal fun TimelineList(
         val index = state.entries.indexOfFirst { it.id == target }
         if (index >= 0) {
             val offset = -listState.layoutInfo.viewportSize.height / FOCUS_OFFSET_DIVISOR
-            following = false
+            following.value = false
             if (reducedMotion) listState.scrollToItem(index, offset) else listState.animateScrollToItem(index, offset)
             highlighted = target
         }
@@ -106,26 +105,7 @@ internal fun TimelineList(
         }.filterNotNull().collect { onLoadOlder() }
     }
 
-    // A message arriving while the user reads the newest ones should come into view, not land
-    // below the fold because the list kept its anchor on the previous item. Whether the user is
-    // following the newest messages is only decided when a scroll ends, so a burst of arrivals
-    // can't push the list out of following by itself. A message this account sends always shows.
-    LaunchedEffect(listState) {
-        snapshotFlow { listState.isScrollInProgress }
-            .filter { scrolling -> !scrolling }
-            .collect { following = listState.firstVisibleItemIndex <= 1 }
-    }
-    val newest = state.entries.firstOrNull()
-    // Only a message that arrived since the list was last shown scrolls it: coming back to the
-    // conversation must not drop the reader at the bottom.
-    var shownNewest by rememberSaveable { mutableStateOf(newest?.id) }
-    LaunchedEffect(newest?.id) {
-        if (newest?.id == shownNewest) return@LaunchedEffect
-        shownNewest = newest?.id
-        if (following || (newest as? TimelineEntry.Message)?.isOwn == true) {
-            if (reducedMotion) listState.scrollToItem(0) else listState.animateScrollToItem(0)
-        }
-    }
+    FollowNewest(listState, state.entries, following, reducedMotion)
     // Rows present when the conversation opened (and older pages) just appear; later ones animate in.
     val initialIds = remember { state.entries.mapTo(HashSet()) { it.id } }
     val reveal = remember { TimestampReveal() }

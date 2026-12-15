@@ -179,7 +179,7 @@ private fun LazyItemScope.rowMotion(): Modifier {
 @Composable
 private fun Title(title: Int, more: Boolean, modifier: Modifier, onMore: () -> Unit) {
     Row(
-        modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 18.dp),
+        modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

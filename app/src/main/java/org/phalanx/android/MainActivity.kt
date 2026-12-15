@@ -37,7 +37,9 @@ import org.phalanx.android.ui.PhalanxApp
 import org.phalanx.android.ui.components.IncognitoInput
 import org.phalanx.android.ui.components.LocalIncognitoKeyboard
 import org.phalanx.android.ui.components.LocalSecureScreens
+import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.SecureScreens
+import org.phalanx.android.ui.components.rememberUiSounds
 import org.phalanx.android.ui.navigation.CatchUpRoute
 import org.phalanx.android.ui.navigation.RoomRoute
 import org.phalanx.android.ui.screens.lock.LockScreen
@@ -111,7 +113,8 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalSecureScreens provides secureScreens,
                     LocalIncognitoKeyboard provides current.incognitoKeyboard,
-                    LocalTextEntities provides textEntities
+                    LocalTextEntities provides textEntities,
+                    LocalUiSounds provides rememberUiSounds(current.sounds)
                 ) {
                     Box {
                         // Kept composed under the lock, so unlocking returns to the same screen;

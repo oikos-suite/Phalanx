@@ -91,7 +91,7 @@ internal fun KitchenTab(viewModel: KitchenViewModel, onPick: (KitchenMix) -> Uni
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         ) {
             LazyRow(
-                contentPadding = PaddingValues(6.dp),
+                contentPadding = PaddingValues(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 items(bases, key = { it }) { codepoints ->

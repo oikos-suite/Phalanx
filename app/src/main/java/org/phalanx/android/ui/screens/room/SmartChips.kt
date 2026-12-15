@@ -56,7 +56,7 @@ internal fun SmartChips(found: List<FoundEntity>, onAction: (EntityAction) -> Un
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
                 ) {
                     Surface(

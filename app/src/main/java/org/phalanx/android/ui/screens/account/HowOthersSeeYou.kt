@@ -85,7 +85,7 @@ private fun Preview(name: String, avatar: ImageBitmap?) {
                     Text(
                         stringResource(R.string.account_preview_bubble),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                 }
             }

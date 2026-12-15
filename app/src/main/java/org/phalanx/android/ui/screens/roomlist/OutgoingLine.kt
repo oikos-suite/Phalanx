@@ -33,7 +33,7 @@ internal fun OutgoingLine(state: OutgoingState, preview: String) {
             OutgoingState.Failed -> R.string.roomlist_outgoing_failed
         }
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         when (state) {
             OutgoingState.Sending -> LoadingIndicator(Modifier.size(16.dp), color = color)
             OutgoingState.Waiting ->

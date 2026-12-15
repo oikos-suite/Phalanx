@@ -96,7 +96,7 @@ private fun KitchenMerge(mix: KitchenMix?, onSend: (KitchenMix) -> Unit, kitchen
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)
         ) {
             Row(
-                modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
+                modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

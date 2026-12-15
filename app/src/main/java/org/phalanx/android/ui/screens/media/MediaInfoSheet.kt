@@ -41,7 +41,7 @@ internal fun MediaInfoSheet(
             stringResource(R.string.media_info),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp)
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
         )
         // What is known, the name of each on the left and its value on the right.
         detailsOf(entry).forEach { (label, value) ->

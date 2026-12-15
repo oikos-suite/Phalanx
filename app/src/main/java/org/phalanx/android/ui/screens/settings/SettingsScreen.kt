@@ -176,7 +176,7 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
 }
 
 private const val TILE_STAGGER = 40L
-private val TileGap = 10.dp
+private val TileGap = 8.dp
 
 /** One page of settings as a tile: its shape and accent, its name, and what it holds. */
 @Composable
@@ -190,7 +190,7 @@ private fun CategoryTile(category: SettingsCategory, onClick: () -> Unit, modifi
         interactionSource = interaction,
         modifier = modifier.pressShrink(interaction, TILE_PRESSED_SCALE)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CategoryIcon(category, pressed)
             Text(
                 text = stringResource(category.title),

@@ -62,7 +62,7 @@ internal fun FavouritesRail(
     val label = stringResource(R.string.roomlist_favourites_rail)
     val intro = rememberIntro()
     LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = modifier.semantics { contentDescription = label }
     ) {
@@ -100,7 +100,7 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .width(FaceWidth)
             .pressSink(interaction)

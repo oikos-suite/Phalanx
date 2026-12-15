@@ -15,3 +15,13 @@ complexity:
   TooManyFunctions:
     # A view model exposes one function per user action; the 300-line file rule bounds its size.
     ignoreAnnotated: ['HiltViewModel']
+
+style:
+  ForbiddenImport:
+    # Text sizes come from the type scale; a size set by hand drifts from it and from the font
+    # (a missing style once fell back to Roboto). Only the theme builds sizes.
+    active: true
+    excludes: ['**/ui/theme/**']
+    forbiddenImports:
+      - value: 'androidx.compose.ui.unit.sp'
+        reason: 'Text sizes come from MaterialTheme.typography (ui/theme/Type.kt); add a style there instead.'

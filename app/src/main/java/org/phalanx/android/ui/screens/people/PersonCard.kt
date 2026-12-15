@@ -56,19 +56,19 @@ internal fun PersonCard(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 14.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 16.dp)
         ) {
             MatrixAvatar(
                 name = person.name,
                 media = person.chats.firstNotNullOfOrNull { it.avatar },
                 size = 52.dp
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(person.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     person.chats.forEach { chat -> NetworkTag(chat) { onOpenRoom(chat.id) } }
                 }
@@ -99,8 +99,8 @@ internal fun NetworkTag(chat: RoomSummary, onClick: (() -> Unit)? = null) {
     val content: @Composable () -> Unit = {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             BadgedBox(badge = { if (chat.unreadCount > 0) Badge() }) { SourceIcon(source, size = 14.dp) }
             Text(

@@ -57,7 +57,7 @@ internal fun SearchCategoryRow(selected: SearchCategory, onSelect: (SearchCatego
         state = listState,
         contentPadding = PaddingValues(horizontal = 16.dp),
         modifier = Modifier
-            .padding(top = 4.dp, bottom = 10.dp)
+            .padding(top = 4.dp, bottom = 8.dp)
             .height(ChipHeight)
             .drawBehind {
                 if (placed == null || width <= 0f) return@drawBehind
@@ -82,7 +82,7 @@ internal fun SearchCategoryRow(selected: SearchCategory, onSelect: (SearchCatego
                     .height(ChipHeight)
                     .clip(ChipShape)
                     .hapticSelectable(selected = checked, role = Role.RadioButton, onClick = { onSelect(entry) })
-                    .padding(horizontal = 14.dp)
+                    .padding(horizontal = 16.dp)
             ) {
                 Text(
                     stringResource(entry.label),

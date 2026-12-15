@@ -121,7 +121,7 @@ internal fun <T : Any> LiftOverlay(
                         scaleOut(motion.fastSpatialSpec(), targetScale = STAGE_FROM, transformOrigin = TopCenter)
                 ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.verticalScroll(rememberScrollState())
                     ) { stage(shown) }
                 }
@@ -171,7 +171,7 @@ private fun LiftSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.()
             Box(
                 Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 10.dp)
+                    .padding(top = 8.dp)
                     .size(width = 32.dp, height = 4.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(MaterialTheme.colorScheme.outline)

@@ -45,11 +45,11 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
         null -> if (available) {
             TextButton(onClick = { transcripts.transcribe(key, body) }, modifier = Modifier.padding(start = 4.dp)) {
                 Icon(Symbols.SpeechToText, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.transcript_action), modifier = Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.transcript_action), modifier = Modifier.padding(start = 8.dp))
             }
         }
         is TranscriptState.Writing -> Row(
-            Modifier.padding(top = 6.dp, start = 12.dp, end = 12.dp),
+            Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

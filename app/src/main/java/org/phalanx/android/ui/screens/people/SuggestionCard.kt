@@ -62,8 +62,8 @@ internal fun SuggestionCard(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.padding(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(16.dp)
         ) {
             Box(contentAlignment = Alignment.TopCenter) {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -116,7 +116,7 @@ internal fun SuggestionCard(
 private fun Side(chat: RoomSummary, modifier: Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
     ) {
         MatrixAvatar(name = chat.name, media = chat.avatar, size = 60.dp)

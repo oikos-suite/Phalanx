@@ -116,7 +116,7 @@ private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: 
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, top = 18.dp, bottom = 6.dp)
+                    modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp)
                 )
             }
         }

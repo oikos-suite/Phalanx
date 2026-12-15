@@ -179,7 +179,7 @@ internal fun FileContent(
     Row(
         modifier = modifier
             .combinedClickable(onLongClick = onLongPress) { onOpen(body.media, body.filename, body.mimeType) }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -187,7 +187,7 @@ internal fun FileContent(
             Icon(
                 Symbols.InsertDriveFile,
                 contentDescription = null,
-                modifier = Modifier.padding(10.dp)
+                modifier = Modifier.padding(8.dp)
             )
         }
         Column(modifier = Modifier.weight(1f, fill = false)) {
@@ -211,7 +211,7 @@ internal fun LocationContent(body: MessageBody.Location, onLongPress: () -> Unit
     Row(
         modifier = modifier
             .combinedClickable(onLongClick = onLongPress) { uriHandler.openUri(body.geoUri) }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

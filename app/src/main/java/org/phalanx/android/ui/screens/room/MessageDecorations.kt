@@ -75,7 +75,7 @@ internal fun ReplyQuote(
                 .fillMaxHeight()
                 .background(accent, CircleShape)
         )
-        Column(modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 4.dp)) {
+        Column(modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp, end = 4.dp)) {
             reply.senderName?.let {
                 Text(
                     text = it,
@@ -161,7 +161,7 @@ internal fun ReactionRow(
                     )
                     .semantics { contentDescription = description }
             ) {
-                Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                     ReactionKey(
                         reaction = reaction,
                         imageSize = 20.dp,

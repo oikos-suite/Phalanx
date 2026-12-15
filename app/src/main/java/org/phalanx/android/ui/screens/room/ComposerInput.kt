@@ -53,6 +53,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.LocalUiSounds
+import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.Symbols
@@ -78,7 +80,7 @@ internal fun InputRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom
     ) {
@@ -160,6 +162,7 @@ private fun SendButton(
 ) {
     val colors = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
+    val sounds = LocalUiSounds.current
     val scheduleLabel = stringResource(R.string.schedule_action)
     val interaction = remember { MutableInteractionSource() }
     val motion = MaterialTheme.motionScheme
@@ -181,6 +184,7 @@ private fun SendButton(
                     role = Role.Button,
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        sounds.play(UiSound.Sent)
                         onSend()
                     },
                     onLongClickLabel = if (onLongPress != null) scheduleLabel else null,
@@ -217,7 +221,7 @@ private fun SendButton(
                 border = BorderStroke(2.dp, MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Box(
-                    Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 5.dp),
+                    Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 4.dp),
                     Alignment.Center
                 ) {
                     Text(parts.toString(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)

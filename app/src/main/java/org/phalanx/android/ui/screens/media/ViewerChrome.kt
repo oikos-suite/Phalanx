@@ -94,13 +94,13 @@ internal fun ViewerChrome(
     Box(Modifier.fillMaxSize()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = SHADE), Color.Transparent)))
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + Horizontal))
-                .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 10.dp)
+                .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
         ) {
             IconButton(onClick = onClose) {
                 Icon(
@@ -130,13 +130,13 @@ internal fun ViewerChrome(
             }
         }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = FOOT_SHADE))))
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + Horizontal))
-                .padding(top = 20.dp, bottom = 30.dp)
+                .padding(top = 20.dp, bottom = 32.dp)
         ) {
             RoundButton(Symbols.Share, R.string.media_share) { viewModel.share(entry) }
             RoundButton(Symbols.Download, R.string.media_save) {

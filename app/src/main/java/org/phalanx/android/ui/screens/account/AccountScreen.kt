@@ -176,7 +176,7 @@ internal fun AccountLayout(
 @Composable
 private fun Leave(signingOut: Boolean, onSignOut: () -> Unit, onDeactivate: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilledTonalButton(

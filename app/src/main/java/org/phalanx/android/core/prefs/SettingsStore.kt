@@ -47,6 +47,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
 
     suspend fun setHaptics(enabled: Boolean) = store.edit { it[HAPTICS] = enabled }
 
+    suspend fun setSounds(enabled: Boolean) = store.edit { it[SOUNDS] = enabled }
+
     suspend fun setMessageTextSize(size: TextSize) = store.edit { it[TEXT_SIZE] = size.name }
 
     suspend fun setEnterToSend(enabled: Boolean) = store.edit { it[ENTER_TO_SEND] = enabled }
@@ -118,6 +120,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             amoledBlack = this[AMOLED_BLACK] ?: defaults.amoledBlack,
             reduceMotion = this[REDUCE_MOTION] ?: defaults.reduceMotion,
             haptics = this[HAPTICS] ?: defaults.haptics,
+            sounds = this[SOUNDS] ?: defaults.sounds,
             messageTextSize = TextSize.entries.firstOrNull { it.name == this[TEXT_SIZE] } ?: defaults.messageTextSize,
             enterToSend = this[ENTER_TO_SEND] ?: defaults.enterToSend,
             markdown = this[MARKDOWN] ?: defaults.markdown,
@@ -159,6 +162,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         val AMOLED_BLACK = booleanPreferencesKey("amoled_black")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         val HAPTICS = booleanPreferencesKey("haptics")
+        val SOUNDS = booleanPreferencesKey("sounds")
         val PUBLIC_READ_RECEIPTS = booleanPreferencesKey("public_read_receipts")
         val TEXT_SIZE = stringPreferencesKey("message_text_size")
         val ENTER_TO_SEND = booleanPreferencesKey("enter_to_send")

@@ -34,9 +34,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.riseIn
 
@@ -119,7 +119,7 @@ internal fun PillButton(
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(label),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                 modifier = if (icon != null) Modifier.padding(start = 8.dp) else Modifier
             )
         }
@@ -131,7 +131,7 @@ internal fun PillButton(
 internal fun OrDivider(@StringRes text: Int) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)

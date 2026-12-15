@@ -108,6 +108,8 @@
     <string name="settings_reduce_motion_summary">Shorten animations. Always on when animations are off in system settings</string>
     <string name="settings_haptics">Touch feedback</string>
     <string name="settings_haptics_summary">A light vibration for switches, choices, the code keypad and sent messages</string>
+    <string name="settings_sounds">Sounds</string>
+    <string name="settings_sounds_summary">A short sound when you send, when a message arrives in the open chat and for a wrong code. Off while the phone is on silent or vibrate</string>
     <string name="settings_privacy">Privacy</string>
     <string name="ghost_mode">Ghost mode</string>
     <string name="ghost_mode_summary">Nobody sees you read or type, whatever the two settings below say. They apply again once it is off</string>

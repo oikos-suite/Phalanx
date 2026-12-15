@@ -38,6 +38,8 @@ data class AppSettings(
     val reduceMotion: Boolean = false,
     /** Touch feedback: switches, choices, keys and sent messages are felt as well as seen. */
     val haptics: Boolean = true,
+    /** Off by default: a short sound on sending, on a message in the open chat and on a wrong code. */
+    val sounds: Boolean = false,
     val messageTextSize: TextSize = TextSize.Default,
     /** On: the keyboard's Enter key sends; a new line then needs Shift+Enter on a hardware keyboard. */
     val enterToSend: Boolean = false,

@@ -47,7 +47,7 @@ internal fun DuressSetting(viewModel: DuressViewModel = hiltViewModel()) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(if (isSet) R.string.settings_duress_on else R.string.settings_duress_off),
                 style = MaterialTheme.typography.bodyMedium,

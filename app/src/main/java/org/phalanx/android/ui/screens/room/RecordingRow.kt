@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.LocalUiSounds
+import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
@@ -67,7 +69,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
     val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(Unit) { grow.animateTo(1f, spring) }
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterEnd
     ) {
         Surface(
@@ -81,13 +83,13 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(start = 8.dp)
             ) {
                 // The contents show once the bar has room for them.
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .weight(1f)
                         .graphicsLayer { alpha = (grow.value * 2f - 1f).coerceIn(0f, 1f) }
@@ -116,7 +118,11 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, tint, it)
                     }
                 }
-                val send = withHaptic(HapticFeedbackType.ContextClick, onSend)
+                val sounds = LocalUiSounds.current
+                val send = withHaptic(HapticFeedbackType.ContextClick) {
+                    sounds.play(UiSound.Sent)
+                    onSend()
+                }
                 Surface(onClick = send, shape = CircleShape, color = Color.Transparent, contentColor = ink) {
                     Box(Modifier.size(PillHeight), contentAlignment = Alignment.Center) {
                         Icon(Symbols.Send, contentDescription = stringResource(R.string.composer_record_send))

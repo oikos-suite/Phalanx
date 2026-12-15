@@ -49,9 +49,9 @@ internal fun StorageHero(usage: StorageUsage?) {
     val tone = toneOf(SettingsCategory.Storage)
     Column(
         modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(52.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(tone),
                 contentAlignment = Alignment.Center

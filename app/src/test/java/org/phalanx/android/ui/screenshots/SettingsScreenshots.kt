@@ -2,19 +2,32 @@ package org.phalanx.android.ui.screenshots
 
 import android.app.Application
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import com.github.takahirom.roborazzi.captureRoboImage
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.StoragePart
 import org.phalanx.android.data.model.StorageUsage
+import org.phalanx.android.data.model.TextSize
+import org.phalanx.android.data.model.ThemeMode
 import org.phalanx.android.data.repository.AccountDetails
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.screens.account.AccountActions
 import org.phalanx.android.ui.screens.account.AccountLayout
 import org.phalanx.android.ui.screens.account.AccountUiState
 import org.phalanx.android.ui.screens.settings.AboutSettings
+import org.phalanx.android.ui.screens.settings.AppearanceEditor
+import org.phalanx.android.ui.screens.settings.AppearanceSettings
 import org.phalanx.android.ui.screens.settings.SettingsCategory
 import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
 import org.phalanx.android.ui.screens.settings.SettingsLayout
@@ -68,5 +81,41 @@ class SettingsScreenshots {
         val details = AccountDetails("PHALANXPIXEL", "exemple.org", managedByProvider = false, canDeactivate = true)
         val actions = AccountActions({}, {}, {}, {}, {}, {}, {}, {}, {})
         AccountLayout(AccountUiState(details), profile, null, onBack = {}, onOpenDevices = {}, actions = actions)
+    }
+
+    /** Appearance, from the theme preview down to the switches for colours, motion and feedback. */
+    @Test
+    fun appearance() = compose.shoot("25_apparence") { Appearance() }
+
+    @Test
+    fun appearanceEnd() {
+        Locale.setDefault(Locale.FRANCE)
+        compose.setContent { Themed { Appearance() } }
+        compose.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp() }
+        compose.onRoot().captureRoboImage("$OUTPUT/25_apparence_bas.png")
+    }
+
+    @Composable
+    private fun Appearance() {
+        SettingsCategoryFrame(SettingsCategory.Appearance, remember { SnackbarHostState() }, onBack = {}) {
+            AppearanceSettings(AppSettings(dynamicColor = false), NoEdits)
+        }
+    }
+
+    /** The page's switches flip nothing in a capture. */
+    private object NoEdits : AppearanceEditor {
+        override fun setThemeMode(mode: ThemeMode) = Unit
+
+        override fun setMessageTextSize(size: TextSize) = Unit
+
+        override fun setDynamicColor(enabled: Boolean) = Unit
+
+        override fun setAmoledBlack(enabled: Boolean) = Unit
+
+        override fun setReduceMotion(enabled: Boolean) = Unit
+
+        override fun setHaptics(enabled: Boolean) = Unit
+
+        override fun setSounds(enabled: Boolean) = Unit
     }
 }
