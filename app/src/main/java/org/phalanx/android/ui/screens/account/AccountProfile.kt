@@ -48,8 +48,8 @@ import org.phalanx.android.ui.components.CopyIdChip
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressTextButton
-import org.phalanx.android.ui.components.rememberMorphShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /**
  * The account's face: the photo, slowly changing shape, the name, edited where it stands, and the Matrix ID,
@@ -83,11 +83,11 @@ internal fun ProfileHeader(
                     onClick = onPickPhoto
                 )
         ) {
-            // The face slowly changes shape, as the page's one living thing.
+            // A person's face is a cookie here as everywhere else in the app.
             InitialAvatar(
                 name = profile.label,
                 size = 112.dp,
-                shape = rememberMorphShape(),
+                shape = faceShape(isDirect = true),
                 image = avatar,
                 textStyle = MaterialTheme.typography.displaySmall
             )

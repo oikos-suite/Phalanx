@@ -2,11 +2,6 @@ package org.phalanx.android.ui.screens.imageedit
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.hapticSelectable
-import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 internal enum class EditorTool { Crop, Draw, Blur }
@@ -125,29 +118,14 @@ private fun ToolButton(icon: ImageVector, @StringRes label: Int, selected: Boole
     }
 }
 
-/** A round ink; the picked one wears a ring a little apart from it and gently pulses. */
+/** A round ink; the picked one wears a ring a little apart from it. */
 @Composable
 private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
     val ring = MaterialTheme.colorScheme.onSurface
     val label = stringResource(R.string.editor_colour)
-    val pulse = if (selected && !LocalReducedMotion.current) {
-        val value by rememberInfiniteTransition(label = "swatch").animateFloat(
-            initialValue = 1f,
-            targetValue = PULSE,
-            animationSpec = infiniteRepeatable(tween(PULSE_MILLIS), RepeatMode.Reverse),
-            label = "pulse"
-        )
-        value
-    } else {
-        1f
-    }
     Box(
         Modifier
             .size(36.dp)
-            .graphicsLayer {
-                scaleX = pulse
-                scaleY = pulse
-            }
             .then(if (selected) Modifier.border(3.dp, ring, CircleShape) else Modifier)
             .padding(4.dp)
             .background(color, CircleShape)
@@ -157,6 +135,3 @@ private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
             .semantics { contentDescription = label }
     )
 }
-
-private const val PULSE = 1.15f
-private const val PULSE_MILLIS = 1000

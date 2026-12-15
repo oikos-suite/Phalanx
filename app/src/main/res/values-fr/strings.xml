@@ -72,6 +72,9 @@
     <string name="account_devices">Appareils</string>
     <string name="account_devices_summary">Voir et déconnecter vos autres sessions</string>
     <string name="account_sign_out">Se déconnecter</string>
+    <string name="account_section_leave">Quitter</string>
+    <string name="account_sign_out_summary">Ce téléphone oublie votre compte</string>
+    <string name="account_deactivate_summary">Ferme le compte pour de bon, partout</string>
     <string name="account_sign_out_title">Se déconnecter ?</string>
     <string name="account_sign_out_body">Cet appareil oubliera votre compte et ses messages. Les messages chiffrés ne pourront être relus qu’avec votre clé de récupération ou un autre appareil connecté.</string>
 
@@ -392,7 +395,6 @@
     <string name="room_action_leave">Quitter</string>
     <string name="leave_title">Quitter %1$s ?</string>
     <string name="leave_body">Vous ne recevrez plus ses messages. Si la conversation est sur invitation, il vous faudra une nouvelle invitation pour revenir.</string>
-    <string name="roomlist_favourite">Favori</string>
     <string name="roomlist_muted">En sourdine</string>
     <string name="roomlist_marked_unread">Marqué comme non lu</string>
     <string name="details_encrypted">Chiffré de bout en bout</string>

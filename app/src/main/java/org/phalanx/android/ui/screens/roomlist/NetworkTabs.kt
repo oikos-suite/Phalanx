@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.edgeFade
 import org.phalanx.android.ui.theme.tabular
 
 /**
@@ -91,6 +92,7 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
                         cornerRadius = CornerRadius(height / 2)
                     )
                 }
+                .edgeFade(listState)
         ) {
             itemsIndexed(sources, key = { _, count -> count.source.toString() }) { position, count ->
                 NetworkTab(

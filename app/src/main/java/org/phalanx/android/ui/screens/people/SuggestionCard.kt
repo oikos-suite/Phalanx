@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screens.people
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,8 +55,7 @@ internal fun SuggestionCard(
     val lean = with(LocalDensity.current) { LEAN.toPx() }
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        color = colors.surfaceContainer,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -66,7 +64,7 @@ internal fun SuggestionCard(
             modifier = Modifier.padding(16.dp)
         ) {
             Box(contentAlignment = Alignment.TopCenter) {
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
                     Side(suggestion.first, Modifier.graphicsLayer { translationX = meet.value * lean })
                     Side(suggestion.second, Modifier.graphicsLayer { translationX = -meet.value * lean })
                 }
@@ -124,4 +122,5 @@ private fun Side(chat: RoomSummary, modifier: Modifier) {
     }
 }
 
-private val LEAN = 30.dp
+// Leans in, never over: the two names under the faces must stay whole.
+private val LEAN = 6.dp

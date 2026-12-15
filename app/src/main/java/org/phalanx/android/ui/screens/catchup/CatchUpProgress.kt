@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.GradientBar
+import org.phalanx.android.ui.components.FillBar
 import org.phalanx.android.ui.theme.LocalReducedMotion
 
 /**
@@ -51,7 +51,7 @@ internal fun CatchUpProgress(cards: List<CatchUpCard>, modifier: Modifier = Modi
         1f
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GradientBar(filled, 8.dp, alpha = { alpha })
+        FillBar(filled, 8.dp, alpha = { alpha })
         AnimatedContent(
             targetState = read == total,
             transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.defaultEffectsSpec()) },

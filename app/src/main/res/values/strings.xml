@@ -72,6 +72,9 @@
     <string name="account_devices">Devices</string>
     <string name="account_devices_summary">See and sign out your other sessions</string>
     <string name="account_sign_out">Sign out</string>
+    <string name="account_section_leave">Leave</string>
+    <string name="account_sign_out_summary">This phone forgets your account</string>
+    <string name="account_deactivate_summary">Closes the account for good, everywhere</string>
     <string name="account_sign_out_title">Sign out?</string>
     <string name="account_sign_out_body">This device will forget your account and its messages. Encrypted messages can only be read again with your recovery key or another signed-in device.</string>
 
@@ -389,7 +392,6 @@
     <string name="room_action_leave">Leave</string>
     <string name="leave_title">Leave %1$s?</string>
     <string name="leave_body">You’ll stop receiving its messages. If the conversation is invite-only, you’ll need a new invite to come back.</string>
-    <string name="roomlist_favourite">Favorite</string>
     <string name="roomlist_muted">Muted</string>
     <string name="roomlist_marked_unread">Marked as unread</string>
     <string name="details_encrypted">End-to-end encrypted</string>

@@ -1,11 +1,6 @@
 package org.phalanx.android.ui.screens.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -33,7 +27,6 @@ import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.CardShape
-import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -128,7 +121,7 @@ private fun LanguageModels(ai: AiSettingsViewModel) {
     )
 }
 
-/** Where the AI runs, on a plain card, its sparkle turning now and then. */
+/** Where the AI runs, on a plain card under its sparkle. */
 @Composable
 private fun AiHero(@StringRes text: Int) {
     val colors = MaterialTheme.colorScheme
@@ -138,31 +131,12 @@ private fun AiHero(@StringRes text: Int) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val turn = if (LocalReducedMotion.current) {
-            0f
-        } else {
-            val value by rememberInfiniteTransition(label = "sparkle").animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(SPARKLE_MILLIS), RepeatMode.Reverse),
-                label = "turn"
-            )
-            value
-        }
         Icon(
             ImageVector.vectorResource(SettingsCategory.Ai.icon),
             contentDescription = null,
             tint = tone,
-            modifier = Modifier.size(32.dp).graphicsLayer {
-                rotationZ = SPARKLE_TURN * turn
-                scaleX = 1f + SPARKLE_GROW * turn
-                scaleY = 1f + SPARKLE_GROW * turn
-            }
+            modifier = Modifier.size(32.dp)
         )
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
     }
 }
-
-private const val SPARKLE_MILLIS = 2000
-private const val SPARKLE_TURN = 18f
-private const val SPARKLE_GROW = 0.12f
