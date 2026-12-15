@@ -55,6 +55,13 @@ class OikosScreenshots {
 
     private val all = RoomListUiState.Loaded(SampleRooms.rooms, sources = SampleRooms.sources)
 
+    /** Twice the chats, older copies below, so the list is long enough to run under the bar. */
+    private val long = all.copy(
+        rooms = SampleRooms.rooms + SampleRooms.rooms.map {
+            it.copy(id = it.id + "-2", lastActivityMillis = it.lastActivityMillis - WEEK, unreadCount = 0)
+        }
+    )
+
     private fun start(dark: Boolean = true, content: @Composable () -> Unit) {
         Locale.setDefault(Locale.FRANCE)
         compose.setContent { Themed(dark, content) }
@@ -63,14 +70,14 @@ class OikosScreenshots {
     /** The list scrolled up: the bar has collapsed and chats run under it. */
     @Test
     fun homeScrolled() {
-        start { Home(all) }
+        start { Home(long) }
         compose.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp() }
         compose.onRoot().captureRoboImage("$OUTPUT/35_accueil_defile.png")
     }
 
     @Test
     fun homeScrolledLight() {
-        start(dark = false) { Home(all) }
+        start(dark = false) { Home(long) }
         compose.onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp() }
         compose.onRoot().captureRoboImage("$OUTPUT/35_accueil_defile_clair.png")
     }
@@ -148,3 +155,4 @@ class OikosScreenshots {
 }
 
 private const val SETTLE_MILLIS = 1_500L
+private const val WEEK = 7 * 24 * 60 * 60_000L
