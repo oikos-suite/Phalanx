@@ -37,8 +37,11 @@ import org.phalanx.android.ui.PhalanxApp
 import org.phalanx.android.ui.components.IncognitoInput
 import org.phalanx.android.ui.components.LocalIncognitoKeyboard
 import org.phalanx.android.ui.components.LocalSecureScreens
+import org.phalanx.android.ui.components.LocalSystemBlurBlock
 import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.SecureScreens
+import org.phalanx.android.ui.components.SystemBlurBlock
+import org.phalanx.android.ui.components.rememberSystemBlurBlock
 import org.phalanx.android.ui.components.rememberUiSounds
 import org.phalanx.android.ui.navigation.CatchUpRoute
 import org.phalanx.android.ui.navigation.RoomRoute
@@ -102,19 +105,22 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
+            val blurBlock = rememberSystemBlurBlock()
             PhalanxTheme(
                 dynamicColor = current.dynamicColor,
                 amoledBlack = current.amoledBlack,
                 darkTheme = darkTheme,
                 reduceMotion = current.reduceMotion,
-                haptics = current.haptics
+                haptics = current.haptics,
+                glass = current.frostedGlass && blurBlock == SystemBlurBlock.None
             ) {
                 val route by pendingRoute.collectAsStateWithLifecycle()
                 CompositionLocalProvider(
                     LocalSecureScreens provides secureScreens,
                     LocalIncognitoKeyboard provides current.incognitoKeyboard,
                     LocalTextEntities provides textEntities,
-                    LocalUiSounds provides rememberUiSounds(current.sounds)
+                    LocalUiSounds provides rememberUiSounds(current.sounds),
+                    LocalSystemBlurBlock provides blurBlock
                 ) {
                     Box {
                         // Kept composed under the lock, so unlocking returns to the same screen;

@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.screenGround
@@ -36,11 +35,11 @@ fun SettingsCategoryScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val blocked by viewModel.blocked.collectAsStateWithLifecycle()
     val unblockFailed by viewModel.unblockFailed.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
     val failure = stringResource(R.string.settings_unblock_failed)
     LaunchedEffect(unblockFailed) {
         if (unblockFailed) {
-            snackbar.showSnackbar(failure)
+            snackbar.showReport(failure, failure = true)
             viewModel.dismissFailure()
         }
     }
@@ -78,12 +77,12 @@ fun SettingsCategoryScreen(
 @Composable
 internal fun SettingsCategoryFrame(
     category: SettingsCategory,
-    snackbar: SnackbarHostState,
+    snackbar: NoticeHostState,
     onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
@@ -93,7 +92,7 @@ internal fun SettingsCategoryFrame(
                 scrollBehavior = scrollBehavior
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) }
+        notices = snackbar
     ) { padding ->
         Column(
             modifier = Modifier

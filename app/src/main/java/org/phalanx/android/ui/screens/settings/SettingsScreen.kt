@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -40,6 +39,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
@@ -78,7 +78,7 @@ internal fun SettingsLayout(
     onOpenCategory: (SettingsCategory) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {

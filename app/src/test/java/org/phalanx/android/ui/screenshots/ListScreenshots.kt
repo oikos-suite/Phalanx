@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
@@ -19,6 +18,7 @@ import org.phalanx.android.data.model.LinkReason
 import org.phalanx.android.data.model.LinkSuggestion
 import org.phalanx.android.data.model.Person
 import org.phalanx.android.data.model.Reminder
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.screens.bookmarks.BookmarksLayout
 import org.phalanx.android.ui.screens.bridges.BridgesLayout
 import org.phalanx.android.ui.screens.deleted.DeletedMessagesLayout
@@ -49,7 +49,7 @@ class ListScreenshots {
             Reminder("r2", "!maman", "\$x1", "Maman", "Maman", "Appelle mamie pour dimanche", now + 300 * MINUTE),
             Reminder("r3", "!agence", "\$x2", "Agence Dupont", "Agence", "Signer le bail", now + 1_500 * MINUTE)
         )
-        RemindersLayout(reminders, remember { SnackbarHostState() }, {}, { _, _ -> }) {}
+        RemindersLayout(reminders, remember { NoticeHostState() }, {}, { _, _ -> }) {}
     }
 
     @Test
@@ -95,7 +95,7 @@ class ListScreenshots {
             suggestions = listOf(LinkSuggestion(lea, lea.copy(id = "!lea-wa"), LinkReason.SamePhone)),
             people = listOf(Person("Tom Rivière", listOf(tom, tom.copy(id = "!tom-sig", bridge = Bridge.Signal))))
         )
-        PeopleLayout(state, remember { SnackbarHostState() }, {}, {}, {}, {}, {})
+        PeopleLayout(state, remember { NoticeHostState() }, {}, {}, {}, {}, {})
     }
 
     @Test

@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +46,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.CheckSwitch
 import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.theme.Symbols
 
@@ -189,7 +189,7 @@ private fun ExactTimingRow(exact: Boolean) {
                 )
             }
         }
-        Switch(checked = exact, onCheckedChange = null)
+        CheckSwitch(exact)
     }
 }
 

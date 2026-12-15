@@ -4,14 +4,11 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,15 +21,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.TimelinePlaceholder
 import org.phalanx.android.ui.components.TopNoticeHost
+import org.phalanx.android.ui.components.glassSource
+import org.phalanx.android.ui.components.rememberPageGlass
 import org.phalanx.android.ui.components.screenGlow
 
 @Composable
@@ -135,7 +134,7 @@ fun RoomScreen(
         LocalChatTheme provides chatTheme,
         LocalComposerAnchor provides remember { ComposerAnchor() }
     ) {
-        Scaffold(
+        GlassScaffold(
             modifier = Modifier.screenGlow(tint),
             containerColor = Color.Transparent,
             topBar = {
@@ -219,30 +218,23 @@ fun RoomScreen(
                         Box(Modifier.fillMaxSize()) {
                             val checkpoints by summary.marks.collectAsStateWithLifecycle()
                             val marks = remember(checkpoints) { SummaryMarks(checkpoints, summary::show) }
-                            TimelineList(
-                                current, padding, actions, marks, viewModel::loadOlder, focus, viewModel::onFocused
-                            )
-                            val offer by unread.offer.collectAsStateWithLifecycle()
-                            Column(
-                                modifier = Modifier.align(Alignment.TopCenter)
-                                    .padding(top = padding.calculateTopPadding() + 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                OfflineBanner()
-                                BridgeLoginBanner(header?.bridge, onOpenBotChat = onOpenRoom)
-                                SummaryCard(summary, viewModel)
-                                UnreadJump(
-                                    offer,
-                                    onJump = {
-                                        unread.jump(viewModel::jumpTo) {
-                                            viewModel.notify(R.string.timeline_focus_not_found)
-                                        }
-                                    },
-                                    onDismiss = unread::dismiss,
-                                    onSummarize = if (settings?.aiSummaries == true) summary::start else null
+                            // The timeline alone is what the floating pill below frosts.
+                            val listGlass = rememberPageGlass()
+                            Box(Modifier.fillMaxSize().glassSource(listGlass)) {
+                                TimelineList(
+                                    current, padding, actions, marks, viewModel::loadOlder, focus, viewModel::onFocused
                                 )
                             }
+                            TimelineBanners(
+                                top = padding.calculateTopPadding(),
+                                bridge = header?.bridge,
+                                onOpenRoom = onOpenRoom,
+                                summary = summary,
+                                canSummarize = settings?.aiSummaries == true,
+                                viewModel = viewModel,
+                                unread = unread,
+                                glass = listGlass
+                            )
                         }
                     }
                 }

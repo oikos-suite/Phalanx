@@ -102,6 +102,10 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_dynamic_color">Couleurs du fond d’écran</string>
     <string name="settings_dynamic_color_summary">Reprendre les couleurs de votre fond d’écran</string>
+    <string name="settings_frosted_glass">Verre dépoli</string>
+    <string name="settings_frosted_glass_summary">Les barres du haut laissent voir le contenu flouté en dessous</string>
+    <string name="settings_frosted_glass_power_save">Coupé par l’économie d’énergie</string>
+    <string name="settings_frosted_glass_system_off">Flou coupé par le système</string>
     <string name="settings_amoled">Fond noir</string>
     <string name="settings_amoled_summary">En thème sombre. Économise la batterie des écrans OLED</string>
     <string name="settings_reduce_motion">Réduire les animations</string>
@@ -531,7 +535,7 @@
     <string name="notification_checking">Recherche de nouveaux messages…</string>
     <string name="notification_invite">%1$s vous a invité</string>
     <string name="notification_new_message">Nouveau message</string>
-    <string name="notification_voice">🎤 %1$s</string>
+    <string name="notification_voice">Vocal : %1$s</string>
     <string name="notification_action_mark_read">Marquer comme lu</string>
     <string name="notification_action_reply">Répondre</string>
     <string name="notification_reply_hint">Message</string>
@@ -618,6 +622,10 @@
     <string name="settings_lock_1_min">1 min</string>
     <string name="settings_lock_5_min">5 min</string>
     <string name="settings_lock_15_min">15 min</string>
+    <string name="settings_lock_now_effect">Verrouillé dès que vous quittez Phalanx</string>
+    <string name="settings_lock_1_min_effect">Une minute pour revenir sans déverrouiller</string>
+    <string name="settings_lock_5_min_effect">Cinq minutes pour revenir sans déverrouiller</string>
+    <string name="settings_lock_15_min_effect">Un quart d’heure pour revenir sans déverrouiller</string>
     <string name="settings_block_screenshots">Bloquer les captures d’écran</string>
     <string name="settings_block_screenshots_summary">Aucune capture ni enregistrement de l’écran de l’app, et aucun aperçu dans les apps récentes. Chaque conversation peut aussi être protégée depuis ses détails</string>
     <string name="settings_incognito_keyboard">Clavier incognito</string>
@@ -643,6 +651,8 @@
     <string name="duress_mismatch">Les codes ne correspondent pas</string>
     <string name="duress_save_failed">Impossible d’enregistrer le code. Réessayez.</string>
     <string name="duress_remove">Supprimer le code</string>
+    <string name="duress_remove_title">Supprimer le code de contrainte ?</string>
+    <string name="duress_remove_body">Taper ce code sur l’écran de verrouillage n’effacera plus Phalanx. Vous pourrez en définir un autre plus tard.</string>
     <string name="settings_deleted_messages">Messages supprimés</string>
     <string name="settings_deleted_messages_summary">Les messages reçus par ce téléphone avant leur suppression</string>
     <string name="deleted_empty">Aucun message supprimé pour l’instant</string>

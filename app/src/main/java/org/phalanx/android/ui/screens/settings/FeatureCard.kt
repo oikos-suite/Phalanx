@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -34,11 +33,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
-import org.phalanx.android.ui.components.withToggleHaptic
+import org.phalanx.android.ui.components.CheckSwitch
+import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.theme.Symbols
 
 /** Where a feature stands: [label] says it in words, [ready] colours it. */
@@ -97,7 +98,16 @@ internal fun FeatureCard(
                     StatusChip(status)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (checked != null) Switch(checked = checked, onCheckedChange = withToggleHaptic(onCheckedChange))
+                    // Its own control beside the card's tap, which opens the models: oikos's switch,
+                    // driven by the area around it and read as one switch named after the feature.
+                    if (checked != null) {
+                        CheckSwitch(
+                            checked,
+                            Modifier
+                                .hapticToggleable(checked, Role.Switch, onValueChange = onCheckedChange)
+                                .semantics { contentDescription = title }
+                        )
+                    }
                     Icon(
                         Symbols.KeyboardArrowDown,
                         contentDescription = null,

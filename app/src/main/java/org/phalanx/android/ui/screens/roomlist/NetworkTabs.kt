@@ -80,7 +80,7 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
                 .padding(horizontal = TrackMargin, vertical = 4.dp)
                 .height(TrackHeight)
                 .clip(CircleShape)
-                .background(colors.surfaceContainer)
+                .background(colors.surfaceContainerHigh)
                 .drawBehind {
                     if (placed == null || pillWidth <= 0f) return@drawBehind
                     val height = size.height - TrackInset.toPx() * 2

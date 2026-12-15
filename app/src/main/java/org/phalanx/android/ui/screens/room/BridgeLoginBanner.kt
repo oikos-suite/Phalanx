@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bridge
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.Symbols
 
@@ -74,7 +74,7 @@ internal fun BridgeLoginBanner(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                TextButton(onClick = { botChat?.let(onOpenBotChat) }) {
+                PressTextButton(onClick = { botChat?.let(onOpenBotChat) }) {
                     Text(stringResource(R.string.bridge_sign_in), color = colors.error)
                 }
             }

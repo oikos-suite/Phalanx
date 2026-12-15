@@ -43,6 +43,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
 
     suspend fun setAmoledBlack(enabled: Boolean) = store.edit { it[AMOLED_BLACK] = enabled }
 
+    suspend fun setFrostedGlass(enabled: Boolean) = store.edit { it[FROSTED_GLASS] = enabled }
+
     suspend fun setReduceMotion(enabled: Boolean) = store.edit { it[REDUCE_MOTION] = enabled }
 
     suspend fun setHaptics(enabled: Boolean) = store.edit { it[HAPTICS] = enabled }
@@ -118,6 +120,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             themeMode = ThemeMode.entries.firstOrNull { it.name == this[THEME_MODE] } ?: defaults.themeMode,
             dynamicColor = this[DYNAMIC_COLOR] ?: defaults.dynamicColor,
             amoledBlack = this[AMOLED_BLACK] ?: defaults.amoledBlack,
+            frostedGlass = this[FROSTED_GLASS] ?: defaults.frostedGlass,
             reduceMotion = this[REDUCE_MOTION] ?: defaults.reduceMotion,
             haptics = this[HAPTICS] ?: defaults.haptics,
             sounds = this[SOUNDS] ?: defaults.sounds,
@@ -160,6 +163,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val AMOLED_BLACK = booleanPreferencesKey("amoled_black")
+        val FROSTED_GLASS = booleanPreferencesKey("frosted_glass")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         val HAPTICS = booleanPreferencesKey("haptics")
         val SOUNDS = booleanPreferencesKey("sounds")

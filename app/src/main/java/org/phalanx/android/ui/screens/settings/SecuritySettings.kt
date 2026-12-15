@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +30,8 @@ import org.phalanx.android.R
 import org.phalanx.android.data.repository.RecoveryStatus
 import org.phalanx.android.data.repository.SecurityStatus
 import org.phalanx.android.data.repository.VerificationStep
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.breathing
@@ -150,11 +150,11 @@ private fun StatusCard(status: SecurityStatus?, onVerify: () -> Unit, onEnterKey
             if (status != null && !verified) {
                 // Stacked: side by side, the second label wraps over several lines on a phone.
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onVerify, modifier = Modifier.fillMaxWidth().height(44.dp)) {
+                    PressButton(onClick = onVerify, modifier = Modifier.fillMaxWidth().height(40.dp)) {
                         Icon(Symbols.PhonelinkLock, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.security_verify_device), modifier = Modifier.padding(start = 8.dp))
                     }
-                    OutlinedButton(onClick = onEnterKey, modifier = Modifier.fillMaxWidth().height(44.dp)) {
+                    PressOutlinedButton(onClick = onEnterKey, modifier = Modifier.fillMaxWidth().height(40.dp)) {
                         Icon(Symbols.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.security_use_key), modifier = Modifier.padding(start = 8.dp))
                     }

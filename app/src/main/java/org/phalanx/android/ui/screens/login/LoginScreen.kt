@@ -26,9 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +44,8 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.theme.Symbols
 
@@ -139,7 +139,7 @@ private fun CredentialsStep(state: LoginUiState, actions: LoginActions) {
         PasswordFields(state, actions)
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        TextButton(onClick = actions.changeServer, enabled = !state.busy) {
+        PressTextButton(onClick = actions.changeServer, enabled = !state.busy) {
             Text(stringResource(R.string.login_back))
         }
     }
@@ -164,7 +164,7 @@ private fun BrowserSignIn(state: LoginUiState, actions: LoginActions) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        OutlinedButton(
+        PressOutlinedButton(
             onClick = actions.cancelBrowser,
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth().height(56.dp)

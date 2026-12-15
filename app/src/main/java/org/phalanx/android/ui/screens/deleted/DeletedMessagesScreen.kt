@@ -9,13 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +30,9 @@ import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
+import org.phalanx.android.ui.components.DangerSheet
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
@@ -55,7 +54,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
@@ -64,7 +63,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                 onBack = onBack,
                 actions = {
                     if (deleted.isNotEmpty()) {
-                        OutlinedButton(
+                        PressOutlinedButton(
                             onClick = { confirming = true },
                             modifier = Modifier.padding(end = 8.dp).height(40.dp)
                         ) { Text(stringResource(R.string.deleted_clear)) }
@@ -129,15 +128,19 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
     }
 }
 
+/** Clearing the archive can't be undone: confirmed in a sheet, not a centred dialog. */
 @Composable
 private fun ClearDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Symbols.Delete, contentDescription = null) },
-        title = { Text(stringResource(R.string.deleted_clear_title)) },
-        text = { Text(stringResource(R.string.deleted_clear_body)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.deleted_clear)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    DangerSheet(
+        icon = Symbols.Delete,
+        title = stringResource(R.string.deleted_clear_title),
+        body = stringResource(R.string.deleted_clear_body),
+        confirm = stringResource(R.string.deleted_clear),
+        busyLabel = stringResource(R.string.deleted_clear),
+        busy = false,
+        canConfirm = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
     )
 }
 

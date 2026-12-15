@@ -1,11 +1,12 @@
 package org.phalanx.android.ui.screens.room
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.core.ai.SummaryCheckpoint
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -33,23 +35,21 @@ internal fun SummaryMark(checkpoint: SummaryCheckpoint, onOpen: (SummaryCheckpoi
     val time = remember(checkpoint.madeAtMillis) { clockTime(checkpoint.madeAtMillis) }
     val openLabel = stringResource(R.string.summary_mark_open)
     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-        AssistChip(
+        // An action that reopens the summary: a small tonal button, not a chip.
+        PressTonalButton(
             onClick = { onOpen(checkpoint) },
-            label = { Text(stringResource(R.string.summary_mark, time)) },
-            leadingIcon = {
-                Icon(
-                    Symbols.Summarize,
-                    contentDescription = null,
-                    modifier = Modifier.size(AssistChipDefaults.IconSize)
-                )
-            },
+            contentPadding = ButtonDefaults.SmallContentPadding,
             modifier = Modifier.semantics {
                 onClick(label = openLabel) {
                     onOpen(checkpoint)
                     true
                 }
             }
-        )
+        ) {
+            Icon(Symbols.Summarize, contentDescription = null, modifier = Modifier.size(ButtonDefaults.SmallIconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.summary_mark, time))
+        }
     }
 }
 

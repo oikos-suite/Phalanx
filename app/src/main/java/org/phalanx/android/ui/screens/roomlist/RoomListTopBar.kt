@@ -1,12 +1,10 @@
 package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +19,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +38,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ConnectionState
+import org.phalanx.android.ui.components.BarEdge
+import org.phalanx.android.ui.components.LocalPageGlass
+import org.phalanx.android.ui.components.barGround
 import org.phalanx.android.ui.screens.room.ConnectionViewModel
 import org.phalanx.android.ui.theme.Symbols
 
@@ -59,14 +61,10 @@ internal fun RoomListTopBar(
         GhostLine()
     }
 ) {
-    val colors = MaterialTheme.colorScheme
-    val scrolled = scrollBehavior.state.overlappedFraction > 0f
-    val container by animateColorAsState(
-        // Clear at rest, so the glow behind the title shows through.
-        if (scrolled) colors.surfaceContainer else Color.Transparent,
-        MaterialTheme.motionScheme.defaultEffectsSpec()
-    )
-    Column(Modifier.background(container)) {
+    // Clear at rest, so the glow behind the title shows through; glass once chats run under it.
+    val scrolled by remember(scrollBehavior) { derivedStateOf { scrollBehavior.state.overlappedFraction > 0f } }
+    val glass = LocalPageGlass.current
+    Column(Modifier.barGround(glass, scrolled)) {
         LargeFlexibleTopAppBar(
             title = {
                 Column {
@@ -84,6 +82,7 @@ internal fun RoomListTopBar(
             scrollBehavior = scrollBehavior
         )
         tabs()
+        BarEdge(glass != null, scrolled)
     }
 }
 

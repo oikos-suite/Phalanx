@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.riseIn
 
 private val FieldShape = RoundedCornerShape(16.dp)
@@ -103,7 +103,7 @@ internal fun PillButton(
     icon: ImageVector? = null,
     tonal: Boolean = false
 ) {
-    Button(
+    PressButton(
         onClick = onClick,
         enabled = enabled,
         colors = if (tonal) {

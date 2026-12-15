@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screens.details
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,8 +13,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -41,11 +38,14 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.BackButton
+import org.phalanx.android.ui.components.BarEdge
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.InlineConfirm
+import org.phalanx.android.ui.components.LocalPageGlass
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.OpenFileEffect
-import org.phalanx.android.ui.components.PhalanxSnackbarHost
-import org.phalanx.android.ui.components.ScrollHairline
 import org.phalanx.android.ui.components.SegmentedSection
+import org.phalanx.android.ui.components.barGround
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
@@ -75,13 +75,13 @@ fun RoomDetailsScreen(
     val left by viewModel.left.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
     ProtectedRoomScreen()
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
 
     LaunchedEffect(left) { if (left) onLeft() }
     val noticeText = notice?.let { stringResource(it) }
     LaunchedEffect(noticeText) {
         if (noticeText != null) {
-            snackbar.showSnackbar(noticeText)
+            snackbar.showReport(noticeText)
             viewModel.dismissNotice()
         }
     }
@@ -107,28 +107,26 @@ fun RoomDetailsScreen(
     val avatarTint = rememberRoomTint(room?.avatar, room?.name.orEmpty())
     val chatTheme by hiltViewModel<ChatThemeViewModel>().theme.collectAsStateWithLifecycle()
     val tint = chatTint(avatarTint, chatTheme)
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGlow(tint),
         containerColor = Color.Transparent,
         topBar = {
-            Column {
-                // Once the face has scrolled away, the bar takes a ground of its own and the name.
-                val away = list.headerScrolledAway()
-                val bar by animateColorAsState(
-                    if (away) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
-                    MaterialTheme.motionScheme.defaultEffectsSpec()
-                )
+            // Once the face has scrolled away, the bar turns to glass (solid with glass off) and
+            // takes the name.
+            val away = list.headerScrolledAway()
+            val glass = LocalPageGlass.current
+            Column(Modifier.barGround(glass, away)) {
                 TopAppBar(
                     title = { room?.let { CollapsedTitle(it, away) } },
                     navigationIcon = { BackButton(onBack) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = bar)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
-                ScrollHairline(list.scrolledPastTop())
+                BarEdge(glass != null, list.scrolledPastTop())
             }
         },
-        snackbarHost = { PhalanxSnackbarHost(snackbar) }
+        notices = snackbar
     ) { padding ->
-        val current = room ?: return@Scaffold
+        val current = room ?: return@GlassScaffold
         LazyColumn(
             state = list,
             modifier = Modifier.fillMaxSize(),

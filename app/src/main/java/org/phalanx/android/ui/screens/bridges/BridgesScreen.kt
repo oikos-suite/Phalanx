@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -40,6 +39,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.BridgeHealth
 import org.phalanx.android.data.model.BridgeNetwork
 import org.phalanx.android.data.model.BridgeStatus
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
@@ -77,7 +77,7 @@ internal fun BridgesLayout(
     onConnect: (BridgeStatus.Available) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
@@ -92,7 +92,7 @@ internal fun BridgesLayout(
         val intro = rememberIntro()
         if (list == null) {
             Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) { LoadingIndicator() }
-            return@Scaffold
+            return@GlassScaffold
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

@@ -18,9 +18,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
@@ -62,7 +61,7 @@ fun GalleryScreen(
     val paging by viewModel.paging.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val openRequest by viewModel.openRequest.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
     NoticeEffect(notice, snackbar, viewModel::dismissNotice)
     OpenFileEffect(openRequest, viewModel::onOpened) { viewModel.notify(R.string.timeline_open_failed) }
 
@@ -85,11 +84,11 @@ fun GalleryScreen(
 
     val title = if (viewModel.files) R.string.details_files else R.string.details_media
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = { ScreenTopBar(stringResource(title), onBack, scrollBehavior) },
-        snackbarHost = { SnackbarHost(snackbar) }
+        notices = snackbar
     ) { padding ->
         val contentPadding = PaddingValues(
             start = 16.dp,
@@ -152,11 +151,11 @@ private fun MediaGrid(
 }
 
 @Composable
-private fun NoticeEffect(notice: Int?, snackbar: SnackbarHostState, onShown: () -> Unit) {
+private fun NoticeEffect(notice: Int?, snackbar: NoticeHostState, onShown: () -> Unit) {
     val text = notice?.let { stringResource(it) }
     LaunchedEffect(text) {
         if (text != null) {
-            snackbar.showSnackbar(text)
+            snackbar.showReport(text)
             onShown()
         }
     }

@@ -101,7 +101,7 @@ private const val PER_ROW = 3
 private const val CHOICE_DELAY = 60L
 private const val POP_FROM = 0.5f
 private val TileSize = 62.dp
-private val TileShape = RoundedCornerShape(22.dp)
+private val TileShape = RoundedCornerShape(24.dp)
 
 // The tray's tones, one per choice, in its order.
 private val PhotoTone = Color(0xFFF2A679)

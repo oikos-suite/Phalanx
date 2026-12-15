@@ -1,50 +1,30 @@
 package org.phalanx.android.ui.screens.account
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.theme.Symbols
 
 /** Signing out deletes this device's keys, so the sheet says what that costs before it happens. */
 @Composable
 internal fun SignOutSheet(signingOut: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AccountActionSheet(
+    DangerSheet(
         icon = Symbols.Logout,
         title = stringResource(R.string.account_sign_out_title),
         body = stringResource(R.string.account_sign_out_body),
@@ -69,7 +49,7 @@ internal fun DeactivateSheet(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AccountActionSheet(
+    DangerSheet(
         icon = Symbols.Delete,
         title = stringResource(R.string.account_deactivate_title),
         body = stringResource(R.string.account_deactivate_body),
@@ -114,68 +94,6 @@ internal fun DeactivateSheet(
         ) {
             Checkbox(checked = draft.erase, onCheckedChange = null, enabled = !draft.busy)
             Text(stringResource(R.string.account_deactivate_erase), modifier = Modifier.padding(start = 12.dp))
-        }
-    }
-}
-
-/**
- * One shape for every account action that can't be taken back: what it is, what it costs, then a
- * full-width button in the error colour above Cancel. It cannot be swiped away while [busy].
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AccountActionSheet(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    confirm: String,
-    busyLabel: String,
-    busy: Boolean,
-    canConfirm: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    fields: @Composable ColumnScope.() -> Unit = {}
-) {
-    val colors = MaterialTheme.colorScheme
-    val working by rememberUpdatedState(busy)
-    val sheet = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { it != SheetValue.Hidden || !working }
-    )
-    ModalSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = sheet) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = colors.errorContainer,
-                contentColor = colors.onErrorContainer
-            ) {
-                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null) }
-            }
-            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(body, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
-            fields()
-            Button(
-                onClick = onConfirm,
-                enabled = canConfirm,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError),
-                modifier = Modifier.fillMaxWidth().height(56.dp)
-            ) {
-                if (busy) {
-                    LoadingIndicator(Modifier.size(24.dp), color = colors.onError)
-                    Text(busyLabel, modifier = Modifier.padding(start = 8.dp))
-                } else {
-                    Text(confirm)
-                }
-            }
-            FilledTonalButton(
-                onClick = onDismiss,
-                enabled = !busy,
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.surfaceContainerHighest),
-                modifier = Modifier.fillMaxWidth().height(56.dp)
-            ) { Text(stringResource(R.string.account_cancel)) }
         }
     }
 }

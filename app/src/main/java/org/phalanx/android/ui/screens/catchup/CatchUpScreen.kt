@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -38,13 +35,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.PhalanxSnackbarHost
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.NoticeHostState
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.screenGround
-import org.phalanx.android.ui.components.showReport
-import org.phalanx.android.ui.components.showUndo
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
@@ -61,7 +58,7 @@ fun CatchUpScreen(
 ) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val inCloud by viewModel.inCloud.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
+    val snackbar = remember { NoticeHostState() }
     val scope = rememberCoroutineScope()
     val doneLabel = stringResource(R.string.catch_up_marked_done)
     val undoLabel = stringResource(R.string.undo)
@@ -89,7 +86,7 @@ fun CatchUpScreen(
 internal fun CatchUpLayout(
     cards: List<CatchUpCard>,
     inCloud: Boolean,
-    snackbar: SnackbarHostState,
+    snackbar: NoticeHostState,
     onBack: () -> Unit,
     onOpenRoom: (String) -> Unit,
     onRemind: (card: CatchUpCard, kind: NeedKind, atMillis: Long, onDone: (String?) -> Unit) -> Unit,
@@ -103,7 +100,7 @@ internal fun CatchUpLayout(
     val scope = rememberCoroutineScope()
     val failedLabel = stringResource(R.string.remind_failed)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         // The summaries are the assistant's work: the glow takes the tertiary accent it wears elsewhere.
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
@@ -115,13 +112,13 @@ internal fun CatchUpLayout(
                 actions = { WhereItRuns(inCloud) }
             )
         },
-        snackbarHost = { PhalanxSnackbarHost(snackbar) }
+        notices = snackbar
     ) { padding ->
         if (cards.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.catch_up_empty), style = MaterialTheme.typography.bodyLarge)
             }
-            return@Scaffold
+            return@GlassScaffold
         }
         val needs = needsOf(cards)
         LazyColumn(
@@ -190,9 +187,9 @@ internal fun CatchUpLayout(
                     visible = cards.any { it.state == CardState.Waiting },
                     exit = shrinkVertically(motion.defaultEffectsSpec()) + fadeOut(motion.fastEffectsSpec())
                 ) {
-                    FilledTonalButton(
+                    PressTonalButton(
                         onClick = onMore,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(56.dp)
                     ) { Text(stringResource(R.string.catch_up_more)) }
                 }
             }

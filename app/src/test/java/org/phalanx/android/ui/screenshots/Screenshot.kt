@@ -27,7 +27,8 @@ internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, co
 /** The app's theme on the fallback palette, over the ground PhalanxApp lays under every screen. */
 @Composable
 internal fun Themed(dark: Boolean = true, content: @Composable () -> Unit) {
-    PhalanxTheme(dynamicColor = false, darkTheme = dark) {
+    // Glass on, as on a phone running Android 12 or later outside battery saver.
+    PhalanxTheme(dynamicColor = false, darkTheme = dark, glass = true) {
         // The same ground PhalanxApp lays under every screen, which also sets their content colour.
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
     }

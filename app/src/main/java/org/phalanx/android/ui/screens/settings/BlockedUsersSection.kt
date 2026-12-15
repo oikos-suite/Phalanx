@@ -2,10 +2,10 @@ package org.phalanx.android.ui.screens.settings
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.segmentedShape
@@ -33,7 +33,7 @@ internal fun BlockedUsersSection(blocked: List<String>?, onUnblock: (String) -> 
                 shape = segmentedShape(index, users.size),
                 leading = { Icon(Symbols.Block, contentDescription = null) },
                 trailing = {
-                    TextButton(onClick = { onUnblock(userId) }) { Text(stringResource(R.string.settings_unblock)) }
+                    PressTextButton(onClick = { onUnblock(userId) }) { Text(stringResource(R.string.settings_unblock)) }
                 }
             )
         }

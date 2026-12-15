@@ -14,12 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +30,9 @@ import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountPage
 import org.phalanx.android.data.repository.AccountProfile
+import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentedRow
@@ -93,7 +93,7 @@ internal fun AccountLayout(
 ) {
     val scroll = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
+    GlassScaffold(
         modifier = Modifier.screenGround(scrollBehavior),
         containerColor = ScreenContainer,
         topBar = {
@@ -179,18 +179,18 @@ private fun Leave(signingOut: Boolean, onSignOut: () -> Unit, onDeactivate: () -
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        FilledTonalButton(
+        PressTonalButton(
             onClick = onSignOut,
             enabled = !signingOut,
-            modifier = Modifier.fillMaxWidth().height(52.dp)
+            modifier = Modifier.fillMaxWidth().height(56.dp)
         ) {
             Icon(Symbols.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(stringResource(R.string.account_sign_out), modifier = Modifier.padding(start = 8.dp))
         }
-        TextButton(
+        PressTextButton(
             onClick = onDeactivate,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth().height(44.dp)
+            modifier = Modifier.fillMaxWidth().height(40.dp)
         ) { Text(stringResource(R.string.account_deactivate)) }
     }
 }

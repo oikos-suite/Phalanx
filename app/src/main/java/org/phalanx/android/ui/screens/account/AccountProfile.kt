@@ -20,14 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -48,6 +46,8 @@ import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.CopyIdChip
 import org.phalanx.android.ui.components.InitialAvatar
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.rememberMorphShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -112,7 +112,7 @@ internal fun ProfileHeader(
             )
         }
         if (profile.avatarUrl != null) {
-            TextButton(onClick = onRemovePhoto, enabled = !state.avatarBusy) {
+            PressTextButton(onClick = onRemovePhoto, enabled = !state.avatarBusy) {
                 Text(stringResource(R.string.account_photo_remove))
             }
         }
@@ -197,8 +197,8 @@ private fun NameEditor(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onCancel, enabled = !saving) { Text(stringResource(R.string.account_cancel)) }
-            Button(onClick = onSave, enabled = draft.isNotBlank() && !saving) {
+            PressTextButton(onClick = onCancel, enabled = !saving) { Text(stringResource(R.string.account_cancel)) }
+            PressButton(onClick = onSave, enabled = draft.isNotBlank() && !saving) {
                 if (saving) LoadingIndicator(Modifier.size(20.dp)) else Text(stringResource(R.string.account_save))
             }
         }

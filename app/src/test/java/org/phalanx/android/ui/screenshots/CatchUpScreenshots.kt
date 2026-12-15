@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -19,6 +18,7 @@ import org.junit.runner.RunWith
 import org.phalanx.android.core.ai.CatchUp
 import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.catchup.CardState
 import org.phalanx.android.ui.screens.catchup.CatchUpCard
@@ -66,7 +66,7 @@ class CatchUpScreenshots {
         CatchUpLayout(
             cards = cards,
             inCloud = false,
-            snackbar = remember { SnackbarHostState() },
+            snackbar = remember { NoticeHostState() },
             onBack = {},
             onOpenRoom = {},
             onRemind = { _, _, _, _ -> },

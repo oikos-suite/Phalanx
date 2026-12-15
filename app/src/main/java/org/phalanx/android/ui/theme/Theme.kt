@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import org.phalanx.android.ui.components.LocalGlass
+import org.phalanx.android.ui.components.rememberGlass
 
 /**
  * Material 3 Expressive. `MotionScheme.expressive()` is what makes every built-in component
@@ -27,6 +29,8 @@ fun PhalanxTheme(
     reduceMotion: Boolean = false,
     /** The in-app touch feedback setting; off silences every haptic in the app at once. */
     haptics: Boolean = true,
+    /** Frosted glass is wanted and the phone allows blurs now; see [LocalGlass]. */
+    glass: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -48,6 +52,7 @@ fun PhalanxTheme(
     ) {
         CompositionLocalProvider(
             LocalReducedMotion provides effectiveReduceMotion,
+            LocalGlass provides rememberGlass(glass),
             LocalHapticFeedback provides if (haptics) LocalHapticFeedback.current else NoHaptics,
             content = content
         )

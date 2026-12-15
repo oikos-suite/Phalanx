@@ -23,7 +23,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.people.sourceOf
@@ -161,7 +161,7 @@ private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit,
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onOpen) { Text(stringResource(R.string.catch_up_open_chat)) }
+            PressTextButton(onClick = onOpen) { Text(stringResource(R.string.catch_up_open_chat)) }
             if (markedRead) {
                 Text(
                     stringResource(R.string.catch_up_marked_read),
@@ -170,9 +170,9 @@ private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
-                TextButton(onClick = { onMarkRead(false) }) { Text(stringResource(R.string.undo)) }
+                PressTextButton(onClick = { onMarkRead(false) }) { Text(stringResource(R.string.undo)) }
             } else {
-                TextButton(onClick = { onMarkRead(true) }) {
+                PressTextButton(onClick = { onMarkRead(true) }) {
                     Icon(Symbols.DoneAll, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.catch_up_mark_read), modifier = Modifier.padding(start = 8.dp))
                 }

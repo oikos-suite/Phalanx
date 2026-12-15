@@ -1,28 +1,30 @@
 package org.phalanx.android.ui.screens.room
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +36,7 @@ import org.phalanx.android.data.model.Member
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.theme.ChipShape
 
 /** Every reaction to a message as a tab; each tab lists who reacted with it, in the order they did. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,21 +53,23 @@ internal fun ReactorsSheet(reactors: Reactors, onDismiss: () -> Unit) {
         val pager = rememberPagerState(initialPage = initialPage) { reactions.size }
         val scope = rememberCoroutineScope()
         val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-        PrimaryScrollableTabRow(
-            selectedTabIndex = pager.currentPage,
-            edgePadding = 16.dp,
-            containerColor = Color.Transparent
+        // One reaction at a time, picked from filter chips (oikos: chips, never tabs).
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(bottom = 8.dp)
         ) {
-            reactions.forEachIndexed { index, reaction ->
+            itemsIndexed(reactions, key = { _, reaction -> reaction.key }) { index, reaction ->
                 val name = reactionName(reaction)
                 val description =
                     pluralStringResource(R.plurals.timeline_reactors_title, reaction.count, name, reaction.count)
-                Tab(
+                FilterChip(
                     selected = pager.currentPage == index,
                     onClick = { scope.launch { pager.animateScrollToPage(index, animationSpec = spatial) } },
-                    text = {
+                    label = {
                         ReactionKey(reaction, 20.dp, LocalTextStyle.current, suffix = reaction.count.toString())
                     },
+                    shape = ChipShape,
                     modifier = Modifier.semantics { contentDescription = description }
                 )
             }

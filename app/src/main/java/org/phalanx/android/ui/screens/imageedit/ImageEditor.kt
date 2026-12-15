@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -43,6 +42,7 @@ import org.phalanx.android.R
 import org.phalanx.android.core.media.ImageEdits
 import org.phalanx.android.core.media.decodeImageFile
 import org.phalanx.android.core.media.withEdits
+import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.theme.Symbols
 
 // Editing a scaled copy keeps every stroke instant; the full picture is edited once, on Done.
@@ -99,7 +99,7 @@ private fun EditorContent(source: android.graphics.Bitmap, onDone: (ImageEdits) 
                 ) {
                     Icon(Symbols.Undo, contentDescription = stringResource(R.string.editor_undo))
                 }
-                Button(onClick = { onDone(edits) }, modifier = Modifier.padding(end = 8.dp).height(44.dp)) {
+                PressButton(onClick = { onDone(edits) }, modifier = Modifier.padding(end = 8.dp).height(40.dp)) {
                     Text(stringResource(R.string.editor_done))
                 }
             }

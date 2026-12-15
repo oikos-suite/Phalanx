@@ -20,8 +20,11 @@ import org.phalanx.android.data.model.LinkPreviewSource
 import org.phalanx.android.data.model.TextSize
 import org.phalanx.android.data.model.ThemeMode
 import org.phalanx.android.ui.components.ConnectedToggleGroup
+import org.phalanx.android.ui.components.LocalSystemBlurBlock
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.SystemBlurBlock
+import org.phalanx.android.ui.components.isGlassSupported
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -143,6 +146,24 @@ internal fun AppearanceSettings(current: AppSettings, editor: AppearanceEditor) 
                         SwitchSetting(
                             R.string.settings_dynamic_color,
                             R.string.settings_dynamic_color_summary, current.dynamicColor, editor::setDynamicColor
+                        )
+                    )
+                }
+                // Hidden where the phone can never blur (below Android 12).
+                if (isGlassSupported()) {
+                    // Battery saver or the system holds the glass off: still there, greyed, with why.
+                    val block = LocalSystemBlurBlock.current
+                    add(
+                        SwitchSetting(
+                            R.string.settings_frosted_glass,
+                            when (block) {
+                                SystemBlurBlock.None -> R.string.settings_frosted_glass_summary
+                                SystemBlurBlock.PowerSave -> R.string.settings_frosted_glass_power_save
+                                SystemBlurBlock.SystemOff -> R.string.settings_frosted_glass_system_off
+                            },
+                            current.frostedGlass,
+                            editor::setFrostedGlass,
+                            enabled = block == SystemBlurBlock.None
                         )
                     )
                 }

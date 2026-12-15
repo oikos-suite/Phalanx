@@ -16,14 +16,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +36,9 @@ import androidx.compose.ui.unit.dp
 import java.time.ZonedDateTime
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.room.TimePreset
@@ -142,15 +142,15 @@ private fun IdleActions(kind: NeedKind, onReply: () -> Unit, onRemind: () -> Uni
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // A promise has nothing to reply to, so reminding is its main way forward.
         if (kind == NeedKind.Waiting) {
-            Button(onClick = onReply, modifier = Modifier.height(40.dp)) {
+            PressButton(onClick = onReply, modifier = Modifier.height(40.dp)) {
                 Text(stringResource(R.string.catch_up_reply))
             }
         } else {
-            Button(onClick = onRemind, modifier = Modifier.height(40.dp)) {
+            PressButton(onClick = onRemind, modifier = Modifier.height(40.dp)) {
                 Text(stringResource(R.string.remind_title))
             }
         }
-        OutlinedButton(onClick = onDone, modifier = Modifier.height(40.dp)) {
+        PressOutlinedButton(onClick = onDone, modifier = Modifier.height(40.dp)) {
             Text(stringResource(R.string.catch_up_done_short))
         }
         Spacer(Modifier.weight(1f))
@@ -171,7 +171,7 @@ private fun PresetChips(onPick: (Long) -> Unit, onCancel: () -> Unit) {
         modifier = Modifier.padding(top = 8.dp)
     ) {
         TimePreset.available(now).forEachIndexed { index, preset ->
-            Button(
+            PressButton(
                 onClick = { onPick(preset.at(now)) },
                 modifier = Modifier.heightIn(min = 44.dp).riseIn(stagger(index, step = CHIP_STEP))
             ) { Text(stringResource(preset.label)) }
@@ -195,7 +195,7 @@ private fun ReminderSet(onUndo: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f)
         )
-        TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
+        PressTextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
     }
 }
 

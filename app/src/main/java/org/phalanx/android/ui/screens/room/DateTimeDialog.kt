@@ -5,7 +5,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -22,6 +21,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.PressTextButton
 
 /** A date, then a time; only future days can be chosen. */
 @Composable
@@ -40,13 +40,13 @@ internal fun DateTimeDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
         DatePickerDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
-                TextButton(onClick = {
+                PressTextButton(onClick = {
                     date = dateState.selectedDateMillis?.let {
                         Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
                     }
                 }) { Text(stringResource(R.string.schedule_next)) }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
         ) { DatePicker(dateState) }
         return
     }
@@ -57,14 +57,14 @@ internal fun DateTimeDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
         title = { Text(stringResource(R.string.schedule_pick)) },
         text = { TimePicker(timeState) },
         confirmButton = {
-            TextButton(onClick = {
+            PressTextButton(onClick = {
                 val at = chosen.atTime(timeState.hour, timeState.minute).atZone(ZoneId.systemDefault())
                 // A time already past today means the user wants it now rather than never.
                 onPick(maxOf(at.millis(), System.currentTimeMillis()))
                 onDismiss()
             }) { Text(stringResource(R.string.schedule_action)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { PressTextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

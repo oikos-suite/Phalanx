@@ -5,17 +5,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -31,10 +32,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.core.security.CodeHash
+import org.phalanx.android.ui.components.DangerSheet
+import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
-/** The duress code card, shown under app lock, which it needs; its dialog sets or removes the code. */
+/** The duress code card, shown under app lock, which it needs; its sheet sets or removes the code. */
 @Composable
 internal fun DuressSetting(viewModel: DuressViewModel = hiltViewModel()) {
     val isSet by viewModel.isSet.collectAsStateWithLifecycle()
@@ -53,7 +59,7 @@ internal fun DuressSetting(viewModel: DuressViewModel = hiltViewModel()) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            OutlinedButton(onClick = { editing = true }) {
+            PressOutlinedButton(onClick = { editing = true }) {
                 Icon(Symbols.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
                     stringResource(if (isSet) R.string.duress_change else R.string.duress_set),
@@ -62,26 +68,53 @@ internal fun DuressSetting(viewModel: DuressViewModel = hiltViewModel()) {
             }
         }
     }
+    var removing by remember { mutableStateOf(false) }
     if (editing) {
         val close = {
             editing = false
             viewModel.dismissed()
         }
-        DuressDialog(
+        DuressSheet(
             isSet = isSet,
             failed = failed,
             onSave = { viewModel.save(it, close) },
             onRemove = {
-                viewModel.remove()
                 close()
+                removing = true
             },
             onDismiss = close
         )
     }
+    if (removing) {
+        DuressRemoveSheet(
+            onConfirm = {
+                viewModel.remove()
+                removing = false
+            },
+            onDismiss = { removing = false }
+        )
+    }
 }
 
+/** Removing the code can't be taken back unnoticed, so it confirms in its own danger sheet. */
 @Composable
-private fun DuressDialog(
+internal fun DuressRemoveSheet(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    DangerSheet(
+        icon = Symbols.Password,
+        title = stringResource(R.string.duress_remove_title),
+        body = stringResource(R.string.duress_remove_body),
+        confirm = stringResource(R.string.duress_remove),
+        busyLabel = stringResource(R.string.duress_remove),
+        busy = false,
+        canConfirm = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    )
+}
+
+/** Sets or changes the code in a sheet (oikos: no centred dialogs); removing it is the last row. */
+@Composable
+internal fun DuressSheet(
     isSet: Boolean,
     failed: Boolean,
     onSave: (String) -> Unit,
@@ -91,36 +124,45 @@ private fun DuressDialog(
     var code by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
     val mismatch = again.isNotEmpty() && again != code
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Symbols.Password, contentDescription = null) },
-        title = { Text(stringResource(R.string.duress_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.duress_body))
-                CodeField(code, R.string.duress_code) { code = it }
-                CodeField(again, R.string.duress_code_again, isError = mismatch) { again = it }
-                val note = when {
-                    failed -> R.string.duress_save_failed
-                    mismatch -> R.string.duress_mismatch
-                    else -> R.string.duress_rules
-                }
-                val colors = MaterialTheme.colorScheme
-                Text(
-                    text = stringResource(note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (failed || mismatch) colors.error else colors.onSurfaceVariant
-                )
-                if (isSet) TextButton(onClick = onRemove) { Text(stringResource(R.string.duress_remove)) }
+    val colors = MaterialTheme.colorScheme
+    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+        ) {
+            Icon(Symbols.Password, contentDescription = null, tint = colors.primary)
+            Text(
+                stringResource(R.string.duress_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(stringResource(R.string.duress_body), color = colors.onSurfaceVariant)
+            CodeField(code, R.string.duress_code) { code = it }
+            CodeField(again, R.string.duress_code_again, isError = mismatch) { again = it }
+            val note = when {
+                failed -> R.string.duress_save_failed
+                mismatch -> R.string.duress_mismatch
+                else -> R.string.duress_rules
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(code) }, enabled = CodeHash.isValid(code) && again == code) {
-                Text(stringResource(R.string.save))
+            Text(
+                text = stringResource(note),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (failed || mismatch) colors.error else colors.onSurfaceVariant
+            )
+            PressButton(
+                onClick = { onSave(code) },
+                enabled = CodeHash.isValid(code) && again == code,
+                modifier = Modifier.fillMaxWidth().height(56.dp)
+            ) { Text(stringResource(R.string.save)) }
+            if (isSet) {
+                PressTextButton(
+                    onClick = onRemove,
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.error),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.duress_remove)) }
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
-    )
+        }
+    }
 }
 
 @Composable
@@ -132,6 +174,7 @@ private fun CodeField(value: String, @StringRes label: Int, isError: Boolean = f
         isError = isError,
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
     )
 }

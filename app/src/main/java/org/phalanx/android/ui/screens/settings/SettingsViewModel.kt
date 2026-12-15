@@ -57,6 +57,8 @@ class SettingsViewModel @Inject constructor(
 
     override fun setDynamicColor(enabled: Boolean) = edit { store.setDynamicColor(enabled) }
 
+    override fun setFrostedGlass(enabled: Boolean) = edit { store.setFrostedGlass(enabled) }
+
     override fun setAmoledBlack(enabled: Boolean) = edit { store.setAmoledBlack(enabled) }
 
     override fun setReduceMotion(enabled: Boolean) = edit { store.setReduceMotion(enabled) }
