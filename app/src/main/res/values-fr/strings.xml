@@ -490,7 +490,7 @@
     <string name="settings_appearance_summary">Thème, couleurs, animations</string>
     <string name="settings_conversations_summary">Taille du texte, envoi, mise en forme</string>
     <string name="settings_media_summary">Téléchargements et qualité des photos</string>
-    <string name="settings_privacy_summary">Accusés de lecture, saisie, utilisateurs bloqués</string>
+    <string name="settings_privacy_summary">Accusés de lecture, saisie, blocages</string>
     <string name="settings_about_summary">Version</string>
     <string name="security_recovery">Récupération</string>
     <string name="security_devices">Appareils</string>
@@ -543,7 +543,7 @@
     <string name="notification_reply_hint">Message</string>
     <string name="notification_self">Vous</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_summary">Distributeur et passerelle de notifications</string>
+    <string name="settings_notifications_summary">Comment les notifications arrivent</string>
     <string name="push_on">Les notifications sont activées</string>
     <string name="push_on_summary">Distribuées par %1$s.</string>
     <string name="push_setting_up">Configuration des notifications…</string>

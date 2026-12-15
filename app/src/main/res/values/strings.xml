@@ -539,7 +539,7 @@
     <string name="notification_reply_hint">Message</string>
     <string name="notification_self">You</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_summary">Push distributor and gateway</string>
+    <string name="settings_notifications_summary">How notifications reach you</string>
     <string name="push_on">Notifications are on</string>
     <string name="push_on_summary">Delivered through %1$s.</string>
     <string name="push_setting_up">Setting up notifications…</string>
