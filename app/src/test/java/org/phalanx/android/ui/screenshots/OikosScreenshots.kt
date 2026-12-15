@@ -37,6 +37,7 @@ import org.phalanx.android.ui.screens.devices.RemoveDialog
 import org.phalanx.android.ui.screens.room.Reactors
 import org.phalanx.android.ui.screens.room.ReactorsSheet
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
+import org.phalanx.android.ui.screens.settings.DuressRemoveSheet
 import org.phalanx.android.ui.screens.settings.FeatureCard
 import org.phalanx.android.ui.screens.settings.FeatureShapes
 import org.phalanx.android.ui.screens.settings.FeatureStatus
@@ -155,6 +156,14 @@ class OikosScreenshots {
                 checked = true
             ) {}
         }
+    }
+
+    /** Removing the duress code, confirmed in a danger sheet instead of a button in a dialog. */
+    @Test
+    fun duressRemove() {
+        start { DuressRemoveSheet(onConfirm = {}, onDismiss = {}) }
+        settle()
+        captureScreenRoboImage("$OUTPUT/41_contrainte_supprimer.png")
     }
 
     private fun notice(name: String, show: suspend NoticeHostState.() -> Unit) {

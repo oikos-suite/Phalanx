@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,15 +26,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressTonalButton
+import org.phalanx.android.ui.components.glass
+import org.phalanx.android.ui.components.glassEdgeColor
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 
@@ -50,6 +56,8 @@ internal fun UnreadJump(
     onJump: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The timeline's own glass, which the pill floats over; solid with its shadow when null. */
+    glass: HazeState? = null,
     onSummarize: (() -> Unit)? = null
 ) {
     val motion = MaterialTheme.motionScheme
@@ -66,10 +74,13 @@ internal fun UnreadJump(
         Surface(
             onClick = onJump,
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = if (glass == null) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = Elevation.Floating,
+            shadowElevation = if (glass == null) Elevation.Floating else 0.dp,
+            border = glass?.let { BorderStroke(1.dp, glassEdgeColor()) },
             modifier = Modifier.semantics { contentDescription = label }
+                .clip(CircleShape)
+                .glass(glass, MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             Row(
                 modifier = Modifier.padding(start = 16.dp),

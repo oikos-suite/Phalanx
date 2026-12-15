@@ -53,8 +53,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.LocalPageGlass
 import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.UiSound
+import org.phalanx.android.ui.components.glassControlColor
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.Symbols
@@ -88,6 +90,12 @@ internal fun InputRow(
         Box(Modifier.height(TextFieldHeight), contentAlignment = Alignment.Center) {
             AttachButton(attaching, enabled = state.mode !is ComposerMode.Edit, onClick = actions.onAttach)
         }
+        // On the composer's glass, a control's see-through ground; on the chat, a solid pill.
+        val field = if (LocalPageGlass.current != null) {
+            glassControlColor()
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        }
         TextField(
             value = state.input,
             onValueChange = actions.onDraftChange,
@@ -104,8 +112,8 @@ internal fun InputRow(
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                focusedContainerColor = field,
+                unfocusedContainerColor = field
             )
         )
         Box(Modifier.height(TextFieldHeight), contentAlignment = Alignment.Center) {

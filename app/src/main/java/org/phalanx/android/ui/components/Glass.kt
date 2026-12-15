@@ -91,6 +91,10 @@ fun glassEdgeColor(): Color {
 
 private const val DARK_LUMINANCE = 0.5f
 
+/** A control sitting on glass (a field, a chip): surface-container-lowest at 55%, glass showing. */
+@Composable
+fun glassControlColor(): Color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.55f)
+
 /**
  * A [Surface] that turns to glass over [state]'s source: its [color] tints the blur, and its
  * shadow, which would show through as a grey smudge, gives way to the [glassEdgeColor] hairline.

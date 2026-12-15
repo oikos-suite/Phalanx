@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -21,10 +18,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.glassSource
+import org.phalanx.android.ui.components.rememberPageGlass
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.room.AttachTray
 import org.phalanx.android.ui.screens.room.ComposerActions
 import org.phalanx.android.ui.screens.room.ComposerAnchor
+import org.phalanx.android.ui.screens.room.ComposerPanel
 import org.phalanx.android.ui.screens.room.ComposerState
 import org.phalanx.android.ui.screens.room.InputRow
 import org.phalanx.android.ui.screens.room.LocalComposerAnchor
@@ -97,25 +97,26 @@ internal fun Conversation(
                 RoomTopBar(room, null, onBack = {}, onOpenDetails = {}, onSummarize = {}, onSearch = {})
             },
             bottomBar = {
-                if (attaching) {
-                    // Composer's own panel, without its sticker suggestions (they need a view model).
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = AttachPanelShape) {
-                        Column {
-                            AttachTray(true, attachChoices({}, {}, {}, {}, {}, {})) {}
-                            InputRow(composer, composerActions, enterToSend = false, attaching = true)
-                        }
+                // Composer's own panel, without its sticker suggestions (they need a view model).
+                ComposerPanel(attaching) {
+                    Column {
+                        if (attaching) AttachTray(true, attachChoices({}, {}, {}, {}, {}, {})) {}
+                        InputRow(composer, composerActions, enterToSend = false, attaching = attaching)
                     }
-                } else {
-                    InputRow(composer, composerActions, enterToSend = false)
                 }
             }
         ) { padding ->
             Box(Modifier.fillMaxSize()) {
-                TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}
+                // As RoomScreen: the timeline alone is what the unread pill frosts.
+                val listGlass = rememberPageGlass()
+                Box(Modifier.fillMaxSize().glassSource(listGlass)) {
+                    TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}
+                }
                 UnreadJump(
                     unread,
                     onJump = {},
                     onDismiss = {},
+                    glass = listGlass,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding() + 8.dp)
                 )
             }
@@ -155,5 +156,3 @@ private val composerActions = ComposerActions(
     onSendScheduledNow = {},
     onCancelScheduled = {}
 )
-
-private val AttachPanelShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)

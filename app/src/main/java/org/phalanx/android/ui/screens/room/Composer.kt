@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,12 +37,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ReplyPreview
 import org.phalanx.android.data.model.ScheduledMessage
+import org.phalanx.android.ui.components.LocalPageGlass
+import org.phalanx.android.ui.components.glass
+import org.phalanx.android.ui.components.glassEdgeColor
 import org.phalanx.android.ui.theme.Symbols
 
 /** Sits in the Scaffold's bottom bar, so it owns the keyboard and navigation-bar insets itself. */
@@ -63,12 +68,7 @@ internal fun Composer(
     tray: @Composable () -> Unit = {}
 ) {
     val motion = MaterialTheme.motionScheme
-    // On the chat's own background, until the "+" opens it into a panel of its own.
-    val ground by animateColorAsState(
-        if (attaching) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
-        motion.defaultEffectsSpec()
-    )
-    Surface(color = ground, shape = PanelShape, modifier = modifier) {
+    ComposerPanel(attaching, modifier) {
         val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
         Column(Modifier.windowInsetsPadding(insets)) {
             tray()
@@ -129,6 +129,26 @@ internal fun Composer(
             }
         }
     }
+}
+
+/**
+ * The composer's ground. With glass on, a frosted panel the messages scroll under, its edge a light
+ * hairline. Otherwise the chat's own background, until the "+" opens it ([attaching]) into a panel.
+ */
+@Composable
+internal fun ComposerPanel(attaching: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val glass = LocalPageGlass.current
+    val ground by animateColorAsState(
+        if (attaching && glass == null) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+        MaterialTheme.motionScheme.defaultEffectsSpec()
+    )
+    Surface(
+        color = ground,
+        shape = PanelShape,
+        border = glass?.let { BorderStroke(1.dp, glassEdgeColor()) },
+        modifier = modifier.clip(PanelShape).glass(glass, MaterialTheme.colorScheme.surfaceContainerHigh),
+        content = content
+    )
 }
 
 /** While a recording turns into text, a tag over the field: the words land in the draft as written. */

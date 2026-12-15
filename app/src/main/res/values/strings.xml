@@ -104,8 +104,8 @@
     <string name="settings_dynamic_color_summary">Take the app’s colors from your wallpaper</string>
     <string name="settings_frosted_glass">Frosted glass</string>
     <string name="settings_frosted_glass_summary">Top bars let the content show through, blurred</string>
-    <string name="settings_frosted_glass_power_save">Paused while battery saver is on</string>
-    <string name="settings_frosted_glass_system_off">Paused: the system has turned blurs off</string>
+    <string name="settings_frosted_glass_power_save">Off while battery saver is on</string>
+    <string name="settings_frosted_glass_system_off">Blur is off system-wide</string>
     <string name="settings_amoled">Black background</string>
     <string name="settings_amoled_summary">In dark theme. Saves battery on OLED screens</string>
     <string name="settings_reduce_motion">Reduce motion</string>
@@ -647,6 +647,8 @@
     <string name="duress_mismatch">The codes don’t match</string>
     <string name="duress_save_failed">Couldn’t save the code. Try again.</string>
     <string name="duress_remove">Remove the code</string>
+    <string name="duress_remove_title">Remove the duress code?</string>
+    <string name="duress_remove_body">Typing it on the lock screen will no longer erase Phalanx. You can set another one later.</string>
     <string name="settings_deleted_messages">Deleted messages</string>
     <string name="settings_deleted_messages_summary">Messages this phone received before they were deleted</string>
     <string name="deleted_empty">No deleted messages yet</string>

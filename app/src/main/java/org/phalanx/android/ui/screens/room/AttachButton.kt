@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.LocalPageGlass
+import org.phalanx.android.ui.components.glassControlColor
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.theme.Symbols
 
@@ -34,7 +36,9 @@ internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit) 
     val tint = LocalRoomTint.current.takeOrElse { colors.primary }
     val turn by animateFloatAsState(if (open) OPEN_TURN else 0f, motion.defaultSpatialSpec())
     val corner by animateDpAsState(if (open) OpenCorner else Size / 2, motion.defaultSpatialSpec())
-    val container by animateColorAsState(if (open) tint else colors.surfaceContainerHigh, motion.defaultEffectsSpec())
+    // At rest a control on the composer: see-through on its glass, the field's pill colour otherwise.
+    val rest = if (LocalPageGlass.current != null) glassControlColor() else colors.surfaceContainerHigh
+    val container by animateColorAsState(if (open) tint else rest, motion.defaultEffectsSpec())
     val content by animateColorAsState(if (open) inkOn(tint) else colors.onSurface, motion.defaultEffectsSpec())
     val interaction = remember { MutableInteractionSource() }
     Surface(

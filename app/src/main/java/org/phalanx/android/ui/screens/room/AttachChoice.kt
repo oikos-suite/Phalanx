@@ -32,6 +32,7 @@ import org.phalanx.android.ui.components.rememberBackPreview
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.sheetBackPreview
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.Symbols
 
 /** One way to add something to a message: its icon, its word, its tone and what it opens. */
@@ -81,7 +82,7 @@ private fun Choice(choice: AttachChoice, order: Int, modifier: Modifier) {
             onClick = choice.onClick,
             shape = TileShape,
             color = choice.tone,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            contentColor = AvatarInk,
             modifier = Modifier.size(TileSize)
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -102,10 +103,15 @@ private const val POP_FROM = 0.5f
 private val TileSize = 62.dp
 private val TileShape = RoundedCornerShape(24.dp)
 
-/**
- * The tray's choices in the mockup's order; no sticker without a [sticker]. All on the tonal
- * secondary container: oikos keeps the pastel tones for the settings pages alone.
- */
+// The tray's tones, one per choice, in its order.
+private val PhotoTone = Color(0xFFF2A679)
+private val VideoTone = Color(0xFFE8A0B4)
+private val GalleryTone = Color(0xFF9FD3C7)
+private val StickerTone = Color(0xFFE6C77A)
+private val FileTone = Color(0xFF8EC5E8)
+private val LaterTone = Color(0xFFB39DDB)
+
+/** The tray's choices in the mockup's order, each with its tone; no sticker without a [sticker]. */
 @Composable
 internal fun attachChoices(
     photo: () -> Unit,
@@ -114,14 +120,11 @@ internal fun attachChoices(
     sticker: (() -> Unit)?,
     file: () -> Unit,
     later: () -> Unit
-): List<AttachChoice> {
-    val tone = MaterialTheme.colorScheme.secondaryContainer
-    return listOfNotNull(
-        AttachChoice(Symbols.PhotoCamera, R.string.composer_attach_camera, tone, photo),
-        AttachChoice(Symbols.Videocam, R.string.composer_attach_video, tone, video),
-        AttachChoice(Symbols.PhotoLibrary, R.string.composer_attach_gallery, tone, gallery),
-        sticker?.let { AttachChoice(Symbols.Sticker, R.string.composer_attach_sticker, tone, it) },
-        AttachChoice(Symbols.InsertDriveFile, R.string.composer_attach_file, tone, file),
-        AttachChoice(Symbols.Schedule, R.string.schedule_action, tone, later)
-    )
-}
+): List<AttachChoice> = listOfNotNull(
+    AttachChoice(Symbols.PhotoCamera, R.string.composer_attach_camera, PhotoTone, photo),
+    AttachChoice(Symbols.Videocam, R.string.composer_attach_video, VideoTone, video),
+    AttachChoice(Symbols.PhotoLibrary, R.string.composer_attach_gallery, GalleryTone, gallery),
+    sticker?.let { AttachChoice(Symbols.Sticker, R.string.composer_attach_sticker, StickerTone, it) },
+    AttachChoice(Symbols.InsertDriveFile, R.string.composer_attach_file, FileTone, file),
+    AttachChoice(Symbols.Schedule, R.string.schedule_action, LaterTone, later)
+)

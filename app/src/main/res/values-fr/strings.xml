@@ -104,8 +104,8 @@
     <string name="settings_dynamic_color_summary">Reprendre les couleurs de votre fond d’écran</string>
     <string name="settings_frosted_glass">Verre dépoli</string>
     <string name="settings_frosted_glass_summary">Les barres du haut laissent voir le contenu flouté en dessous</string>
-    <string name="settings_frosted_glass_power_save">En pause tant que l’économiseur de batterie est activé</string>
-    <string name="settings_frosted_glass_system_off">En pause : le système a coupé le flou</string>
+    <string name="settings_frosted_glass_power_save">Coupé par l’économie d’énergie</string>
+    <string name="settings_frosted_glass_system_off">Flou coupé par le système</string>
     <string name="settings_amoled">Fond noir</string>
     <string name="settings_amoled_summary">En thème sombre. Économise la batterie des écrans OLED</string>
     <string name="settings_reduce_motion">Réduire les animations</string>
@@ -651,6 +651,8 @@
     <string name="duress_mismatch">Les codes ne correspondent pas</string>
     <string name="duress_save_failed">Impossible d’enregistrer le code. Réessayez.</string>
     <string name="duress_remove">Supprimer le code</string>
+    <string name="duress_remove_title">Supprimer le code de contrainte ?</string>
+    <string name="duress_remove_body">Taper ce code sur l’écran de verrouillage n’effacera plus Phalanx. Vous pourrez en définir un autre plus tard.</string>
     <string name="settings_deleted_messages">Messages supprimés</string>
     <string name="settings_deleted_messages_summary">Les messages reçus par ce téléphone avant leur suppression</string>
     <string name="deleted_empty">Aucun message supprimé pour l’instant</string>
