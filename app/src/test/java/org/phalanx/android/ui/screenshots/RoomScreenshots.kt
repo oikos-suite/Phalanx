@@ -1,13 +1,17 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -30,6 +34,7 @@ import org.phalanx.android.ui.screens.room.RoomTopBar
 import org.phalanx.android.ui.screens.room.RoomUiState
 import org.phalanx.android.ui.screens.room.SummaryMarks
 import org.phalanx.android.ui.screens.room.TimelineList
+import org.phalanx.android.ui.screens.room.UnreadJump
 import org.phalanx.android.ui.screens.room.attachChoices
 import org.phalanx.android.ui.theme.avatarTone
 import org.robolectric.RobolectricTestRunner
@@ -77,7 +82,9 @@ class RoomScreenshots {
 internal fun Conversation(
     composer: ComposerState = ComposerState(),
     entries: List<TimelineEntry> = SampleChat.entries,
-    attaching: Boolean = false
+    attaching: Boolean = false,
+    /** Unread messages the pill at the top offers to jump back to. */
+    unread: Int? = null
 ) {
     val room = SampleChat.room
     val tint = avatarTone(room.name)
@@ -103,7 +110,15 @@ internal fun Conversation(
                 }
             }
         ) { padding ->
-            TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}
+            Box(Modifier.fillMaxSize()) {
+                TimelineList(state, padding, messageActions, SummaryMarks(emptyList()) {}, {}, null) {}
+                UnreadJump(
+                    unread,
+                    onJump = {},
+                    onDismiss = {},
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding() + 8.dp)
+                )
+            }
         }
     }
 }

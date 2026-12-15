@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -21,6 +22,7 @@ import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
 import org.phalanx.android.data.model.Device
@@ -35,7 +37,11 @@ import org.phalanx.android.ui.screens.devices.RemoveDialog
 import org.phalanx.android.ui.screens.room.Reactors
 import org.phalanx.android.ui.screens.room.ReactorsSheet
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
+import org.phalanx.android.ui.screens.settings.FeatureCard
+import org.phalanx.android.ui.screens.settings.FeatureShapes
+import org.phalanx.android.ui.screens.settings.FeatureStatus
 import org.phalanx.android.ui.screens.settings.LockDelay
+import org.phalanx.android.ui.theme.Symbols
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -131,6 +137,25 @@ class OikosScreenshots {
     /** Something done that can be taken back. */
     @Test
     fun undoNotice() = notice("29_bandeau_annuler") { showUndo("Rappel annulé", "Annuler") {} }
+
+    /** The pill back to the first unread message, floating over the timeline. */
+    @Test
+    fun unreadJump() = compose.shoot("39_conversation_non_lus") { Conversation(unread = 12) }
+
+    /** An AI feature card with its switch on, as on the AI settings page. */
+    @Test
+    fun featureCard() = compose.shoot("40_carte_ia") {
+        Box(Modifier.padding(16.dp)) {
+            FeatureCard(
+                icon = Symbols.Summarize,
+                shape = FeatureShapes.Summaries,
+                title = stringResource(R.string.feature_summaries),
+                description = stringResource(R.string.feature_summaries_description),
+                status = FeatureStatus("Gemma 3 1B", ready = true),
+                checked = true
+            ) {}
+        }
+    }
 
     private fun notice(name: String, show: suspend NoticeHostState.() -> Unit) {
         compose.mainClock.autoAdvance = false
