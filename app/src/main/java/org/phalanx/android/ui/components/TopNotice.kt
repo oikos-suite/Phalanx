@@ -101,7 +101,8 @@ private fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
 /**
  * One notice card: an icon in a cookie of the kind's accent, the sentence, and at most one text
  * action. Solid (a notice inside a page is not glass), error-container for failures, the oikos
- * notice radius; flicked up, it goes.
+ * notice radius; flicked up, it goes. Every notice spans the screen's width, so one never sits
+ * half over the bar's buttons.
  */
 @Composable
 internal fun NoticeSurface(
@@ -125,18 +126,20 @@ internal fun NoticeSurface(
         shadowElevation = Elevation.Floating,
         modifier = Modifier
             .widthIn(max = 560.dp)
+            .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite }
             .draggable(
                 orientation = Orientation.Vertical,
                 state = rememberDraggableState { delta -> if (delta < DISMISS_DRAG_PX) onDismiss() }
             )
     ) {
+        // A text action is 48 dp tall where the cookie is 40: less padding keeps every notice one height.
         Row(
             modifier = Modifier.padding(
                 start = 8.dp,
                 end = if (action == null) 20.dp else 8.dp,
-                top = 8.dp,
-                bottom = 8.dp
+                top = if (action == null) 8.dp else 4.dp,
+                bottom = if (action == null) 8.dp else 4.dp
             ),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -144,7 +147,7 @@ internal fun NoticeSurface(
             Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = accent, contentColor = container) {
                 Icon(iconOf(kind), contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp))
             }
-            Column(Modifier.weight(1f, fill = action != null)) {
+            Column(Modifier.weight(1f)) {
                 dateLine?.let { Text(text = it, style = MaterialTheme.typography.titleMedium) }
                 Text(
                     text = text,

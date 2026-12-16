@@ -53,6 +53,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.ui.components.BackButton
 import org.phalanx.android.ui.components.backPreview
+import org.phalanx.android.ui.components.itemMotion
 import org.phalanx.android.ui.components.rememberBackPreview
 import org.phalanx.android.ui.screens.search.highlight
 import org.phalanx.android.ui.theme.CardShape
@@ -149,7 +150,7 @@ private fun Results(search: RoomSearchViewModel, onPick: (String) -> Unit) {
         note?.let { item(key = "note") { Note(stringResource(it)) } }
         if (query.isNotBlank()) {
             items(results.hits, key = { it.eventId }) { hit ->
-                HitCard(hit, query, Modifier.animateItem()) { onPick(hit.eventId) }
+                HitCard(hit, query, itemMotion()) { onPick(hit.eventId) }
             }
         }
         if (query.isNotBlank() && results.loading) {

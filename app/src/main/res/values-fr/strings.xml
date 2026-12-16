@@ -50,9 +50,9 @@
     <string name="roomlist_outgoing_failed">Non envoyé, ouvrez pour réessayer</string>
     <string name="roomlist_empty">Aucune discussion pour l’instant</string>
     <string name="roomlist_account">Compte</string>
-    <string name="roomlist_you_prefix">Vous : %1$s</string>
-    <string name="roomlist_draft_prefix">Brouillon : %1$s</string>
-    <string name="roomlist_sender_prefix">%1$s : %2$s</string>
+    <string name="roomlist_you_prefix">Vous\u00A0: %1$s</string>
+    <string name="roomlist_draft_prefix">Brouillon\u00A0: %1$s</string>
+    <string name="roomlist_sender_prefix">%1$s\u00A0: %2$s</string>
     <plurals name="roomlist_unread">
         <item quantity="one">%d message non lu</item>
         <item quantity="other">%d messages non lus</item>
@@ -75,7 +75,7 @@
     <string name="account_section_leave">Quitter</string>
     <string name="account_sign_out_summary">Ce téléphone oublie votre compte</string>
     <string name="account_deactivate_summary">Ferme le compte pour de bon, partout</string>
-    <string name="account_sign_out_title">Se déconnecter ?</string>
+    <string name="account_sign_out_title">Se déconnecter\u00A0?</string>
     <string name="account_sign_out_body">Cet appareil oubliera votre compte et ses messages. Les messages chiffrés ne pourront être relus qu’avec votre clé de récupération ou un autre appareil connecté.</string>
 
     <string name="account_photo_change">Changer la photo</string>
@@ -83,8 +83,8 @@
     <string name="account_photo_failed">Impossible de mettre à jour votre photo. Réessayez.</string>
     <string name="account_wrong_password">Mot de passe incorrect.</string>
     <string name="account_deactivate">Désactiver le compte</string>
-    <string name="account_deactivate_title">Désactiver votre compte ?</string>
-    <string name="account_deactivate_body">Votre compte sera fermé définitivement : plus personne ne pourra s’y connecter, son identifiant ne pourra pas être réutilisé et vous quitterez toutes les discussions. Action irréversible.</string>
+    <string name="account_deactivate_title">Désactiver votre compte\u00A0?</string>
+    <string name="account_deactivate_body">Votre compte sera fermé définitivement\u00A0: plus personne ne pourra s’y connecter, son identifiant ne pourra pas être réutilisé et vous quitterez toutes les discussions. Action irréversible.</string>
     <string name="account_deactivate_erase">Demander aussi au serveur d’oublier mes messages</string>
     <string name="account_deactivate_confirm">Désactiver</string>
     <string name="account_deactivate_failed">Impossible de désactiver le compte. Réessayez.</string>
@@ -94,7 +94,7 @@
     <string name="devices_this_device">Cet appareil · %1$s</string>
     <string name="devices_others">Autres sessions</string>
     <string name="devices_remove">Déconnecter</string>
-    <string name="devices_remove_title">Déconnecter %1$s ?</string>
+    <string name="devices_remove_title">Déconnecter %1$s\u00A0?</string>
     <string name="devices_remove_body">Cet appareil perdra l’accès à votre compte et à ses clés de chiffrement. Saisissez votre mot de passe pour confirmer.</string>
     <string name="devices_remove_failed">Impossible de déconnecter cet appareil. Réessayez.</string>
 
@@ -142,10 +142,10 @@
     <string name="timeline_receipt_delivered">Distribué</string>
     <string name="timeline_not_bridged">La passerelle n’a pas pu le remettre. Touchez pour en savoir plus.</string>
     <string name="send_problem_not_bridged">La passerelle n’a pas remis ce message à l’autre réseau. La réponse de son bot, juste en dessous, dit pourquoi.</string>
-    <string name="send_problem_unverified_devices">Non envoyé : quelqu’un dans cette discussion utilise un appareil non vérifié, et vos réglages refusent de chiffrer pour lui.</string>
-    <string name="send_problem_identity_changed">Non envoyé : une personne que vous aviez vérifiée a une nouvelle identité. Vérifiez-la dans son profil avant de renvoyer.</string>
-    <string name="send_problem_verification_required">Non envoyé : vérifiez d’abord cet appareil, depuis Paramètres → Sécurité et récupération.</string>
-    <string name="send_problem_media_missing">Non envoyé : le fichier n’est plus sur cet appareil. Joignez-le à nouveau.</string>
+    <string name="send_problem_unverified_devices">Non envoyé\u00A0: quelqu’un dans cette discussion utilise un appareil non vérifié, et vos réglages refusent de chiffrer pour lui.</string>
+    <string name="send_problem_identity_changed">Non envoyé\u00A0: une personne que vous aviez vérifiée a une nouvelle identité. Vérifiez-la dans son profil avant de renvoyer.</string>
+    <string name="send_problem_verification_required">Non envoyé\u00A0: vérifiez d’abord cet appareil, depuis Paramètres → Sécurité et récupération.</string>
+    <string name="send_problem_media_missing">Non envoyé\u00A0: le fichier n’est plus sur cet appareil. Joignez-le à nouveau.</string>
     <string name="connection_offline">Pas de connexion. Les messages attendent et partiront dès votre retour en ligne.</string>
     <string name="connection_retry">Réessayer</string>
     <string name="bridge_signed_out">Votre passerelle %1$s est déconnectée. Les messages n’arriveront pas sur %1$s tant que vous ne vous reconnectez pas.</string>
@@ -174,7 +174,7 @@
     <string name="timeline_reply_loading">Chargement du message d’origine…</string>
     <string name="timeline_open_failed">Impossible d’ouvrir ce fichier.</string>
     <string name="entity_action_failed">Impossible d’ouvrir l’app pour cette action.</string>
-    <string name="entity_no_action">Aucune app de ce téléphone ne peut agir sur « %1$s ».</string>
+    <string name="entity_no_action">Aucune app de ce téléphone ne peut agir sur «\u00A0%1$s\u00A0».</string>
     <string name="timeline_play">Lire</string>
     <string name="timeline_pause">Pause</string>
     <string name="voice_speed_label">%1$s×</string>
@@ -184,7 +184,7 @@
     <string name="action_reply">Répondre</string>
     <string name="action_copy">Copier le texte</string>
     <string name="action_delete">Supprimer</string>
-    <string name="delete_title">Supprimer ce message ?</string>
+    <string name="delete_title">Supprimer ce message\u00A0?</string>
     <string name="delete_body">Il est retiré pour tout le monde dans la discussion. C’est définitif.</string>
     <string name="cancel">Annuler</string>
     <string name="composer_replying_to">Réponse à %1$s</string>
@@ -231,8 +231,8 @@
     <string name="settings_preview_chat">Club du coucher de soleil</string>
     <string name="settings_preview">Aperçu d’une conversation</string>
     <string name="settings_preview_sender">Léa</string>
-    <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir ?</string>
-    <string name="settings_preview_outgoing">Je viens !</string>
+    <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir\u00A0?</string>
+    <string name="settings_preview_outgoing">Je viens\u00A0!</string>
     <string name="settings_text_small">Petit</string>
     <string name="settings_text_default">Normal</string>
     <string name="settings_text_large">Grand</string>
@@ -244,7 +244,7 @@
     <string name="settings_markdown_summary">Transformer les *étoiles*, le `code` et les listes en texte mis en forme, au format Markdown</string>
     <string name="settings_media">Médias</string>
     <string name="settings_auto_load_media">Charger les médias automatiquement</string>
-    <string name="settings_auto_load_media_summary">Désactivé : les photos et aperçus vidéo ne se téléchargent que si vous les touchez</string>
+    <string name="settings_auto_load_media_summary">Désactivé\u00A0: les photos et aperçus vidéo ne se téléchargent que si vous les touchez</string>
     <string name="settings_full_quality">Envoyer les photos en pleine qualité</string>
     <string name="settings_full_quality_summary">Envois plus lourds. La position et les infos de l’appareil sont retirées dans tous les cas</string>
     <string name="settings_blocked_users">Utilisateurs bloqués</string>
@@ -257,7 +257,7 @@
     <string name="settings_ai_summary">Résumés générés sur ce téléphone</string>
     <string name="settings_ai_on_disk">Garder les résultats de l’IA sur ce téléphone</string>
     <string name="settings_ai_on_disk_summary">Les transcriptions et les mises à jour des salons sont gardées chiffrées sur ce téléphone pour ne pas être refaites. Désactiver cette option ou se déconnecter les supprime.</string>
-    <string name="settings_ai_model_rejected">Ce fichier n’est pas un modèle pris en charge ; il n’a pas été conservé.</string>
+    <string name="settings_ai_model_rejected">Ce fichier n’est pas un modèle pris en charge\u00A0; il n’a pas été conservé.</string>
     <string name="settings_ai_model_checking">Téléchargement et vérification…</string>
     <string name="settings_ai_model_installed">Installé · %1$s</string>
     <string name="settings_ai_model_download">Télécharger · %1$s</string>
@@ -356,14 +356,14 @@
     <string name="assist_translation_disclaimer">Traduit sur ce téléphone par un modèle d’IA. Il peut se tromper.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="action_block">Bloquer</string>
-    <string name="block_title">Bloquer %1$s ?</string>
+    <string name="block_title">Bloquer %1$s\u00A0?</string>
     <string name="block_body">Vous ne verrez plus ses messages ni ses invitations, sur aucun de vos appareils. Vous pourrez le débloquer dans les paramètres.</string>
     <string name="timeline_today">Aujourd’hui</string>
     <string name="timeline_yesterday">Hier</string>
     <string name="timeline_jump_latest">Aller au dernier message</string>
     <string name="timeline_jump_unread">Aller au premier message non lu</string>
     <string name="timeline_jump_unread_dismiss">Masquer le raccourci vers les non lus</string>
-    <string name="timeline_load_media">Charger : %1$s</string>
+    <string name="timeline_load_media">Charger\u00A0: %1$s</string>
     <string name="timeline_reply_unavailable">Message d’origine indisponible</string>
     <string name="typing_dm">En train d’écrire…</string>
     <string name="typing_one">%1$s écrit…</string>
@@ -393,7 +393,7 @@
     <string name="menu_archive">Archiver</string>
     <string name="room_action_details">Détails de la conversation</string>
     <string name="room_action_leave">Quitter</string>
-    <string name="leave_title">Quitter %1$s ?</string>
+    <string name="leave_title">Quitter %1$s\u00A0?</string>
     <string name="leave_body">Vous ne recevrez plus ses messages. Si la conversation est sur invitation, il vous faudra une nouvelle invitation pour revenir.</string>
     <string name="roomlist_muted">En sourdine</string>
     <string name="roomlist_marked_unread">Marqué comme non lu</string>
@@ -405,8 +405,8 @@
     <string name="notify_mentions">Mentions seules</string>
     <string name="notify_muted">En sourdine</string>
     <string name="notify_all_summary">Chaque message vous notifie, selon les réglages par défaut de votre compte.</string>
-    <string name="notify_mentions_summary">Seuls les messages qui vous mentionnent notifient. Laissé hors de « Me mettre à jour ». Une discussion mise en sourdine sur WhatsApp ou un autre réseau ponté apparaît ici.</string>
-    <string name="notify_muted_summary">Rien ne vous notifie ici, mentions comprises, sur tous vos appareils. Laissé hors de « Me mettre à jour ».</string>
+    <string name="notify_mentions_summary">Seuls les messages qui vous mentionnent notifient. Laissé hors de «\u00A0Me mettre à jour\u00A0». Une discussion mise en sourdine sur WhatsApp ou un autre réseau ponté apparaît ici.</string>
+    <string name="notify_muted_summary">Rien ne vous notifie ici, mentions comprises, sur tous vos appareils. Laissé hors de «\u00A0Me mettre à jour\u00A0».</string>
     <string name="roomlist_mentions_only">Mentions seules</string>
     <string name="details_pinned_tile">Épinglés</string>
     <string name="details_pinned">Messages épinglés</string>
@@ -460,9 +460,9 @@
     <string name="bookmarks_other_device">Enregistré sur un autre appareil. Ouvrez-le pour lire le message.</string>
     <string name="bookmarks_sync_failed">Impossible de joindre votre compte, cette liste est peut-être périmée.</string>
     <string name="people_title">Contacts</string>
-    <string name="people_empty">Rien n’est encore lié. Quand une même personne a des discussions sur deux réseaux, elles vous sont proposées ici pour confirmation. Vous pouvez aussi lier vous-même n’importe quelles discussions, à deux ou en groupe, depuis les détails d’une discussion, avec « Lier une discussion ».</string>
+    <string name="people_empty">Rien n’est encore lié. Quand une même personne a des discussions sur deux réseaux, elles vous sont proposées ici pour confirmation. Vous pouvez aussi lier vous-même n’importe quelles discussions, à deux ou en groupe, depuis les détails d’une discussion, avec «\u00A0Lier une discussion\u00A0».</string>
     <string name="people_section">Personnes</string>
-    <string name="people_suggested">La même personne ?</string>
+    <string name="people_suggested">La même personne\u00A0?</string>
     <string name="people_same_name">Même nom sur deux réseaux</string>
     <string name="people_same_phone">Même numéro sur deux réseaux</string>
     <string name="people_link">Relier</string>
@@ -537,7 +537,7 @@
     <string name="notification_checking">Recherche de nouveaux messages…</string>
     <string name="notification_invite">%1$s vous a invité</string>
     <string name="notification_new_message">Nouveau message</string>
-    <string name="notification_voice">Vocal : %1$s</string>
+    <string name="notification_voice">Vocal\u00A0: %1$s</string>
     <string name="notification_action_mark_read">Marquer comme lu</string>
     <string name="notification_action_reply">Répondre</string>
     <string name="notification_reply_hint">Message</string>
@@ -553,7 +553,7 @@
     <string name="push_choose_summary">Choisissez l’application UnifiedPush qui distribue les notifications de Phalanx.</string>
     <string name="push_failed">Les notifications ne fonctionnent pas</string>
     <string name="push_failed_network">Le distributeur n’a pas pu joindre son serveur. Vérifiez votre connexion.</string>
-    <string name="push_failed_action">Ouvrez votre application de distribution : elle requiert votre attention.</string>
+    <string name="push_failed_action">Ouvrez votre application de distribution\u00A0: elle requiert votre attention.</string>
     <string name="push_failed_homeserver">Votre serveur d’accueil n’a pas accepté cet appareil pour les notifications. Réessayez plus tard.</string>
     <string name="push_failed_distributor">Le distributeur n’a pas pu enregistrer Phalanx. Essayez-en un autre.</string>
     <string name="push_permission">Autoriser les notifications</string>
@@ -561,20 +561,20 @@
     <string name="push_gateway_section">Passerelle</string>
     <string name="push_reactions_section">Réactions</string>
     <string name="push_reactions">Réactions à mes messages</string>
-    <string name="push_reactions_summary">Notifier quand quelqu’un réagit à l’un de vos messages. Cela active les notifications de réactions de votre compte : vos autres apps Matrix pourraient aussi les afficher</string>
+    <string name="push_reactions_summary">Notifier quand quelqu’un réagit à l’un de vos messages. Cela active les notifications de réactions de votre compte\u00A0: vos autres apps Matrix pourraient aussi les afficher</string>
     <string name="push_reactions_failed">Le serveur n’a pas accepté le changement. Vérifiez votre connexion et réessayez</string>
     <string name="push_content_section">Afficher dans les notifications</string>
     <string name="push_content_full">Tout</string>
     <string name="push_content_name">Nom seul</string>
     <string name="push_content_hidden">Rien</string>
     <string name="push_content_full_summary">Qui a écrit et ce qui est écrit, avec les photos</string>
-    <string name="push_content_name_summary">Qui a écrit, mais pas quoi : « Nouveau message »</string>
-    <string name="push_content_hidden_summary">Seulement « Nouveau message », sans nom, salon ni photo. Les alertes d’écriture et de lecture masquent aussi les noms</string>
+    <string name="push_content_name_summary">Qui a écrit, mais pas quoi\u00A0: «\u00A0Nouveau message\u00A0»</string>
+    <string name="push_content_hidden_summary">Seulement «\u00A0Nouveau message\u00A0», sans nom, salon ni photo. Les alertes d’écriture et de lecture masquent aussi les noms</string>
     <string name="notification_reacted">A réagi à votre message</string>
     <string name="activity_typing_hidden">Quelqu’un écrit…</string>
     <string name="activity_read_hidden">Votre message a été lu</string>
-    <string name="notification_reaction">A réagi %1$s à : %2$s</string>
-    <string name="notification_reaction_unknown">A réagi à : %1$s</string>
+    <string name="notification_reaction">A réagi %1$s à\u00A0: %2$s</string>
+    <string name="notification_reaction_unknown">A réagi à\u00A0: %1$s</string>
     <string name="notification_channel_activity">Alertes d’écriture et de lecture</string>
     <string name="activity_typing">%1$s en train d’écrire…</string>
     <string name="activity_read">Lu par %1$s</string>
@@ -606,7 +606,7 @@
     <string name="search_hint">Rechercher messages, conversations, fichiers</string>
     <string name="search_clear">Effacer</string>
     <string name="search_open">Rechercher</string>
-    <string name="search_intro">Cherchez vos conversations par nom, et les messages, photos, vidéos et fichiers par leur texte, légende ou nom de fichier. Tout est cherché sur ce téléphone ; rien n’est envoyé au serveur.</string>
+    <string name="search_intro">Cherchez vos conversations par nom, et les messages, photos, vidéos et fichiers par leur texte, légende ou nom de fichier. Tout est cherché sur ce téléphone\u00A0; rien n’est envoyé au serveur.</string>
     <string name="search_none">Aucun résultat</string>
     <string name="search_scope">Seuls les messages reçus par ce téléphone depuis l’activation de la recherche peuvent être trouvés.</string>
     <string name="search_failed">La recherche a échoué</string>
@@ -620,7 +620,7 @@
     <string name="settings_app_lock_summary">Demander votre empreinte, votre visage ou votre code pour ouvrir Phalanx. Les messages arrivent toujours pendant le verrouillage</string>
     <string name="settings_app_lock_no_screen_lock">Définissez d’abord un verrouillage d’écran dans les paramètres du téléphone</string>
     <string name="settings_lock_timeout">Verrouiller après avoir quitté l’app</string>
-    <string name="settings_lock_now">Tout de suite</string>
+    <string name="settings_lock_now">Aussitôt</string>
     <string name="settings_lock_1_min">1 min</string>
     <string name="settings_lock_5_min">5 min</string>
     <string name="settings_lock_15_min">15 min</string>
@@ -646,14 +646,14 @@
     <string name="duress_title">Code de contrainte</string>
     <string name="duress_set">Définir un code</string>
     <string name="duress_change">Modifier le code</string>
-    <string name="duress_body">Si quelqu’un vous force à ouvrir Phalanx, tapez ce code sur l’écran de verrouillage à la place. Phalanx se déconnecte, efface ses messages, ses clés et ses réglages de ce téléphone, puis se ferme, comme s’il n’avait jamais été configuré. Votre compte est conservé : reconnectez-vous avec votre clé de récupération pour retrouver votre historique. Choisissez un code différent de celui du téléphone.</string>
+    <string name="duress_body">Si quelqu’un vous force à ouvrir Phalanx, tapez ce code sur l’écran de verrouillage à la place. Phalanx se déconnecte, efface ses messages, ses clés et ses réglages de ce téléphone, puis se ferme, comme s’il n’avait jamais été configuré. Votre compte est conservé\u00A0: reconnectez-vous avec votre clé de récupération pour retrouver votre historique. Choisissez un code différent de celui du téléphone.</string>
     <string name="duress_code">Code de contrainte</string>
     <string name="duress_code_again">Retapez-le</string>
     <string name="duress_rules">De 4 à 16 chiffres</string>
     <string name="duress_mismatch">Les codes ne correspondent pas</string>
     <string name="duress_save_failed">Impossible d’enregistrer le code. Réessayez.</string>
     <string name="duress_remove">Supprimer le code</string>
-    <string name="duress_remove_title">Supprimer le code de contrainte ?</string>
+    <string name="duress_remove_title">Supprimer le code de contrainte\u00A0?</string>
     <string name="duress_remove_body">Taper ce code sur l’écran de verrouillage n’effacera plus Phalanx. Vous pourrez en définir un autre plus tard.</string>
     <string name="settings_deleted_messages">Messages supprimés</string>
     <string name="settings_deleted_messages_summary">Les messages reçus par ce téléphone avant leur suppression</string>
@@ -662,7 +662,7 @@
     <string name="deleted_times">Envoyé %1$s · Supprimé %2$s</string>
     <string name="deleted_times_edited">Envoyé %1$s · Modifié · Supprimé %2$s</string>
     <string name="deleted_clear">Tout effacer</string>
-    <string name="deleted_clear_title">Effacer les messages supprimés ?</string>
+    <string name="deleted_clear_title">Effacer les messages supprimés\u00A0?</string>
     <string name="deleted_clear_body">Toutes les copies conservées sont effacées de ce téléphone, supprimées ou non. Action irréversible.</string>
     <string name="action_edit_history">Historique des versions</string>
     <string name="edit_history_original">Original</string>
@@ -719,17 +719,17 @@
     <string name="settings_emoji_kitchen_summary">Mélangez deux emoji en un sticker, depuis la feuille d’autocollants ou en tapant deux emoji. Chaque mélange affiché est téléchargé depuis les serveurs de Google, qui voient votre adresse IP et le mélange</string>
     <string name="bridges_title">Comptes connectés</string>
     <string name="bridges_summary">WhatsApp, Discord, Instagram et plus, dans Phalanx</string>
-    <string name="bridges_intro">Votre serveur peut amener d’autres réseaux dans Phalanx grâce aux passerelles. Connectez-en une, puis suivez les étapes du bot dans la conversation qui s’ouvre : vous vous y connectez, avec votre propre passerelle.</string>
+    <string name="bridges_intro">Votre serveur peut amener d’autres réseaux dans Phalanx grâce aux passerelles. Connectez-en une, puis suivez les étapes du bot dans la conversation qui s’ouvre\u00A0: vous vous y connectez, avec votre propre passerelle.</string>
     <string name="bridges_connect_failed">Passerelle injoignable. Vérifiez votre connexion et réessayez</string>
     <string name="bridges_unavailable">Indisponible sur votre serveur</string>
     <string name="bridges_available">Disponible</string>
-    <string name="bridges_chatting">Configuré : ouvrez la conversation de la passerelle pour la gérer</string>
+    <string name="bridges_chatting">Configuré</string>
     <string name="bridges_connect">Connecter</string>
     <string name="bridges_open">Ouvrir</string>
-    <string name="bridges_logged_out">Déconnecté : reconnectez-vous pour recevoir les messages</string>
+    <string name="bridges_logged_out">Déconnecté</string>
     <string name="bridges_connected">Connecté</string>
     <string name="bridges_reconnect">Reconnecter</string>
-    <string name="settings_ai_intro_cloud">Les résumés, les mises à jour des salons et les traductions sont écrits par Claude : les messages concernés sont envoyés à Anthropic. Les messages vocaux sont toujours transcrits sur ce téléphone.</string>
+    <string name="settings_ai_intro_cloud">Les résumés, les mises à jour des salons et les traductions sont écrits par Claude\u00A0: les messages concernés sont envoyés à Anthropic. Les messages vocaux sont toujours transcrits sur ce téléphone.</string>
     <string name="settings_cloud_title">Écrire avec Claude</string>
     <string name="settings_cloud_summary">Plus rapide et plus précis que le modèle de ce téléphone, mais les messages sont envoyés à Anthropic.</string>
     <string name="settings_cloud_key">Clé d’API Claude</string>
@@ -737,7 +737,7 @@
     <string name="settings_cloud_key_none">Non ajoutée</string>
     <string name="settings_cloud_key_hint">Une clé de votre compte Anthropic. Ce que Claude écrit lui est facturé.</string>
     <string name="settings_cloud_key_remove">Retirer la clé</string>
-    <string name="settings_cloud_confirm_title">Envoyer des messages à Claude ?</string>
+    <string name="settings_cloud_confirm_title">Envoyer des messages à Claude\u00A0?</string>
     <string name="settings_cloud_confirm_text">Pour écrire un résumé, une mise à jour ou une traduction, Phalanx enverra les messages concernés à Anthropic, une société des États-Unis. Cela inclut ce que les autres ont écrit, et se fait hors du chiffrement de bout en bout. Chaque demande est facturée à votre clé. Les messages vocaux restent sur ce téléphone.</string>
     <string name="settings_cloud_confirm">Activer</string>
     <string name="cloud_key_refused">Claude a besoin d’une clé d’API valide. Vérifiez-la dans Paramètres → IA.</string>
@@ -762,7 +762,7 @@
     <string name="morning_title">Votre résumé du matin</string>
     <string name="morning_text_with_rooms">%1$s\n%2$s</string>
     <string name="settings_morning">Résumé du matin</string>
-    <string name="settings_morning_summary">Une fois par jour, une notification dit ce qui vous attend et ouvre « Me mettre à jour ». Le téléphone se synchronise une fois pour ça ; les résumés sont écrits quand vous l’ouvrez.</string>
+    <string name="settings_morning_summary">Une fois par jour, une notification dit ce qui vous attend et ouvre «\u00A0Me mettre à jour\u00A0». Le téléphone se synchronise une fois pour ça\u00A0; les résumés sont écrits quand vous l’ouvrez.</string>
     <string name="settings_morning_time">Heure</string>
     <string name="settings_morning_set">Valider</string>
     <string name="roomlist_menu_open">Ouvrir le menu</string>
@@ -823,7 +823,7 @@
         <item quantity="many">Les %d discussions lues</item>
         <item quantity="other">Les %d discussions lues</item>
     </plurals>
-    <string name="account_how_others_see">Comment les autres vous voient</string>
+    <string name="account_how_others_see">Vu par les autres</string>
     <string name="account_how_others_see_summary">Votre nom et votre photo dans une discussion</string>
     <string name="account_section_profile">Profil</string>
     <string name="account_preview_show">Afficher l’aperçu</string>
@@ -840,7 +840,7 @@
     <string name="peek_caption">Aperçu, sans marquer lu</string>
     <string name="peek_you">Vous</string>
     <string name="peek_marked_unread">marquée non lue</string>
-    <string name="details_leave_title">Quitter cette discussion ?</string>
+    <string name="details_leave_title">Quitter cette discussion\u00A0?</string>
     <string name="text_copied">Texte copié</string>
     <string name="blocked_done">Bloqué. Vous ne verrez plus ses messages.</string>
     <string name="message_pinned">Épinglé</string>
@@ -879,7 +879,7 @@
     <string name="storage_part_media">Médias</string>
     <string name="storage_part_media_summary">Photos, vidéos et fichiers déjà ouverts</string>
     <string name="storage_part_keys">Clés de chiffrement</string>
-    <string name="storage_part_keys_summary">Jamais effacées : elles déverrouillent vos messages</string>
+    <string name="storage_part_keys_summary">Jamais effacées\u00A0: elles déverrouillent vos messages</string>
     <string name="storage_part_search">Index de recherche</string>
     <string name="storage_part_search_summary">Permet de chercher dans les salons chiffrés sur le téléphone</string>
     <string name="storage_part_ai">IA</string>
@@ -891,7 +891,7 @@
     <string name="storage_part_other">Autres</string>
     <string name="storage_part_other_summary">Réglages, brouillons, favoris et le reste</string>
     <string name="storage_clear">Vider le cache</string>
-    <string name="storage_clear_question">Vider le cache ?</string>
+    <string name="storage_clear_question">Vider le cache\u00A0?</string>
     <string name="storage_clear_body">Les messages en cache, les médias et les fichiers temporaires sont supprimés puis retéléchargés au besoin. Vos clés, réglages et messages enregistrés restent, et la session reste ouverte.</string>
     <string name="storage_clear_confirm">Vider</string>
     <string name="storage_clearing">Vidage du cache…</string>

@@ -1,12 +1,14 @@
 package org.phalanx.android.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -21,15 +23,34 @@ private const val MAX_STAGGERED = 12
 private val EntranceRise = 24.dp
 private const val ENTRANCE_SCALE = 0.96f
 
-/** True for a list's first moments on screen: the rows composed then get [listEntrance]'s cascade. */
+/**
+ * True for a list's first moments on screen: the rows composed then get [listEntrance]'s cascade.
+ * Saved with the screen, so the cascade greets an arrival once: coming back to the list from what
+ * it opened, or previewing it under a back gesture, finds the rows already in place.
+ */
 @Composable
 internal fun rememberIntro(): Boolean {
-    var intro by remember { mutableStateOf(true) }
+    var intro by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         delay(INTRO_MILLIS)
         intro = false
     }
     return intro
+}
+
+/**
+ * A list's own item animation on the theme's motion: a row fades in, slides to its new place and
+ * fades out on the curves the rest of the app moves on, and reduced motion shortens it too. Called
+ * bare, `animateItem()` brings springs of its own that follow neither.
+ */
+@Composable
+internal fun LazyItemScope.itemMotion(): Modifier {
+    val motion = MaterialTheme.motionScheme
+    return Modifier.animateItem(
+        fadeInSpec = motion.defaultEffectsSpec(),
+        placementSpec = motion.defaultSpatialSpec(),
+        fadeOutSpec = motion.fastEffectsSpec()
+    )
 }
 
 /**

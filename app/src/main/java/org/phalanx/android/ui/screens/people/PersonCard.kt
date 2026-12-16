@@ -54,38 +54,42 @@ internal fun PersonCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 16.dp)
-        ) {
-            MatrixAvatar(
-                name = person.name,
-                media = person.chats.firstNotNullOfOrNull { it.avatar },
-                size = 52.dp
-            )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(person.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    person.chats.forEach { chat -> NetworkTag(chat) { onOpenRoom(chat.id) } }
+        // The tags are buttons, each with its own touch height: on a row of their own under the name,
+        // they don't push it away from the face.
+        Column(Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(end = 4.dp)
+            ) {
+                MatrixAvatar(
+                    name = person.name,
+                    media = person.chats.firstNotNullOfOrNull { it.avatar },
+                    size = 52.dp
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(person.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    latest.lastActivityMillis?.let { millis ->
+                        Text(
+                            text = stringResource(
+                                R.string.people_latest,
+                                stringResource(sourceOf(latest).label),
+                                formatActivity(LocalContext.current, millis)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                latest.lastActivityMillis?.let { millis ->
-                    Text(
-                        text = stringResource(
-                            R.string.people_latest,
-                            stringResource(sourceOf(latest).label),
-                            formatActivity(LocalContext.current, millis)
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                IconButton(onClick = { onUnlink(person) }) {
+                    Icon(Symbols.Close, contentDescription = stringResource(R.string.people_unlink))
                 }
             }
-            IconButton(onClick = { onUnlink(person) }) {
-                Icon(Symbols.Close, contentDescription = stringResource(R.string.people_unlink))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 4.dp, end = 16.dp)
+            ) {
+                person.chats.forEach { chat -> NetworkTag(chat) { onOpenRoom(chat.id) } }
             }
         }
     }

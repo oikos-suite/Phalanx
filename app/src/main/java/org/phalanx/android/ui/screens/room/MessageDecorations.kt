@@ -1,6 +1,5 @@
 package org.phalanx.android.ui.screens.room
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -138,13 +142,15 @@ internal fun ReactionRow(
     ) {
         reactions.forEach { reaction ->
             val description = stringResource(R.string.timeline_reaction_toggle, reactionName(reaction), reaction.count)
-            // Ringed in the background colour, so a chip overlapping the bubble's edge stays distinct from it.
+            // A gap is cleared around the chip out of the bubble it overlaps, so the two stay distinct
+            // and the chat's own ground shows between them, whatever its wash or theme.
             Surface(
                 shape = CircleShape,
                 color = if (reaction.byMe) colors.secondaryContainer else colors.surfaceContainerHighest,
                 contentColor = if (reaction.byMe) colors.onSecondaryContainer else colors.onSurface,
-                border = BorderStroke(2.dp, colors.background),
                 modifier = Modifier
+                    .cutOut()
+                    .padding(ReactionGap)
                     .clip(CircleShape)
                     .combinedClickable(
                         onClickLabel = description,
@@ -162,7 +168,7 @@ internal fun ReactionRow(
                     )
                     .semantics { contentDescription = description }
             ) {
-                Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Box(Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
                     ReactionKey(
                         reaction = reaction,
                         imageSize = 20.dp,
@@ -174,6 +180,20 @@ internal fun ReactionRow(
         }
     }
 }
+
+private val ReactionGap = 2.dp
+
+/** Clears a pill of this size out of what its [cutOutLayer] has drawn so far. */
+private fun Modifier.cutOut(): Modifier = drawBehind {
+    drawRoundRect(Color.Black, cornerRadius = CornerRadius(size.height / 2), blendMode = BlendMode.Clear)
+}
+
+/**
+ * Draws the content in a layer of its own, the one a [ReactionRow] in it cuts its gaps out of:
+ * without it they would be cleared out of the whole screen.
+ */
+internal fun Modifier.cutOutLayer(): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
 /** Draws the content [overlap] higher than laid out and takes that much less room, so it sits over what is above. */
 internal fun Modifier.overlapAbove(overlap: Dp): Modifier = layout { measurable, constraints ->

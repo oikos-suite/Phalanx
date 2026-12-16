@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -134,7 +135,7 @@ internal fun NeedCard(
     }
 }
 
-/** The main way forward filled, "done" outlined, and the reminder a tap away beside them. */
+/** The main way forward filled, "done" outlined, and the reminder a tonal button at the row's end. */
 @Composable
 private fun IdleActions(kind: NeedKind, onReply: () -> Unit, onRemind: () -> Unit, onDone: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -153,8 +154,13 @@ private fun IdleActions(kind: NeedKind, onReply: () -> Unit, onRemind: () -> Uni
         }
         Spacer(Modifier.weight(1f))
         if (kind == NeedKind.Waiting) {
-            IconButton(onClick = onRemind) {
-                Icon(Symbols.AlarmOn, contentDescription = stringResource(R.string.remind_title))
+            // A button like its neighbours, at their height and on the card's edge, not a bare glyph.
+            FilledTonalIconButton(onClick = onRemind, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Symbols.AlarmOn,
+                    contentDescription = stringResource(R.string.remind_title),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

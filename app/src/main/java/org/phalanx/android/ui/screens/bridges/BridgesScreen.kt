@@ -109,7 +109,7 @@ internal fun BridgesLayout(
                     stringResource(if (failed) R.string.bridges_connect_failed else R.string.bridges_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                 )
             }
             itemsIndexed(list, key = { _, status -> status.network.name }) { index, status ->
@@ -153,10 +153,10 @@ private fun BridgeRow(
                 else -> R.string.bridges_available
             }
         ),
-        // Connected reads in the tertiary colour, signed out in the error one, the rest quietly.
+        // Connected reads in the accent, signed out in the error colour, the rest quietly.
         supportingColor = when {
             loggedOut -> colors.error
-            connected -> colors.tertiary
+            connected -> colors.primary
             else -> colors.onSurfaceVariant
         },
         shape = shape,

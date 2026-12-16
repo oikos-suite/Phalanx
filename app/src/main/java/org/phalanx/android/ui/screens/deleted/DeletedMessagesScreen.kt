@@ -23,10 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
@@ -36,6 +32,8 @@ import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.ShortDates
+import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.screenGround
@@ -65,7 +63,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                     if (deleted.isNotEmpty()) {
                         PressOutlinedButton(
                             onClick = { confirming = true },
-                            modifier = Modifier.padding(end = 8.dp).height(40.dp)
+                            modifier = Modifier.padding(end = 12.dp).height(40.dp)
                         ) { Text(stringResource(R.string.deleted_clear)) }
                     }
                 },
@@ -154,12 +152,11 @@ private fun headlineOf(message: DeletedMessage): String {
 
 @Composable
 private fun timesOf(message: DeletedMessage): String {
-    val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-    fun format(millis: Long) = formatter.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
+    val locale = dateLocale()
     return stringResource(
         if (message.wasEdited) R.string.deleted_times_edited else R.string.deleted_times,
-        format(message.sentAtMillis),
-        format(message.deletedAtMillis)
+        ShortDates.dateTime(message.sentAtMillis, locale),
+        ShortDates.following(message.sentAtMillis, message.deletedAtMillis, locale)
     )
 }
 

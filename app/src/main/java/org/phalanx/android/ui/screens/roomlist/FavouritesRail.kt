@@ -2,8 +2,6 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +40,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.edgeFade
+import org.phalanx.android.ui.components.itemMotion
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.faceShape
@@ -71,7 +78,7 @@ internal fun FavouritesRail(
                 room,
                 onClick = { onOpenRoom(room.id) },
                 onLongClick = { onLongClick(room) },
-                modifier = Modifier.animateItem().listEntrance(index, intro)
+                modifier = itemMotion().listEntrance(index, intro)
             )
         }
     }
@@ -102,22 +109,14 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
             .padding(vertical = 4.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .graphicsLayer { alpha = ring }
-                    .background(colors.primary, shape)
-            )
+            Box(Modifier.matchParentSize().ringBand(shape, colors.primary) { ring })
             MatrixAvatar(
                 name = room.name,
                 media = room.avatar,
                 size = FaceSize,
                 shape = shape,
                 textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier
-                    .padding(RingWidth)
-                    .border(RingGap, colors.surface, shape)
-                    .padding(RingGap)
+                modifier = Modifier.padding(RingWidth + RingGap)
             )
         }
         Text(
@@ -132,6 +131,26 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
         )
     }
 }
+
+/**
+ * The unread ring: the face's own shape with a smaller copy of itself cut out of its middle. The
+ * gap between the band and the face is the screen's ground, so neither a ring nor its absence
+ * leaves an outline on the header's glow.
+ */
+private fun Modifier.ringBand(shape: Shape, color: Color, alpha: () -> Float): Modifier =
+    graphicsLayer {
+        this.alpha = alpha()
+        compositingStrategy = CompositingStrategy.Offscreen
+    }.drawWithCache {
+        val band = RingWidth.toPx()
+        val hole = Size(size.width - band * 2, size.height - band * 2)
+        val outer = shape.createOutline(size, layoutDirection, this)
+        val inner = shape.createOutline(hole, layoutDirection, this)
+        onDrawBehind {
+            drawOutline(outer, color)
+            translate(band, band) { drawOutline(inner, Color.Black, blendMode = BlendMode.Clear) }
+        }
+    }
 
 private val FaceSize = 50.dp
 private val FaceWidth = 66.dp

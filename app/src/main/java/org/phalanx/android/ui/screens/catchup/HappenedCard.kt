@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -159,7 +160,8 @@ private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit,
                 }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // A text button's label sits 12 dp inside it: pulled back, it lines up with the points above.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.offset(x = TextButtonInset)) {
             PressTextButton(onClick = onOpen) { Text(stringResource(R.string.catch_up_open_chat)) }
             if (markedRead) {
                 Text(
@@ -179,6 +181,7 @@ private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit,
     }
 }
 
+private val TextButtonInset = (-12).dp
 private val SKELETON = listOf(0.92f, 0.64f)
 private const val POINTS_FIRST = 120L
 private const val POINTS_STEP = 90L
