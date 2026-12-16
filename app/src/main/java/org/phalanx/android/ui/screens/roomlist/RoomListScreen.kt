@@ -5,10 +5,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
@@ -36,7 +35,6 @@ import org.phalanx.android.ui.components.LiftOverlay
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.RoomListPlaceholder
 import org.phalanx.android.ui.components.screenGlow
-import org.phalanx.android.ui.components.withToggleHaptic
 import org.phalanx.android.ui.screens.search.SearchOverlay
 import org.phalanx.android.ui.theme.Symbols
 
@@ -140,32 +138,21 @@ fun RoomListScreen(
                         }
                     },
                     actions = {
-                        // Lit while focusing, so the way back out is where it was turned on.
-                        IconToggleButton(
-                            checked = focusing,
-                            onCheckedChange = withToggleHaptic(viewModel::setFocus),
-                            enabled = loaded != null,
-                            colors = IconButtonDefaults.iconToggleButtonColors(
-                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        ) {
-                            Icon(
-                                Symbols.Stacks,
-                                contentDescription = stringResource(
-                                    if (focusing) R.string.focus_mode_off else R.string.focus_mode_on
-                                )
-                            )
-                        }
-                        IconButton(onClick = { searching = true }) {
-                            Icon(Symbols.Search, contentDescription = stringResource(R.string.search_open))
-                        }
                         AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount)
                     },
                     tabs = { if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource) }
                 )
             },
-            notices = snackbar
+            notices = snackbar,
+            floatingActionButton = {
+                HomeToolbar(
+                    focusing = focusing,
+                    enabled = loaded != null,
+                    onSearch = { searching = true },
+                    onFocus = viewModel::setFocus
+                )
+            },
+            floatingActionButtonPosition = FabPosition.Center
         ) { padding ->
             // Keyed on the kind of state, so the skeleton fades into the list once, not on every update.
             val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()

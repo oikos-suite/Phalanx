@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -17,6 +18,7 @@ import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.roomlist.AccountButton
 import org.phalanx.android.ui.screens.roomlist.FocusActions
+import org.phalanx.android.ui.screens.roomlist.HomeToolbar
 import org.phalanx.android.ui.screens.roomlist.NetworkTabs
 import org.phalanx.android.ui.screens.roomlist.RoomList
 import org.phalanx.android.ui.screens.roomlist.RoomListTopBar
@@ -67,14 +69,14 @@ internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null) {
                 scrollBehavior = scrollBehavior,
                 navigationIcon = { IconButton(onClick = {}) { Icon(Symbols.Menu, contentDescription = null) } },
                 actions = {
-                    IconButton(onClick = {}) { Icon(Symbols.Stacks, contentDescription = null) }
-                    IconButton(onClick = {}) { Icon(Symbols.Search, contentDescription = null) }
                     AccountButton("K", null) {}
                 },
                 tabs = { NetworkTabs(state.sources, state.source) {} },
                 status = {}
             )
-        }
+        },
+        floatingActionButton = { HomeToolbar(focusing = focus != null, enabled = true, onSearch = {}, onFocus = {}) },
+        floatingActionButtonPosition = FabPosition.Center
     ) { padding ->
         RoomList(
             state = state,

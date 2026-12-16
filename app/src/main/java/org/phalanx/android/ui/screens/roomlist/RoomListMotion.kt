@@ -8,7 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,18 +24,19 @@ import kotlin.math.hypot
 import org.phalanx.android.ui.components.pressShrink
 
 private const val PRESSED_SCALE = 0.97f
-private val SearchFromEnd = 76.dp
-private val SearchFromTop = 36.dp
+
+// The middle of the floating toolbar, over the navigation bar.
+private val SearchFromBottom = 48.dp
 
 /**
- * Opens the search as a circle growing out of the search button until it covers the screen, and
- * closes it back into the button, so it reads as the button unfolding rather than a new page.
+ * Opens the search as a circle growing out of the toolbar's search pill until it covers the screen, and
+ * closes it back into the pill, so it reads as the pill unfolding rather than a new page.
  */
 @Composable
 internal fun SearchReveal(visible: Boolean, content: @Composable () -> Unit) {
     val motion = MaterialTheme.motionScheme
     val density = LocalDensity.current
-    val top = WindowInsets.statusBars.getTop(density)
+    val bottom = WindowInsets.navigationBars.getBottom(density)
     AnimatedVisibility(visible = visible, enter = EnterTransition.None, exit = ExitTransition.None) {
         val open by transition.animateFloat(
             transitionSpec = {
@@ -44,7 +45,7 @@ internal fun SearchReveal(visible: Boolean, content: @Composable () -> Unit) {
         ) { if (it == EnterExitState.Visible) 1f else 0f }
         Box(
             Modifier.drawWithContent {
-                val center = Offset(size.width - SearchFromEnd.toPx(), top + SearchFromTop.toPx())
+                val center = Offset(size.width / 2, size.height - bottom - SearchFromBottom.toPx())
                 val reach = hypot(size.width, size.height)
                 val circle = Path().apply { addOval(Rect(center, reach * open.coerceIn(0f, 1f))) }
                 clipPath(circle) { this@drawWithContent.drawContent() }

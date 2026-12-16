@@ -92,10 +92,11 @@ private fun RoomListBody(
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
     val intro = rememberIntro()
     LazyColumn(
+        // The last chat scrolls clear of the floating toolbar.
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             top = padding.calculateTopPadding() + 4.dp,
-            bottom = padding.calculateBottomPadding() + 16.dp
+            bottom = padding.calculateBottomPadding() + HomeToolbarClearance + 8.dp
         ),
     ) {
         if (catchUp != null && state.filter != RoomFilter.Archived) {
