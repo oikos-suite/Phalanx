@@ -47,26 +47,21 @@ internal fun QuickButtons(
     onPinned: () -> Unit,
     onTranslate: (Boolean) -> Unit
 ) {
+    // The group's content isn't composable: its icons are read here.
+    val favourite = if (room.isFavourite) Symbols.Star else Symbols.StarOutline
+    val unread = if (room.hasUnread) Symbols.MarkChatUnread else Symbols.MarkChatRead
+    val pinned = Symbols.PushPin
+    val translate = Symbols.Translate
     ButtonGroup(
         overflowIndicator = { menu -> ButtonGroupDefaults.OverflowIndicator(menu) },
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        quickToggle(
-            if (room.isFavourite) Symbols.Star else Symbols.StarOutline,
-            R.string.details_favourite,
-            room.isFavourite,
-            onFavourite
-        )
-        quickToggle(
-            if (room.hasUnread) Symbols.MarkChatUnread else Symbols.MarkChatRead,
-            R.string.details_unread,
-            room.hasUnread,
-            onUnread
-        )
-        quickAction(Symbols.PushPin, R.string.details_pinned_tile, onPinned)
+        quickToggle(favourite, R.string.details_favourite, room.isFavourite, onFavourite)
+        quickToggle(unread, R.string.details_unread, room.hasUnread, onUnread)
+        quickAction(pinned, R.string.details_pinned_tile, onPinned)
         // Null when no language pair is downloaded: there is nothing to translate with yet.
-        translating?.let { on -> quickToggle(Symbols.Translate, R.string.action_translate, on, onTranslate) }
+        translating?.let { on -> quickToggle(translate, R.string.action_translate, on, onTranslate) }
     }
 }
 
