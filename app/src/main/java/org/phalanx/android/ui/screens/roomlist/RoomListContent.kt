@@ -21,6 +21,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
+import org.phalanx.android.ui.components.footBlur
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
@@ -92,10 +93,11 @@ private fun RoomListBody(
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
     val intro = rememberIntro()
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        // The chats melt away behind the floating toolbar, and the last one scrolls clear of it.
+        modifier = Modifier.fillMaxSize().footBlur(padding.calculateBottomPadding() + HomeToolbarClearance),
         contentPadding = PaddingValues(
             top = padding.calculateTopPadding() + 4.dp,
-            bottom = padding.calculateBottomPadding() + 16.dp
+            bottom = padding.calculateBottomPadding() + HomeToolbarClearance + 8.dp
         ),
     ) {
         if (catchUp != null && state.filter != RoomFilter.Archived) {
