@@ -39,7 +39,10 @@ fun versionCodeOf(version: String): Int {
 
 android {
     namespace = "org.phalanx.android"
-    compileSdk = 37
+    // Compose 1.13 (the November BOM) is built against 37.1.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     // Pinned rather than left to AGP's default, so CI can install this exact NDK before Gradle
     // runs (.github/scripts/install-ndk.sh reads it from here).
