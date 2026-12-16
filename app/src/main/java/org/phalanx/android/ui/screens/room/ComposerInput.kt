@@ -48,7 +48,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -232,7 +231,7 @@ private fun SendButton(
                     Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 4.dp),
                     Alignment.Center
                 ) {
-                    Text(parts.toString(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Text(parts.toString(), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }

@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.core.ai.KnownModel
 import org.phalanx.android.core.ai.ModelTransfer
-import org.phalanx.android.ui.components.GradientBar
+import org.phalanx.android.ui.components.FillBar
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SegmentedRow
@@ -156,7 +156,7 @@ internal fun TransferStatus(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 val progress by animateFloatAsState(transfer.progress, MaterialTheme.motionScheme.slowSpatialSpec())
-                GradientBar(progress, 6.dp, track = MaterialTheme.colorScheme.surfaceContainerHighest)
+                FillBar(progress, 6.dp, track = MaterialTheme.colorScheme.surfaceContainerHighest)
                 PressTextButton(
                     onClick = onCancel,
                     shapes = ButtonDefaults.shapes(),

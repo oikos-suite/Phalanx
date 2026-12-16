@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.theme.MediumShape
 
 /** One of the everyday choices at the top of a message's menu: a round icon over a short word. */
 @Immutable
@@ -54,7 +54,7 @@ internal fun MessageQuickBar(actions: List<QuickAction>, modifier: Modifier = Mo
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MediumShape)
                     .clickable(role = Role.Button, onClick = action.onClick)
                     .semantics(mergeDescendants = true) { contentDescription = description }
                     .padding(vertical = 8.dp)

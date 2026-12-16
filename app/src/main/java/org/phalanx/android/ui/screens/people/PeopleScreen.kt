@@ -17,9 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +28,7 @@ import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.screenGround
 
 /**
@@ -142,13 +140,7 @@ private fun reasonText(reason: LinkReason) =
 
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() }
-    )
+    SectionLabel(text, modifier)
 }
 
 @Composable

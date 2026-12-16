@@ -15,11 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
@@ -143,12 +143,10 @@ private fun RoomListBody(
         }
         if (focusing && deck.isNotEmpty() && listed.isNotEmpty()) {
             item(key = CALM_KEY, contentType = CALM_KEY) {
-                Text(
-                    text = stringResource(R.string.focus_calm),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                SectionLabel(
+                    stringResource(R.string.focus_calm),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp).animateItem(
+                    modifier = Modifier.padding(horizontal = 4.dp).animateItem(
                         fadeInSpec = motion.defaultEffectsSpec(),
                         placementSpec = motion.defaultSpatialSpec(),
                         fadeOutSpec = motion.defaultEffectsSpec()

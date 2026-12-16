@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import org.phalanx.android.R
@@ -54,7 +53,7 @@ internal fun ThemePreview(textSize: TextSize, modifier: Modifier = Modifier) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InitialAvatar(name = chat, size = 32.dp, textStyle = MaterialTheme.typography.labelLarge)
-                Text(chat, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text(chat, style = MaterialTheme.typography.labelLarge)
             }
             Bubble(stringResource(R.string.settings_preview_incoming), style, tone = null)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,6 +39,7 @@ import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.stagger
@@ -214,13 +214,7 @@ private fun needKey(need: Need) = "${need.card.room.id} ${need.kind}"
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
-    )
+    SectionLabel(text)
 }
 
 @Composable

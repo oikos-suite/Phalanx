@@ -12,24 +12,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.phalanx.android.data.model.TextSize
+import org.phalanx.android.ui.components.SectionLabel
 
 /** A section's name over its settings, in the primary colour. */
 @Composable
 internal fun SettingsLabel(@StringRes text: Int) {
-    Text(
-        text = stringResource(text),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp).semantics { heading() }
-    )
+    SectionLabel(stringResource(text))
 }
 
 /** The message text size on a slider of three stops, each named under its place on the track. */

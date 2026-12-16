@@ -2,11 +2,6 @@ package org.phalanx.android.ui.screens.lock
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +31,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.screenGlow
-import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -104,36 +97,16 @@ internal fun LockLayout(
     }
 }
 
-/** The lock on a cookie that breathes: it swells and turns a little, then settles. */
+/** The lock on a cookie, still: nothing moves while the screen waits for the code. */
 @Composable
 private fun LockMark() {
-    val breath = if (LocalReducedMotion.current) {
-        0f
-    } else {
-        val value by rememberInfiniteTransition(label = "lock").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(BREATH_MILLIS), RepeatMode.Reverse),
-            label = "breath"
-        )
-        value
-    }
     Surface(
         shape = MaterialShapes.Cookie9Sided.toShape(),
         color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.graphicsLayer {
-            scaleX = 1f + GROW * breath
-            scaleY = 1f + GROW * breath
-            rotationZ = TURN * breath
-        }
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
         Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
             Icon(Symbols.Lock, contentDescription = null, modifier = Modifier.size(38.dp))
         }
     }
 }
-
-private const val BREATH_MILLIS = 2000
-private const val GROW = 0.06f
-private const val TURN = 10f

@@ -40,7 +40,7 @@ internal fun RowPreview(room: RoomSummary, draft: String?, unread: Boolean) {
                     else -> preview
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (unread) FontWeight.SemiBold else null,
+                fontWeight = if (unread) FontWeight.Medium else null,
                 color = if (unread) colors.onSurface else colors.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

@@ -9,17 +9,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 
 /**
- * A thin rounded bar filling to [progress], from the primary into the tertiary colour, on [track].
- * [alpha] lets a caller make the fill breathe while work is under way.
+ * A thin rounded bar filling to [progress] in the accent colour, on [track]: one accent per view,
+ * so progress never brings a second colour in. [alpha] lets a caller make the fill breathe while
+ * work is under way.
  */
 @Composable
-internal fun GradientBar(
+internal fun FillBar(
     progress: Float,
     height: Dp,
     modifier: Modifier = Modifier,
@@ -40,7 +40,7 @@ internal fun GradientBar(
                 .height(height)
                 .graphicsLayer { this.alpha = alpha() }
                 .clip(CircleShape)
-                .background(Brush.horizontalGradient(listOf(colors.primary, colors.tertiary)))
+                .background(colors.primary)
         )
     }
 }

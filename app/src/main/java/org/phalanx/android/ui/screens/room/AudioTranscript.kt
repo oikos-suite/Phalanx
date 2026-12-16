@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
@@ -25,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 private const val MUTED = 0.7f
@@ -60,7 +60,7 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
             Muted(state.text.ifEmpty { stringResource(R.string.transcript_writing) }, Modifier.weight(1f))
         }
         is TranscriptState.Done -> Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = MediumShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp).widthIn(max = 260.dp)

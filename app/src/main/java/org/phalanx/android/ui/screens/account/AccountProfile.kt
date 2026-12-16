@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -33,27 +31,31 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
-import org.phalanx.android.ui.components.CopyIdChip
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressTextButton
-import org.phalanx.android.ui.components.rememberMorphShape
+import org.phalanx.android.ui.components.rememberCopyState
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.faceShape
 
 /**
- * The account's face: the photo, slowly changing shape, the name, edited where it stands, and the Matrix ID,
- * which copies itself. Tapping the photo picks a new one; the camera badge says so.
+ * The account's face, kept light: the photo, the name, edited where it stands, and the Matrix ID as
+ * plain text that copies itself. Tapping the photo picks a new one; the camera badge says so.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -62,7 +64,6 @@ internal fun ProfileHeader(
     avatar: ImageBitmap?,
     state: AccountUiState,
     onPickPhoto: () -> Unit,
-    onRemovePhoto: () -> Unit,
     onEditName: () -> Unit,
     onNameChange: (String) -> Unit,
     onSaveName: () -> Unit,
@@ -70,37 +71,37 @@ internal fun ProfileHeader(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Box(
             Modifier
-                .padding(bottom = 4.dp)
+                .padding(bottom = 8.dp)
                 .clickable(
                     enabled = !state.avatarBusy,
                     onClickLabel = stringResource(R.string.account_photo_change),
                     onClick = onPickPhoto
                 )
         ) {
-            // The face slowly changes shape, as the page's one living thing.
+            // A person's face is a cookie here as everywhere else in the app.
             InitialAvatar(
                 name = profile.label,
-                size = 112.dp,
-                shape = rememberMorphShape(),
+                size = 96.dp,
+                shape = faceShape(isDirect = true),
                 image = avatar,
-                textStyle = MaterialTheme.typography.displaySmall
+                textStyle = MaterialTheme.typography.headlineLarge
             )
             if (state.avatarBusy) LoadingIndicator(Modifier.align(Alignment.Center).size(48.dp))
             Surface(
                 shape = CircleShape,
                 color = colors.primary,
                 contentColor = colors.onPrimary,
-                border = BorderStroke(3.dp, colors.surface),
-                modifier = Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(40.dp)
+                border = BorderStroke(2.dp, colors.surface),
+                modifier = Modifier.align(Alignment.BottomEnd).size(32.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Symbols.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Symbols.PhotoCamera, contentDescription = null, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -111,18 +112,46 @@ internal fun ProfileHeader(
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        if (profile.avatarUrl != null) {
-            PressTextButton(onClick = onRemovePhoto, enabled = !state.avatarBusy) {
-                Text(stringResource(R.string.account_photo_remove))
-            }
-        }
         val draft = state.nameDraft
         if (draft == null) {
             NameButton(profile, onEditName)
         } else {
             NameEditor(draft, state.savingName, state.nameFailed, onNameChange, onSaveName, onCancelName)
         }
-        CopyIdChip(profile.userId, stringResource(R.string.account_copy_id))
+        CopyableId(profile.userId)
+    }
+}
+
+/** The Matrix ID as quiet text under the name; a tap copies it and the icon turns to a check. */
+@Composable
+private fun CopyableId(id: String) {
+    val copy = rememberCopyState()
+    val colors = MaterialTheme.colorScheme
+    val label = stringResource(R.string.account_copy_id)
+    val copiedText = stringResource(R.string.copied)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(onClickLabel = label) { copy.copy(label, id) }
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 12.dp)
+            .semantics { if (copy.copied) stateDescription = copiedText }
+    ) {
+        Text(
+            id,
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Icon(
+            if (copy.copied) Symbols.Check else Symbols.ContentCopy,
+            contentDescription = null,
+            tint = if (copy.copied) colors.primary else colors.onSurfaceVariant,
+            modifier = Modifier.size(16.dp)
+        )
     }
 }
 
@@ -147,11 +176,16 @@ private fun NameButton(profile: AccountProfile, onEdit: () -> Unit) {
         ) { name ->
             Text(
                 name,
-                style = MaterialTheme.typography.headlineMediumEmphasized,
+                style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )
         }
-        Icon(Symbols.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            Symbols.Edit,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 
@@ -174,11 +208,8 @@ private fun NameEditor(
             singleLine = true,
             enabled = !saving,
             isError = failed,
-            shape = RoundedCornerShape(28.dp),
-            textStyle = MaterialTheme.typography.titleLarge.copy(
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            ),
+            shape = CardShape,
+            textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (draft.isNotBlank()) onSave() }),
             colors = TextFieldDefaults.colors(

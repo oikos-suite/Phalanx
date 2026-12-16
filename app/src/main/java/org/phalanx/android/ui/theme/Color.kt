@@ -7,8 +7,10 @@ import androidx.compose.ui.graphics.Color
 /*
  * Fallback palette for devices without Monet dynamic colour (below API 31, or when the user turns
  * it off): the oikos schemes (oikos-suite/design, tokens/tokens.json), shared with the other apps of
- * the suite. Violet primary, teal secondary, rose tertiary, on cool violet-grey surfaces. The roles
- * oikos doesn't list (dim, bright, inverse) are derived from the same surfaces.
+ * the suite. Violet primary; a greyed violet secondary, so every tonal fill (chips, tonal buttons,
+ * slider tracks) stays in the primary's family and a view keeps one accent; rose tertiary for the
+ * rare second note; all on cool violet-grey surfaces. The roles oikos doesn't list (dim, bright,
+ * inverse) are derived from the same surfaces.
  */
 
 internal val PhalanxLightScheme = lightColorScheme(
@@ -16,10 +18,10 @@ internal val PhalanxLightScheme = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = Color(0xFFE4E0FF),
     onPrimaryContainer = Color(0xFF1B0A6B),
-    secondary = Color(0xFF00A3A3),
+    secondary = Color(0xFF5F5A78),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCFF6F6),
-    onSecondaryContainer = Color(0xFF00201F),
+    secondaryContainer = Color(0xFFE6E0FA),
+    onSecondaryContainer = Color(0xFF1C1930),
     tertiary = Color(0xFFE8577D),
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFFFD9E1),
@@ -52,12 +54,12 @@ internal val PhalanxLightScheme = lightColorScheme(
 internal val PhalanxDarkScheme = darkColorScheme(
     primary = Color(0xFFC4BFFF),
     onPrimary = Color(0xFF2A1A8F),
-    primaryContainer = Color(0xFF4034C9),
+    primaryContainer = Color(0xFF453E8C),
     onPrimaryContainer = Color(0xFFE4E0FF),
-    secondary = Color(0xFF66D9D9),
-    onSecondary = Color(0xFF003736),
-    secondaryContainer = Color(0xFF00504E),
-    onSecondaryContainer = Color(0xFFCFF6F6),
+    secondary = Color(0xFFC9C3E0),
+    onSecondary = Color(0xFF312D45),
+    secondaryContainer = Color(0xFF403C55),
+    onSecondaryContainer = Color(0xFFE6E0FA),
     tertiary = Color(0xFFFFB1C3),
     onTertiary = Color(0xFF61001F),
     tertiaryContainer = Color(0xFF8A2F4C),

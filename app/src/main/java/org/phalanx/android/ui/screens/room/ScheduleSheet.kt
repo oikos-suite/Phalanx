@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +47,7 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.CheckSwitch
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -126,7 +126,7 @@ private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick:
     )
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = MediumShape,
         color = container,
         contentColor = ink,
         border = BorderStroke(1.dp, edge),

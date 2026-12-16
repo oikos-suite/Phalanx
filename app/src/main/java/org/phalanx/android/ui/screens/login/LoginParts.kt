@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
@@ -39,8 +38,9 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.riseIn
+import org.phalanx.android.ui.theme.MediumShape
 
-private val FieldShape = RoundedCornerShape(16.dp)
+private val FieldShape = MediumShape
 
 /**
  * A 56dp filled field with rounded corners and no underline, its [icon] at the start; focused, it

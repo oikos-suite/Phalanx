@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -44,6 +43,7 @@ import org.phalanx.android.core.media.decodeImageFile
 import org.phalanx.android.core.media.withEdits
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.TileShape
 
 // Editing a scaled copy keeps every stroke instant; the full picture is edited once, on Done.
 private const val PREVIEW_SIDE = 1280
@@ -110,7 +110,7 @@ private fun EditorContent(source: android.graphics.Bitmap, onDone: (ImageEdits) 
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(TileShape)
                 .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {

@@ -72,6 +72,9 @@
     <string name="account_devices">Appareils</string>
     <string name="account_devices_summary">Voir et déconnecter vos autres sessions</string>
     <string name="account_sign_out">Se déconnecter</string>
+    <string name="account_section_leave">Quitter</string>
+    <string name="account_sign_out_summary">Ce téléphone oublie votre compte</string>
+    <string name="account_deactivate_summary">Ferme le compte pour de bon, partout</string>
     <string name="account_sign_out_title">Se déconnecter ?</string>
     <string name="account_sign_out_body">Cet appareil oubliera votre compte et ses messages. Les messages chiffrés ne pourront être relus qu’avec votre clé de récupération ou un autre appareil connecté.</string>
 
@@ -392,7 +395,6 @@
     <string name="room_action_leave">Quitter</string>
     <string name="leave_title">Quitter %1$s ?</string>
     <string name="leave_body">Vous ne recevrez plus ses messages. Si la conversation est sur invitation, il vous faudra une nouvelle invitation pour revenir.</string>
-    <string name="roomlist_favourite">Favori</string>
     <string name="roomlist_muted">En sourdine</string>
     <string name="roomlist_marked_unread">Marqué comme non lu</string>
     <string name="details_encrypted">Chiffré de bout en bout</string>
@@ -488,7 +490,7 @@
     <string name="settings_appearance_summary">Thème, couleurs, animations</string>
     <string name="settings_conversations_summary">Taille du texte, envoi, mise en forme</string>
     <string name="settings_media_summary">Téléchargements et qualité des photos</string>
-    <string name="settings_privacy_summary">Accusés de lecture, saisie, utilisateurs bloqués</string>
+    <string name="settings_privacy_summary">Accusés de lecture, saisie, blocages</string>
     <string name="settings_about_summary">Version</string>
     <string name="security_recovery">Récupération</string>
     <string name="security_devices">Appareils</string>
@@ -541,7 +543,7 @@
     <string name="notification_reply_hint">Message</string>
     <string name="notification_self">Vous</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_summary">Distributeur et passerelle de notifications</string>
+    <string name="settings_notifications_summary">Comment les notifications arrivent</string>
     <string name="push_on">Les notifications sont activées</string>
     <string name="push_on_summary">Distribuées par %1$s.</string>
     <string name="push_setting_up">Configuration des notifications…</string>
@@ -822,6 +824,10 @@
         <item quantity="other">Les %d discussions lues</item>
     </plurals>
     <string name="account_how_others_see">Comment les autres vous voient</string>
+    <string name="account_how_others_see_summary">Votre nom et votre photo dans une discussion</string>
+    <string name="account_section_profile">Profil</string>
+    <string name="account_preview_show">Afficher l’aperçu</string>
+    <string name="account_preview_hide">Masquer l’aperçu</string>
     <string name="account_preview_bubble">Votre nom et votre photo, tels qu’une discussion les montre.</string>
     <string name="account_copy_id">Copier votre identifiant Matrix</string>
     <string name="account_edit_name">Modifier votre nom affiché</string>

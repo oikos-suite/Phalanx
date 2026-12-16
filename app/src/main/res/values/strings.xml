@@ -72,6 +72,9 @@
     <string name="account_devices">Devices</string>
     <string name="account_devices_summary">See and sign out your other sessions</string>
     <string name="account_sign_out">Sign out</string>
+    <string name="account_section_leave">Leave</string>
+    <string name="account_sign_out_summary">This phone forgets your account</string>
+    <string name="account_deactivate_summary">Closes the account for good, everywhere</string>
     <string name="account_sign_out_title">Sign out?</string>
     <string name="account_sign_out_body">This device will forget your account and its messages. Encrypted messages can only be read again with your recovery key or another signed-in device.</string>
 
@@ -389,7 +392,6 @@
     <string name="room_action_leave">Leave</string>
     <string name="leave_title">Leave %1$s?</string>
     <string name="leave_body">You’ll stop receiving its messages. If the conversation is invite-only, you’ll need a new invite to come back.</string>
-    <string name="roomlist_favourite">Favorite</string>
     <string name="roomlist_muted">Muted</string>
     <string name="roomlist_marked_unread">Marked as unread</string>
     <string name="details_encrypted">End-to-end encrypted</string>
@@ -537,7 +539,7 @@
     <string name="notification_reply_hint">Message</string>
     <string name="notification_self">You</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_summary">Push distributor and gateway</string>
+    <string name="settings_notifications_summary">How notifications reach you</string>
     <string name="push_on">Notifications are on</string>
     <string name="push_on_summary">Delivered through %1$s.</string>
     <string name="push_setting_up">Setting up notifications…</string>
@@ -825,6 +827,10 @@
         <item quantity="other">All %d chats read</item>
     </plurals>
     <string name="account_how_others_see">How others see you</string>
+    <string name="account_how_others_see_summary">Your name and photo in a chat</string>
+    <string name="account_section_profile">Profile</string>
+    <string name="account_preview_show">Show preview</string>
+    <string name="account_preview_hide">Hide preview</string>
     <string name="account_preview_bubble">Your name and photo, as a chat shows them.</string>
     <string name="account_copy_id">Copy your Matrix ID</string>
     <string name="account_edit_name">Edit your display name</string>

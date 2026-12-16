@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,8 +38,8 @@ internal fun countText(unread: Int): String = if (unread > MAX_COUNT) "$MAX_COUN
 internal fun rememberTabShares(sources: List<SourceCount>, track: Dp): List<Float>? {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val name = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-    val number = MaterialTheme.typography.labelSmall.tabular().copy(fontWeight = FontWeight.Bold)
+    val name = MaterialTheme.typography.labelLarge
+    val number = MaterialTheme.typography.labelSmall.tabular()
     val labels = sources.map { stringResource(tabLabel(it.source)) }
     return remember(labels, sources, name, number, density, track) {
         val widths = sources.mapIndexed { index, count ->

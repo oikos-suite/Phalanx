@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,7 +33,6 @@ import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
-import org.phalanx.android.ui.components.breathing
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.CardShape
@@ -101,7 +99,7 @@ internal fun SecuritySettings(
 }
 
 /**
- * Calm on the primary container, its shield breathing, when verified; otherwise on the error container,
+ * Calm on the primary container, its shield still, when verified; otherwise on the error container,
  * saying why it matters and offering both ways to fix it.
  */
 @Composable
@@ -120,7 +118,7 @@ private fun StatusCard(status: SecurityStatus?, onVerify: () -> Unit, onEnterKey
                     shape = AvatarShape,
                     color = if (verified) colors.primary else colors.error,
                     contentColor = if (verified) colors.onPrimary else colors.onError,
-                    modifier = Modifier.size(52.dp).then(if (verified) Modifier.breathing() else Modifier)
+                    modifier = Modifier.size(52.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -135,8 +133,7 @@ private fun StatusCard(status: SecurityStatus?, onVerify: () -> Unit, onEnterKey
                         text = stringResource(
                             if (verified) R.string.security_verified else R.string.security_unverified
                         ),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleMedium
                     )
                     Text(
                         text = stringResource(

@@ -41,7 +41,6 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.icon
 import org.phalanx.android.ui.navigation.sharedFace
-import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.tabular
 
@@ -102,7 +101,7 @@ internal fun RoomRow(
                     Text(
                         text = room.name,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (unread) FontWeight.Bold else FontWeight.SemiBold,
+                        fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -117,7 +116,6 @@ internal fun RoomRow(
                     Text(
                         text = remember(millis) { formatActivity(context, millis) },
                         style = MaterialTheme.typography.labelMedium.tabular(),
-                        fontWeight = if (unread) FontWeight.Bold else null,
                         color = if (unread) colors.primary else colors.onSurfaceVariant
                     )
                 }
@@ -143,7 +141,7 @@ internal fun RoomRow(
     }
 }
 
-/** Small marks after the name: muted or mentions only, then favourite. */
+/** A small mark after the name when the chat is muted or mentions only; favourites show on the rail. */
 @Composable
 private fun NameMarks(room: RoomSummary) {
     if (room.isQuiet) {
@@ -153,14 +151,6 @@ private fun NameMarks(room: RoomSummary) {
                 if (room.isMuted) R.string.roomlist_muted else R.string.roomlist_mentions_only
             ),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp)
-        )
-    }
-    if (room.isFavourite) {
-        Icon(
-            Symbols.Star,
-            contentDescription = stringResource(R.string.roomlist_favourite),
-            tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(16.dp)
         )
     }

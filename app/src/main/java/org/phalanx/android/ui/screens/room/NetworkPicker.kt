@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -41,6 +40,8 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.screens.roomlist.label
+import org.phalanx.android.ui.theme.MediumShape
+import org.phalanx.android.ui.theme.SmallShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -68,7 +69,7 @@ internal fun NetworkPicker(
         Surface(
             onClick = { open = true },
             enabled = replyingIn == null,
-            shape = RoundedCornerShape(16.dp),
+            shape = MediumShape,
             color = colors.surface,
             border = BorderStroke(1.dp, colors.outlineVariant),
             modifier = Modifier.heightIn(min = 32.dp)
@@ -110,7 +111,7 @@ internal fun NetworkPicker(
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            shape = RoundedCornerShape(20.dp),
+            shape = MediumShape,
             containerColor = colors.surfaceContainerHigh,
             modifier = Modifier.width(284.dp)
         ) {
@@ -153,7 +154,7 @@ private fun NetworkRow(chat: RoomSummary, budget: Int?, current: Boolean, onClic
         modifier = Modifier
             .padding(horizontal = 8.dp)
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(SmallShape)
             .then(if (current) Modifier.background(colors.secondaryContainer) else Modifier)
     )
 }

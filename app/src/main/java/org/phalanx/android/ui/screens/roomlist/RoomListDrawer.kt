@@ -52,6 +52,7 @@ import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.components.withHaptic
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 
@@ -128,7 +129,7 @@ internal fun RoomListDrawer(
 private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick: () -> Unit, modifier: Modifier) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
+        shape = CardShape,
         color = Color.Transparent,
         modifier = modifier.padding(top = 16.dp, bottom = 12.dp)
     ) {
@@ -146,8 +147,7 @@ private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick
             Column(Modifier.weight(1f)) {
                 Text(
                     text = account?.label ?: stringResource(R.string.loading),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

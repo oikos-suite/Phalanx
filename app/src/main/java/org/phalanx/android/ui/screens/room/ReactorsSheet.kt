@@ -36,6 +36,7 @@ import org.phalanx.android.data.model.Member
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.tonalFilterChipColors
 import org.phalanx.android.ui.theme.ChipShape
 
 /** Every reaction to a message as a tab; each tab lists who reacted with it, in the order they did. */
@@ -70,6 +71,8 @@ internal fun ReactorsSheet(reactors: Reactors, onDismiss: () -> Unit) {
                         ReactionKey(reaction, 20.dp, LocalTextStyle.current, suffix = reaction.count.toString())
                     },
                     shape = ChipShape,
+                    colors = tonalFilterChipColors(),
+                    border = null,
                     modifier = Modifier.semantics { contentDescription = description }
                 )
             }

@@ -42,10 +42,7 @@ import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.room.TimePreset
-import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.CardShape
-import org.phalanx.android.ui.theme.PromiseTone
-import org.phalanx.android.ui.theme.QuestionTone
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 
@@ -88,8 +85,9 @@ internal fun NeedCard(
             val waiting = need.kind == NeedKind.Waiting
             Surface(
                 shape = CircleShape,
-                color = if (waiting) QuestionTone else PromiseTone,
-                contentColor = AvatarInk
+                // Waiting on the user takes the tonal accent; a promise stays a quiet step up.
+                color = if (waiting) colors.secondaryContainer else colors.surfaceContainerHighest,
+                contentColor = if (waiting) colors.onSecondaryContainer else colors.onSurfaceVariant
             ) {
                 Text(
                     stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),

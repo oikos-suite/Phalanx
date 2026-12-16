@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -37,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -47,7 +45,9 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.screens.room.summaryOf
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 
@@ -179,16 +179,10 @@ private fun LazyItemScope.rowMotion(): Modifier {
 @Composable
 private fun Title(title: Int, more: Boolean, modifier: Modifier, onMore: () -> Unit) {
     Row(
-        modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp),
+        modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f)
-        )
+        SectionLabel(stringResource(title), Modifier.weight(1f))
         if (more) PressTextButton(onClick = onMore) { Text(stringResource(R.string.details_show_all)) }
     }
 }
@@ -224,7 +218,7 @@ private fun MediaTile(hit: MessageHit, modifier: Modifier, onClick: () -> Unit) 
         else -> null
     }
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = MediumShape,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = modifier.aspectRatio(1f).clickable(onClick = onClick)
     ) {

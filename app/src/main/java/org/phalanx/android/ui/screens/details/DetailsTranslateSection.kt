@@ -18,9 +18,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.SegmentedSection
+import org.phalanx.android.ui.components.tonalFilterChipColors
 import org.phalanx.android.ui.screens.settings.SwitchGroup
 import org.phalanx.android.ui.screens.settings.SwitchSetting
 import org.phalanx.android.ui.screens.settings.labelOf
+import org.phalanx.android.ui.theme.ChipShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -58,6 +60,9 @@ internal fun DetailsTranslateSection(viewModel: RoomTranslateViewModel = hiltVie
                         selected = selected,
                         onClick = { viewModel.choose(pair) },
                         label = { Text(labelOf(pair)) },
+                        shape = ChipShape,
+                        colors = tonalFilterChipColors(),
+                        border = null,
                         leadingIcon = if (selected) {
                             {
                                 Icon(

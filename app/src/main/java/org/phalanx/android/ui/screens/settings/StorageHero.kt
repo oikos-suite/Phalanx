@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.StorageUsage
@@ -99,8 +98,7 @@ private fun CountingTotal(bytes: Long) {
     }
     Text(
         sizeText(shown.value.toLong()),
-        style = MaterialTheme.typography.displaySmall.tabular(),
-        fontWeight = FontWeight.Bold
+        style = MaterialTheme.typography.displaySmall.tabular()
     )
 }
 

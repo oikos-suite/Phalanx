@@ -47,6 +47,7 @@ import org.phalanx.android.data.model.ScheduledMessage
 import org.phalanx.android.ui.components.LocalPageGlass
 import org.phalanx.android.ui.components.glass
 import org.phalanx.android.ui.components.glassEdgeColor
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** Sits in the Scaffold's bottom bar, so it owns the keyboard and navigation-bar insets itself. */
@@ -195,7 +196,7 @@ private fun ModeBanner(mode: ComposerMode, onCancel: () -> Unit) {
         }
         // A card of its own over the chat's background, as the composer has none.
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = MediumShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)
         ) {

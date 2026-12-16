@@ -3,7 +3,6 @@ package org.phalanx.android.ui.screens.account
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.hapticToggleable
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** Signing out deletes this device's keys, so the sheet says what that costs before it happens. */
@@ -76,7 +76,7 @@ internal fun DeactivateSheet(
                 }
                 else -> null
             },
-            shape = RoundedCornerShape(16.dp),
+            shape = MediumShape,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth()

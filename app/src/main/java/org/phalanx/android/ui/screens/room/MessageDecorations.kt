@@ -43,12 +43,13 @@ import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.data.model.ReplyPreview
+import org.phalanx.android.ui.theme.SmallShape
 
 private val QuoteShape = RoundedCornerShape(18.dp)
 private const val QUOTE_ALPHA = 0.16f
 private const val QUOTE_BODY_ALPHA = 0.9f
 private val QuoteThumbnailSize = 40.dp
-private val QuoteThumbnailShape = RoundedCornerShape(10.dp)
+private val QuoteThumbnailShape = SmallShape
 private const val QUOTE_THUMBNAIL_PX = 160
 
 /** The quoted message at the top of a reply, or of the composer while replying. */

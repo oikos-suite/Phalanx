@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -38,9 +37,11 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.Device
 import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
@@ -111,13 +112,7 @@ private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: 
         }
         if (others.isNotEmpty()) {
             item(key = "others") {
-                Text(
-                    stringResource(R.string.devices_others),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp)
-                )
+                SectionLabel(stringResource(R.string.devices_others))
             }
         }
         itemsIndexed(others, key = { _, device -> device.id }) { index, device ->

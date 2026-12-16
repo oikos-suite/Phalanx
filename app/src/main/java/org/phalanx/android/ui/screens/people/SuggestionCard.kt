@@ -1,7 +1,6 @@
 package org.phalanx.android.ui.screens.people
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
@@ -56,8 +54,7 @@ internal fun SuggestionCard(
     val lean = with(LocalDensity.current) { LEAN.toPx() }
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        color = colors.surfaceContainer,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -66,7 +63,7 @@ internal fun SuggestionCard(
             modifier = Modifier.padding(16.dp)
         ) {
             Box(contentAlignment = Alignment.TopCenter) {
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
                     Side(suggestion.first, Modifier.graphicsLayer { translationX = meet.value * lean })
                     Side(suggestion.second, Modifier.graphicsLayer { translationX = -meet.value * lean })
                 }
@@ -90,7 +87,7 @@ internal fun SuggestionCard(
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(suggestion.first.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(suggestion.first.name, style = MaterialTheme.typography.titleMedium)
                 Text(
                     reason,
                     style = MaterialTheme.typography.bodyMedium,
@@ -124,4 +121,5 @@ private fun Side(chat: RoomSummary, modifier: Modifier) {
     }
 }
 
-private val LEAN = 30.dp
+// Leans in, never over: the two names under the faces must stay whole.
+private val LEAN = 6.dp

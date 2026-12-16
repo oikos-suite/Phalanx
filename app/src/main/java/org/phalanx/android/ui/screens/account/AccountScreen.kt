@@ -4,19 +4,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,8 +25,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountPage
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.GlassScaffold
-import org.phalanx.android.ui.components.PressTextButton
-import org.phalanx.android.ui.components.PressTonalButton
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentedRow
@@ -113,13 +106,12 @@ internal fun AccountLayout(
                     avatar = avatar,
                     state = state,
                     onPickPhoto = actions.onPickPhoto,
-                    onRemovePhoto = actions.onRemovePhoto,
                     onEditName = actions.onEditName,
                     onNameChange = actions.onNameChange,
                     onSaveName = actions.onSaveName,
                     onCancelName = actions.onCancelName
                 )
-                HowOthersSeeYou(it, avatar, state.nameDraft)
+                ProfileSection(it, avatar, state, actions.onRemovePhoto)
             }
             state.details?.let { details ->
                 SegmentedSection(stringResource(R.string.account_section_device)) {
@@ -172,25 +164,29 @@ internal fun AccountLayout(
     }
 }
 
-/** Signing out on a large tonal pill, and closing the account under it, quieter, in the error colour. */
+/**
+ * Leaving, as the page's last group: signing out, then closing the account, both in the error
+ * colour as oikos puts destructive rows. Each confirms in its own sheet.
+ */
 @Composable
 private fun Leave(signingOut: Boolean, onSignOut: () -> Unit, onDeactivate: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        PressTonalButton(
-            onClick = onSignOut,
-            enabled = !signingOut,
-            modifier = Modifier.fillMaxWidth().height(56.dp)
-        ) {
-            Icon(Symbols.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.account_sign_out), modifier = Modifier.padding(start = 8.dp))
-        }
-        PressTextButton(
-            onClick = onDeactivate,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth().height(40.dp)
-        ) { Text(stringResource(R.string.account_deactivate)) }
+    val colors = MaterialTheme.colorScheme
+    SegmentedSection(stringResource(R.string.account_section_leave)) {
+        SegmentedRow(
+            headline = stringResource(R.string.account_sign_out),
+            supporting = stringResource(R.string.account_sign_out_summary),
+            shape = segmentedShape(0, 2),
+            headlineColor = colors.error,
+            leading = { IconTile(Symbols.Logout, colors.errorContainer, colors.onErrorContainer) },
+            interaction = Modifier.clickable(enabled = !signingOut, onClick = onSignOut)
+        )
+        SegmentedRow(
+            headline = stringResource(R.string.account_deactivate),
+            supporting = stringResource(R.string.account_deactivate_summary),
+            shape = segmentedShape(1, 2),
+            headlineColor = colors.error,
+            leading = { IconTile(Symbols.Block, colors.errorContainer, colors.onErrorContainer) },
+            interaction = Modifier.clickable(onClick = onDeactivate)
+        )
     }
 }

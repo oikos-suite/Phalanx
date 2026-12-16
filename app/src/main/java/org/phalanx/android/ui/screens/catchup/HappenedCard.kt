@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -139,7 +138,7 @@ private fun Skeleton() {
                 Modifier
                     .fillMaxWidth(width)
                     .height(10.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(5.dp))
+                    .background(MaterialTheme.colorScheme.outlineVariant, CircleShape)
             )
         }
     }
@@ -166,7 +165,6 @@ private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit,
                 Text(
                     stringResource(R.string.catch_up_marked_read),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )

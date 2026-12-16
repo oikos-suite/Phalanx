@@ -33,7 +33,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import org.phalanx.android.R
@@ -94,8 +93,7 @@ internal fun UnreadJump(
                 )
                 Text(
                     pluralStringResource(R.plurals.roomlist_unread, shown, shown),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelLarge
                 )
                 if (onSummarize != null) {
                     PressTonalButton(
@@ -111,7 +109,6 @@ internal fun UnreadJump(
                         Text(
                             stringResource(R.string.summary_action),
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(start = 8.dp)
                         )
                     }

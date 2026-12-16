@@ -26,6 +26,7 @@ import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.room.summaryOf
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.senderColor
@@ -42,7 +43,7 @@ internal fun PeekCard(
     container: Color = MaterialTheme.colorScheme.surfaceContainerLow
 ) {
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = CardShape,
         color = container,
         shadowElevation = Elevation.Lifted,
         modifier = Modifier.fillMaxWidth()
@@ -57,8 +58,7 @@ internal fun PeekCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         room.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

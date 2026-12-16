@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.theme.TileShape
 
 /**
  * A destructive choice that asks in place instead of in a dialog: the row's label turns into the
@@ -119,5 +119,5 @@ internal fun InlineConfirm(
 }
 
 /** The danger block's corners: a little tighter than a card, the same as a segmented group's ends. */
-internal val DangerShape = RoundedCornerShape(24.dp)
+internal val DangerShape = TileShape
 private val PlainInset = 24.dp
