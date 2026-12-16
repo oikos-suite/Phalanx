@@ -126,7 +126,7 @@ internal fun ReceiptLine(message: TimelineEntry.Message, newest: Boolean, modifi
                 text = stringResource(shown),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, end = 8.dp)
+                modifier = Modifier.padding(top = 4.dp, end = 16.dp)
             )
         }
     }

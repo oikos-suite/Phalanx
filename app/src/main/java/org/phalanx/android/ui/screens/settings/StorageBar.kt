@@ -51,13 +51,16 @@ internal fun StorageBar(usage: StorageUsage, modifier: Modifier = Modifier) {
         drawRect(track)
         val gap = BarGap.toPx()
         val reveal = sweep.value.coerceIn(0f, 1f)
+        // Parts too thin to show are left out. The gap only goes between two parts: the last one
+        // runs to the end of what is revealed, so no sliver of track is left after it.
+        val shown = widths.map { (tone, fraction) -> tone to size.width * fraction.coerceAtLeast(0f) * reveal }
+            .filter { (_, width) -> width > gap }
         var x = 0f
-        widths.forEach { (tone, fraction) ->
-            val width = size.width * fraction.coerceAtLeast(0f) * reveal
-            if (width > gap) {
-                drawRect(tone, topLeft = Offset(x, 0f), size = Size(width - gap, size.height))
-                x += width
-            }
+        shown.forEachIndexed { index, (tone, width) ->
+            val last = index == shown.lastIndex
+            val end = if (last) size.width * reveal else x + width - gap
+            drawRect(tone, topLeft = Offset(x, 0f), size = Size(end - x, size.height))
+            x += width
         }
     }
 }
