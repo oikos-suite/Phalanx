@@ -92,7 +92,9 @@ class ListScreenshots {
         val lea = rooms.first { it.id == "!lea" }
         val tom = rooms.first { it.id == "!tom" }
         val state = PeopleState(
-            suggestions = listOf(LinkSuggestion(lea, lea.copy(id = "!lea-wa", bridge = Bridge.WhatsApp), LinkReason.SamePhone)),
+            suggestions = listOf(
+                LinkSuggestion(lea, lea.copy(id = "!lea-wa", bridge = Bridge.WhatsApp), LinkReason.SamePhone)
+            ),
             people = listOf(Person("Tom Rivière", listOf(tom, tom.copy(id = "!tom-sig", bridge = Bridge.Signal))))
         )
         PeopleLayout(state, remember { NoticeHostState() }, {}, {}, {}, {}, {})

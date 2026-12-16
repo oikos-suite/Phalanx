@@ -1,8 +1,9 @@
 package org.phalanx.android.ui.screens.roomlist
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -45,18 +46,25 @@ internal fun NetworkBadges(networks: List<Bridge>, ring: Color, modifier: Modifi
 private fun NetworkBadge(bridge: Bridge, ring: Color, modifier: Modifier = Modifier) {
     val logo = bridge.logo
     val filled = bridge in FilledLogos
-    Surface(
-        shape = CircleShape,
-        color = if (filled) Color.White else bridge.brand,
-        contentColor = if (filled) bridge.brand else Color.White,
-        border = BorderStroke(RING, ring),
-        modifier = modifier.size(BADGE)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            when {
-                logo == null -> Text(stringResource(bridge.label).take(1), style = MaterialTheme.typography.labelSmall)
-                filled -> Icon(painterResource(logo), contentDescription = null, Modifier.size(BADGE))
-                else -> Icon(painterResource(logo), contentDescription = null, Modifier.size(GLYPH))
+    // The ring is a disc of its own under the badge. Drawn as a border over the badge's edge, it
+    // would let a hairline of the badge's colour show all around it.
+    Box(modifier.size(BADGE).background(ring, CircleShape), contentAlignment = Alignment.Center) {
+        Surface(
+            shape = CircleShape,
+            color = if (filled) Color.White else bridge.brand,
+            contentColor = if (filled) bridge.brand else Color.White,
+            modifier = Modifier.size(BADGE - RING * 2)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                when {
+                    logo == null -> Text(
+                        stringResource(bridge.label).take(1),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    // Drawn at the badge's full size and cut by the ring, as it was under a border.
+                    filled -> Icon(painterResource(logo), contentDescription = null, Modifier.requiredSize(BADGE))
+                    else -> Icon(painterResource(logo), contentDescription = null, Modifier.size(GLYPH))
+                }
             }
         }
     }

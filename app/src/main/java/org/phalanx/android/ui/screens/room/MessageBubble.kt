@@ -102,7 +102,11 @@ internal fun MessageBubble(
                 }
                 Spacer(Modifier.width(8.dp))
             }
-            Column(horizontalAlignment = if (own) Alignment.End else Alignment.Start) {
+            Column(
+                horizontalAlignment = if (own) Alignment.End else Alignment.Start,
+                // Reactions cut their gap out of the bubble above them, in a layer the two share.
+                modifier = if (message.reactions.isEmpty()) Modifier else Modifier.cutOutLayer()
+            ) {
                 if (showAvatar && startsRun) {
                     Text(
                         text = message.senderName,
