@@ -100,6 +100,14 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // A failing test prints its cause and stack, so CI's log alone says what broke.
+        unitTests.all {
+            it.testLogging {
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                showCauses = true
+                showStackTraces = true
+            }
+        }
     }
 
     buildTypes {
