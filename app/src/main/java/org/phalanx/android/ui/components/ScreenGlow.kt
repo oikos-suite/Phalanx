@@ -74,14 +74,14 @@ private const val HEIGHT = 1f
 private const val FAR_MIX = 0.6f
 private const val FAR_COLUMN = 2
 
-// Brightest over the title, a second, fainter swell in the far corner, nothing left at the foot.
+// Brightest over the title, thinning out evenly towards the far side, nothing left at the foot.
 private val MESH = listOf(
-    listOf(MeshPoint(0f, 0f, 0.9f), MeshPoint(0.3f, 0f, 1f), MeshPoint(0.68f, 0f, 0.3f), MeshPoint(1f, 0f, 0.7f)),
+    listOf(MeshPoint(0f, 0f, 0.9f), MeshPoint(0.3f, 0f, 1f), MeshPoint(0.68f, 0f, 0.6f), MeshPoint(1f, 0f, 0.5f)),
     listOf(
         MeshPoint(0f, 0.4f, 0.45f),
         MeshPoint(0.36f, 0.34f, 0.5f),
-        MeshPoint(0.7f, 0.24f, 0.1f),
-        MeshPoint(1f, 0.36f, 0.3f)
+        MeshPoint(0.7f, 0.3f, 0.25f),
+        MeshPoint(1f, 0.36f, 0.2f)
     ),
     listOf(MeshPoint(0f, 1f, 0f), MeshPoint(0.3f, 1f, 0f), MeshPoint(0.7f, 1f, 0f), MeshPoint(1f, 1f, 0f))
 )
