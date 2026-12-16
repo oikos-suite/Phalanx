@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -102,14 +109,7 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
             .padding(vertical = 4.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            // The ring is a band of its own around the face: the gap between the two is the screen's
-            // ground itself, so neither a ring nor its absence leaves an outline on the header's glow.
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .graphicsLayer { alpha = ring }
-                    .border(RingWidth, colors.primary, shape)
-            )
+            Box(Modifier.matchParentSize().ringBand(shape, colors.primary) { ring })
             MatrixAvatar(
                 name = room.name,
                 media = room.avatar,
@@ -131,6 +131,26 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
         )
     }
 }
+
+/**
+ * The unread ring: the face's own shape with a smaller copy of itself cut out of its middle. The
+ * gap between the band and the face is the screen's ground, so neither a ring nor its absence
+ * leaves an outline on the header's glow.
+ */
+private fun Modifier.ringBand(shape: Shape, color: Color, alpha: () -> Float): Modifier =
+    graphicsLayer {
+        this.alpha = alpha()
+        compositingStrategy = CompositingStrategy.Offscreen
+    }.drawWithCache {
+        val band = RingWidth.toPx()
+        val hole = Size(size.width - band * 2, size.height - band * 2)
+        val outer = shape.createOutline(size, layoutDirection, this)
+        val inner = shape.createOutline(hole, layoutDirection, this)
+        onDrawBehind {
+            drawOutline(outer, color)
+            translate(band, band) { drawOutline(inner, Color.Black, blendMode = BlendMode.Clear) }
+        }
+    }
 
 private val FaceSize = 50.dp
 private val FaceWidth = 66.dp

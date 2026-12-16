@@ -133,12 +133,13 @@ internal fun NoticeSurface(
                 state = rememberDraggableState { delta -> if (delta < DISMISS_DRAG_PX) onDismiss() }
             )
     ) {
+        // A text action is 48 dp tall where the cookie is 40: less padding keeps every notice one height.
         Row(
             modifier = Modifier.padding(
                 start = 8.dp,
                 end = if (action == null) 20.dp else 8.dp,
-                top = 8.dp,
-                bottom = 8.dp
+                top = if (action == null) 8.dp else 4.dp,
+                bottom = if (action == null) 8.dp else 4.dp
             ),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically

@@ -113,9 +113,12 @@ internal fun RoomRow(
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 room.lastActivityMillis?.let { millis ->
+                    val stamp = remember(millis) { formatActivity(context, millis) }
+                    val style = MaterialTheme.typography.labelMedium
                     Text(
-                        text = remember(millis) { formatActivity(context, millis) },
-                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        text = stamp,
+                        // Tabular for a clock time only: the feature would widen the space of a date.
+                        style = if (stamp.any(Char::isWhitespace)) style else style.tabular(),
                         color = if (unread) colors.primary else colors.onSurfaceVariant
                     )
                 }

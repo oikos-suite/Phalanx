@@ -75,7 +75,7 @@
     <string name="account_section_leave">Quitter</string>
     <string name="account_sign_out_summary">Ce téléphone oublie votre compte</string>
     <string name="account_deactivate_summary">Ferme le compte pour de bon, partout</string>
-    <string name="account_sign_out_title">Se déconnecter\u202F?</string>
+    <string name="account_sign_out_title">Se déconnecter\u00A0?</string>
     <string name="account_sign_out_body">Cet appareil oubliera votre compte et ses messages. Les messages chiffrés ne pourront être relus qu’avec votre clé de récupération ou un autre appareil connecté.</string>
 
     <string name="account_photo_change">Changer la photo</string>
@@ -83,7 +83,7 @@
     <string name="account_photo_failed">Impossible de mettre à jour votre photo. Réessayez.</string>
     <string name="account_wrong_password">Mot de passe incorrect.</string>
     <string name="account_deactivate">Désactiver le compte</string>
-    <string name="account_deactivate_title">Désactiver votre compte\u202F?</string>
+    <string name="account_deactivate_title">Désactiver votre compte\u00A0?</string>
     <string name="account_deactivate_body">Votre compte sera fermé définitivement\u00A0: plus personne ne pourra s’y connecter, son identifiant ne pourra pas être réutilisé et vous quitterez toutes les discussions. Action irréversible.</string>
     <string name="account_deactivate_erase">Demander aussi au serveur d’oublier mes messages</string>
     <string name="account_deactivate_confirm">Désactiver</string>
@@ -94,7 +94,7 @@
     <string name="devices_this_device">Cet appareil · %1$s</string>
     <string name="devices_others">Autres sessions</string>
     <string name="devices_remove">Déconnecter</string>
-    <string name="devices_remove_title">Déconnecter %1$s\u202F?</string>
+    <string name="devices_remove_title">Déconnecter %1$s\u00A0?</string>
     <string name="devices_remove_body">Cet appareil perdra l’accès à votre compte et à ses clés de chiffrement. Saisissez votre mot de passe pour confirmer.</string>
     <string name="devices_remove_failed">Impossible de déconnecter cet appareil. Réessayez.</string>
 
@@ -184,7 +184,7 @@
     <string name="action_reply">Répondre</string>
     <string name="action_copy">Copier le texte</string>
     <string name="action_delete">Supprimer</string>
-    <string name="delete_title">Supprimer ce message\u202F?</string>
+    <string name="delete_title">Supprimer ce message\u00A0?</string>
     <string name="delete_body">Il est retiré pour tout le monde dans la discussion. C’est définitif.</string>
     <string name="cancel">Annuler</string>
     <string name="composer_replying_to">Réponse à %1$s</string>
@@ -231,8 +231,8 @@
     <string name="settings_preview_chat">Club du coucher de soleil</string>
     <string name="settings_preview">Aperçu d’une conversation</string>
     <string name="settings_preview_sender">Léa</string>
-    <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir\u202F?</string>
-    <string name="settings_preview_outgoing">Je viens\u202F!</string>
+    <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir\u00A0?</string>
+    <string name="settings_preview_outgoing">Je viens\u00A0!</string>
     <string name="settings_text_small">Petit</string>
     <string name="settings_text_default">Normal</string>
     <string name="settings_text_large">Grand</string>
@@ -257,7 +257,7 @@
     <string name="settings_ai_summary">Résumés générés sur ce téléphone</string>
     <string name="settings_ai_on_disk">Garder les résultats de l’IA sur ce téléphone</string>
     <string name="settings_ai_on_disk_summary">Les transcriptions et les mises à jour des salons sont gardées chiffrées sur ce téléphone pour ne pas être refaites. Désactiver cette option ou se déconnecter les supprime.</string>
-    <string name="settings_ai_model_rejected">Ce fichier n’est pas un modèle pris en charge\u202F; il n’a pas été conservé.</string>
+    <string name="settings_ai_model_rejected">Ce fichier n’est pas un modèle pris en charge\u00A0; il n’a pas été conservé.</string>
     <string name="settings_ai_model_checking">Téléchargement et vérification…</string>
     <string name="settings_ai_model_installed">Installé · %1$s</string>
     <string name="settings_ai_model_download">Télécharger · %1$s</string>
@@ -356,7 +356,7 @@
     <string name="assist_translation_disclaimer">Traduit sur ce téléphone par un modèle d’IA. Il peut se tromper.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="action_block">Bloquer</string>
-    <string name="block_title">Bloquer %1$s\u202F?</string>
+    <string name="block_title">Bloquer %1$s\u00A0?</string>
     <string name="block_body">Vous ne verrez plus ses messages ni ses invitations, sur aucun de vos appareils. Vous pourrez le débloquer dans les paramètres.</string>
     <string name="timeline_today">Aujourd’hui</string>
     <string name="timeline_yesterday">Hier</string>
@@ -393,7 +393,7 @@
     <string name="menu_archive">Archiver</string>
     <string name="room_action_details">Détails de la conversation</string>
     <string name="room_action_leave">Quitter</string>
-    <string name="leave_title">Quitter %1$s\u202F?</string>
+    <string name="leave_title">Quitter %1$s\u00A0?</string>
     <string name="leave_body">Vous ne recevrez plus ses messages. Si la conversation est sur invitation, il vous faudra une nouvelle invitation pour revenir.</string>
     <string name="roomlist_muted">En sourdine</string>
     <string name="roomlist_marked_unread">Marqué comme non lu</string>
@@ -462,7 +462,7 @@
     <string name="people_title">Contacts</string>
     <string name="people_empty">Rien n’est encore lié. Quand une même personne a des discussions sur deux réseaux, elles vous sont proposées ici pour confirmation. Vous pouvez aussi lier vous-même n’importe quelles discussions, à deux ou en groupe, depuis les détails d’une discussion, avec «\u00A0Lier une discussion\u00A0».</string>
     <string name="people_section">Personnes</string>
-    <string name="people_suggested">La même personne\u202F?</string>
+    <string name="people_suggested">La même personne\u00A0?</string>
     <string name="people_same_name">Même nom sur deux réseaux</string>
     <string name="people_same_phone">Même numéro sur deux réseaux</string>
     <string name="people_link">Relier</string>
@@ -606,7 +606,7 @@
     <string name="search_hint">Rechercher messages, conversations, fichiers</string>
     <string name="search_clear">Effacer</string>
     <string name="search_open">Rechercher</string>
-    <string name="search_intro">Cherchez vos conversations par nom, et les messages, photos, vidéos et fichiers par leur texte, légende ou nom de fichier. Tout est cherché sur ce téléphone\u202F; rien n’est envoyé au serveur.</string>
+    <string name="search_intro">Cherchez vos conversations par nom, et les messages, photos, vidéos et fichiers par leur texte, légende ou nom de fichier. Tout est cherché sur ce téléphone\u00A0; rien n’est envoyé au serveur.</string>
     <string name="search_none">Aucun résultat</string>
     <string name="search_scope">Seuls les messages reçus par ce téléphone depuis l’activation de la recherche peuvent être trouvés.</string>
     <string name="search_failed">La recherche a échoué</string>
@@ -653,7 +653,7 @@
     <string name="duress_mismatch">Les codes ne correspondent pas</string>
     <string name="duress_save_failed">Impossible d’enregistrer le code. Réessayez.</string>
     <string name="duress_remove">Supprimer le code</string>
-    <string name="duress_remove_title">Supprimer le code de contrainte\u202F?</string>
+    <string name="duress_remove_title">Supprimer le code de contrainte\u00A0?</string>
     <string name="duress_remove_body">Taper ce code sur l’écran de verrouillage n’effacera plus Phalanx. Vous pourrez en définir un autre plus tard.</string>
     <string name="settings_deleted_messages">Messages supprimés</string>
     <string name="settings_deleted_messages_summary">Les messages reçus par ce téléphone avant leur suppression</string>
@@ -662,7 +662,7 @@
     <string name="deleted_times">Envoyé %1$s · Supprimé %2$s</string>
     <string name="deleted_times_edited">Envoyé %1$s · Modifié · Supprimé %2$s</string>
     <string name="deleted_clear">Tout effacer</string>
-    <string name="deleted_clear_title">Effacer les messages supprimés\u202F?</string>
+    <string name="deleted_clear_title">Effacer les messages supprimés\u00A0?</string>
     <string name="deleted_clear_body">Toutes les copies conservées sont effacées de ce téléphone, supprimées ou non. Action irréversible.</string>
     <string name="action_edit_history">Historique des versions</string>
     <string name="edit_history_original">Original</string>
@@ -737,7 +737,7 @@
     <string name="settings_cloud_key_none">Non ajoutée</string>
     <string name="settings_cloud_key_hint">Une clé de votre compte Anthropic. Ce que Claude écrit lui est facturé.</string>
     <string name="settings_cloud_key_remove">Retirer la clé</string>
-    <string name="settings_cloud_confirm_title">Envoyer des messages à Claude\u202F?</string>
+    <string name="settings_cloud_confirm_title">Envoyer des messages à Claude\u00A0?</string>
     <string name="settings_cloud_confirm_text">Pour écrire un résumé, une mise à jour ou une traduction, Phalanx enverra les messages concernés à Anthropic, une société des États-Unis. Cela inclut ce que les autres ont écrit, et se fait hors du chiffrement de bout en bout. Chaque demande est facturée à votre clé. Les messages vocaux restent sur ce téléphone.</string>
     <string name="settings_cloud_confirm">Activer</string>
     <string name="cloud_key_refused">Claude a besoin d’une clé d’API valide. Vérifiez-la dans Paramètres → IA.</string>
@@ -762,7 +762,7 @@
     <string name="morning_title">Votre résumé du matin</string>
     <string name="morning_text_with_rooms">%1$s\n%2$s</string>
     <string name="settings_morning">Résumé du matin</string>
-    <string name="settings_morning_summary">Une fois par jour, une notification dit ce qui vous attend et ouvre «\u00A0Me mettre à jour\u00A0». Le téléphone se synchronise une fois pour ça\u202F; les résumés sont écrits quand vous l’ouvrez.</string>
+    <string name="settings_morning_summary">Une fois par jour, une notification dit ce qui vous attend et ouvre «\u00A0Me mettre à jour\u00A0». Le téléphone se synchronise une fois pour ça\u00A0; les résumés sont écrits quand vous l’ouvrez.</string>
     <string name="settings_morning_time">Heure</string>
     <string name="settings_morning_set">Valider</string>
     <string name="roomlist_menu_open">Ouvrir le menu</string>
@@ -840,7 +840,7 @@
     <string name="peek_caption">Aperçu, sans marquer lu</string>
     <string name="peek_you">Vous</string>
     <string name="peek_marked_unread">marquée non lue</string>
-    <string name="details_leave_title">Quitter cette discussion\u202F?</string>
+    <string name="details_leave_title">Quitter cette discussion\u00A0?</string>
     <string name="text_copied">Texte copié</string>
     <string name="blocked_done">Bloqué. Vous ne verrez plus ses messages.</string>
     <string name="message_pinned">Épinglé</string>
@@ -891,7 +891,7 @@
     <string name="storage_part_other">Autres</string>
     <string name="storage_part_other_summary">Réglages, brouillons, favoris et le reste</string>
     <string name="storage_clear">Vider le cache</string>
-    <string name="storage_clear_question">Vider le cache\u202F?</string>
+    <string name="storage_clear_question">Vider le cache\u00A0?</string>
     <string name="storage_clear_body">Les messages en cache, les médias et les fichiers temporaires sont supprimés puis retéléchargés au besoin. Vos clés, réglages et messages enregistrés restent, et la session reste ouverte.</string>
     <string name="storage_clear_confirm">Vider</string>
     <string name="storage_clearing">Vidage du cache…</string>
