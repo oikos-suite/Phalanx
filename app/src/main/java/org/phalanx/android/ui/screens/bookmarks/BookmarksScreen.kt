@@ -18,16 +18,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bookmark
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.ShortDates
+import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.screenGround
@@ -129,7 +127,5 @@ internal fun BookmarksLayout(
     }
 }
 
-private fun savedAt(bookmark: Bookmark): String {
-    val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-    return formatter.format(Instant.ofEpochMilli(bookmark.savedAtMillis).atZone(ZoneId.systemDefault()))
-}
+@Composable
+private fun savedAt(bookmark: Bookmark): String = ShortDates.date(bookmark.savedAtMillis, dateLocale())

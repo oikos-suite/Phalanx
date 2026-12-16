@@ -29,10 +29,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Device
 import org.phalanx.android.ui.components.DangerSheet
@@ -44,6 +40,8 @@ import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.ShortDates
+import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.screenGround
@@ -146,10 +144,8 @@ private fun DeviceList(devices: List<Device>, padding: PaddingValues, onRemove: 
 @Composable
 internal fun deviceSummary(device: Device): String {
     if (device.isCurrent) return stringResource(R.string.devices_this_device, device.id)
-    val seen = device.lastSeenMillis?.let {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()))
-    }
+    val locale = dateLocale()
+    val seen = device.lastSeenMillis?.let { ShortDates.dateTime(it, locale) }
     return listOfNotNull(device.id, seen, device.lastSeenIp).joinToString(" · ")
 }
 
