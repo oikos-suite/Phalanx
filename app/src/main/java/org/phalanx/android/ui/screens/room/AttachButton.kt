@@ -26,8 +26,9 @@ import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The composer's "+". Opening the tray turns it into a cross in the chat's colour, a quarter
- * turn and a squarer shape on the theme's spring, so the same button reads as the way out.
+ * The composer's "+". Opening the tray turns it into a cross in the chat's colour: the plus
+ * alone makes the eighth of a turn while the button squares off on the theme's spring, staying
+ * upright inside its place in the bar, so the same button reads as the way out.
  */
 @Composable
 internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit) {
@@ -48,11 +49,15 @@ internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit) 
         color = container,
         contentColor = content,
         interactionSource = interaction,
-        modifier = Modifier.size(Size).pressShrink(interaction).graphicsLayer { rotationZ = turn }
+        modifier = Modifier.size(Size).pressShrink(interaction)
     ) {
         Box(contentAlignment = Alignment.Center) {
             val label = if (open) R.string.composer_attach_close else R.string.composer_attach
-            Icon(Symbols.Add, contentDescription = stringResource(label))
+            Icon(
+                Symbols.Add,
+                contentDescription = stringResource(label),
+                modifier = Modifier.graphicsLayer { rotationZ = turn }
+            )
         }
     }
 }

@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,6 +33,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.edgeFade
+import org.phalanx.android.ui.components.itemMotion
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.faceShape
@@ -71,7 +71,7 @@ internal fun FavouritesRail(
                 room,
                 onClick = { onOpenRoom(room.id) },
                 onLongClick = { onLongClick(room) },
-                modifier = Modifier.animateItem().listEntrance(index, intro)
+                modifier = itemMotion().listEntrance(index, intro)
             )
         }
     }
@@ -102,11 +102,13 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
             .padding(vertical = 4.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
+            // The ring is a band of its own around the face: the gap between the two is the screen's
+            // ground itself, so neither a ring nor its absence leaves an outline on the header's glow.
             Box(
                 Modifier
                     .matchParentSize()
                     .graphicsLayer { alpha = ring }
-                    .background(colors.primary, shape)
+                    .border(RingWidth, colors.primary, shape)
             )
             MatrixAvatar(
                 name = room.name,
@@ -114,10 +116,7 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
                 size = FaceSize,
                 shape = shape,
                 textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier
-                    .padding(RingWidth)
-                    .border(RingGap, colors.surface, shape)
-                    .padding(RingGap)
+                modifier = Modifier.padding(RingWidth + RingGap)
             )
         }
         Text(
