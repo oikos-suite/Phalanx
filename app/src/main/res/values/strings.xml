@@ -734,10 +734,10 @@
     <string name="bridges_connect_failed">Couldn’t reach the bridge. Check your connection and try again</string>
     <string name="bridges_unavailable">Not available on your homeserver</string>
     <string name="bridges_available">Available</string>
-    <string name="bridges_chatting">Set up: open the bridge chat to manage it</string>
+    <string name="bridges_chatting">Set up</string>
     <string name="bridges_connect">Connect</string>
     <string name="bridges_open">Open</string>
-    <string name="bridges_logged_out">Disconnected: sign in again to get messages</string>
+    <string name="bridges_logged_out">Disconnected</string>
     <string name="bridges_connected">Connected</string>
     <string name="bridges_reconnect">Reconnect</string>
     <string name="settings_ai_intro_cloud">Summaries, catch-ups and translations are written by Claude: the messages they are about are sent to Anthropic. Voice messages are still written out on this phone.</string>
