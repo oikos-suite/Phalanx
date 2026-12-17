@@ -3,8 +3,10 @@
 side by side, the middle one raised, on the banner ground of banner.py. Each image has its own tone
 and its own shapes, placed at random but the same every run for the same output name.
 
-The screenshots in docs/assets/shots come from a throwaway account holding placeholder chats, so
-no real conversation is ever shown. Run from the repository root (needs Pillow):
+The screenshots in docs/assets/shots are the app's own screens on made-up chats, rendered by
+ReadmeScreenshots (the Screenshots workflow publishes them as readme_*.png), so no real
+conversation is ever shown. Robolectric draws no status bar, so each screen gets a strip of its
+own top colour in its place. Run from the repository root (needs Pillow):
 
     python3 tools/promo/render.py
 """
@@ -18,6 +20,7 @@ import banner
 SHOTS = Path("docs/assets/shots")
 OUT = Path("docs/assets/mockups")
 PHONE_H, GAP = 780, 70
+STATUS_BAR = 0.04  # of the screen's height, the room a phone's status bar takes
 TOPS = (170, 110, 170)
 
 
@@ -31,7 +34,10 @@ def rounded(image, radius):
 
 def phone(shot):
     """The screenshot in a thin dark body with a faint light hairline, as a phone seen from the front."""
-    screen = Image.open(SHOTS / shot).convert("RGB")
+    shot = Image.open(SHOTS / shot).convert("RGB")
+    bar = round(shot.height * STATUS_BAR)
+    screen = Image.new("RGB", (shot.width, shot.height + bar), shot.getpixel((shot.width // 2, 2)))
+    screen.paste(shot, (0, bar))
     screen = screen.resize((round(PHONE_H * screen.width / screen.height), PHONE_H), Image.LANCZOS)
     bezel, radius = 10, int(PHONE_H * 0.055)
     body = Image.new("RGBA", (screen.width + 2 * bezel, PHONE_H + 2 * bezel), (0, 0, 0, 0))
@@ -85,10 +91,10 @@ def trio(tone_name, shots, name):
 
 def render():
     OUT.mkdir(parents=True, exist_ok=True)
-    # Messaging: a group chat, the chat list and a message's actions.
-    trio("gold", ("chat.jpg", "chats.jpg", "message-actions.jpg"), "promo-messaging.jpg")
-    # Privacy: the privacy switches, settings and the on-device AI models.
-    trio("violet", ("privacy.jpg", "settings.jpg", "ai.jpg"), "promo-privacy.jpg")
+    # Messaging: a group chat, the chat list and a message's long-press menu.
+    trio("gold", ("chat.jpg", "chats.jpg", "message-menu.jpg"), "promo-messaging.jpg")
+    # Privacy: the app lock, settings and the catch-up written on the phone.
+    trio("violet", ("lock.jpg", "settings.jpg", "catch-up.jpg"), "promo-privacy.jpg")
 
 
 if __name__ == "__main__":
