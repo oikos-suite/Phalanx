@@ -59,7 +59,7 @@ class HomeScreenshots {
 }
 
 @Composable
-internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null) {
+internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null, account: String = "K") {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
         modifier = Modifier.screenGlow(state.source.glowTint()).nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -69,7 +69,7 @@ internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null) {
                 scrollBehavior = scrollBehavior,
                 navigationIcon = { IconButton(onClick = {}) { Icon(Symbols.Menu, contentDescription = null) } },
                 actions = {
-                    AccountButton("K", null) {}
+                    AccountButton(account, null) {}
                 },
                 tabs = { NetworkTabs(state.sources, state.source) {} },
                 status = {}

@@ -45,7 +45,7 @@ class ReadmeScreenshots {
 
     @Test
     fun chats() = shoot("readme_chats") {
-        Home(RoomListUiState.Loaded(ReadmeSamples.rooms, sources = ReadmeSamples.sources))
+        Home(RoomListUiState.Loaded(ReadmeSamples.rooms, sources = ReadmeSamples.sources), account = "Camille")
     }
 
     @Test
