@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -47,8 +46,7 @@ internal fun DangerSheet(
 ) {
     val colors = MaterialTheme.colorScheme
     val working by rememberUpdatedState(busy)
-    val sheet = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
+    val sheet = rememberFullSheetState(
         confirmValueChange = { it != SheetValue.Hidden || !working }
     )
     ModalSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = sheet) {

@@ -19,8 +19,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,10 +35,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.theme.MediumShape
 
@@ -54,20 +56,9 @@ internal fun LoginField(
     @StringRes placeholder: Int,
     isError: Boolean,
     keyboardOptions: KeyboardOptions,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None
+    keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
-    val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val edge by animateColorAsState(
-        when {
-            isError -> colors.error
-            focused -> colors.primary
-            else -> Color.Transparent
-        },
-        MaterialTheme.motionScheme.fastEffectsSpec()
-    )
     TextField(
         value = value,
         onValueChange = onValueChange,
@@ -79,18 +70,67 @@ internal fun LoginField(
         textStyle = MaterialTheme.typography.bodyLarge,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
-        visualTransformation = visualTransformation,
         interactionSource = interaction,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = colors.surfaceContainer,
-            unfocusedContainerColor = colors.surfaceContainer,
-            errorContainerColor = colors.surfaceContainer,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            errorIndicatorColor = Color.Transparent
-        ),
-        modifier = Modifier.fillMaxWidth().height(56.dp).border(2.dp, edge, FieldShape)
+        colors = loginFieldColors(),
+        modifier = Modifier.loginFieldFrame(isError, interaction)
     )
+}
+
+/** As [LoginField], for a password: its characters hidden, and kept out of the keyboard's memory. */
+@Composable
+internal fun LoginSecretField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    icon: ImageVector,
+    @StringRes placeholder: Int,
+    isError: Boolean,
+    keyboardOptions: KeyboardOptions,
+    onKeyboardAction: () -> Unit
+) {
+    val interaction = remember { MutableInteractionSource() }
+    SecureTextField(
+        state = rememberMirroredFieldState(value, onValueChange),
+        isError = isError,
+        shape = FieldShape,
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        placeholder = { Text(stringResource(placeholder)) },
+        textStyle = MaterialTheme.typography.bodyLarge,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = { onKeyboardAction() },
+        interactionSource = interaction,
+        colors = loginFieldColors(),
+        modifier = Modifier.loginFieldFrame(isError, interaction)
+    )
+}
+
+/** The fields' container in every state, with no underline. */
+@Composable
+private fun loginFieldColors(): TextFieldColors {
+    val colors = MaterialTheme.colorScheme
+    return TextFieldDefaults.colors(
+        focusedContainerColor = colors.surfaceContainer,
+        unfocusedContainerColor = colors.surfaceContainer,
+        errorContainerColor = colors.surfaceContainer,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        errorIndicatorColor = Color.Transparent
+    )
+}
+
+/** Full width and 56dp tall, outlined in error or, focused, in primary. */
+@Composable
+private fun Modifier.loginFieldFrame(isError: Boolean, interaction: MutableInteractionSource): Modifier {
+    val colors = MaterialTheme.colorScheme
+    val focused by interaction.collectIsFocusedAsState()
+    val edge by animateColorAsState(
+        when {
+            isError -> colors.error
+            focused -> colors.primary
+            else -> Color.Transparent
+        },
+        MaterialTheme.motionScheme.fastEffectsSpec()
+    )
+    return fillMaxWidth().height(56.dp).border(2.dp, edge, FieldShape)
 }
 
 /** A 56dp pill: the screen's main action, or [tonal] when another one already is. */

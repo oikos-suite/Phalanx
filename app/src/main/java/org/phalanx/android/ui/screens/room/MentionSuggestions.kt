@@ -27,12 +27,11 @@ internal fun MentionSuggestions(suggestions: List<MentionSuggestion>, onPick: (M
     Column {
         suggestions.forEach { suggestion ->
             ListItem(
-                headlineContent = { Text(headline(suggestion), maxLines = 1) },
                 supportingContent = { Text(supporting(suggestion), maxLines = 1) },
                 leadingContent = { Leading(suggestion) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.clickable(role = Role.Button) { onPick(suggestion) }
-            )
+            ) { Text(headline(suggestion), maxLines = 1) }
         }
     }
 }

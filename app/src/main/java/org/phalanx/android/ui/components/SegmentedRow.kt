@@ -41,7 +41,6 @@ internal fun SegmentedRow(
     trailing: (@Composable () -> Unit)? = null
 ) {
     ListItem(
-        headlineContent = { Text(headline, color = headlineColor, fontWeight = FontWeight.SemiBold) },
         supportingContent = if (supporting != null) {
             { Text(supporting, color = supportingColor) }
         } else {
@@ -54,7 +53,7 @@ internal fun SegmentedRow(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .then(interaction)
-    )
+    ) { Text(headline, color = headlineColor, fontWeight = FontWeight.SemiBold) }
 }
 
 /** A titled run of [SegmentedRow]s, separated by the segmented list's thin gap. */

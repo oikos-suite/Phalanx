@@ -19,6 +19,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -129,13 +130,16 @@ internal fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(formatDuration(position.toLong()), style = MaterialTheme.typography.labelLarge.tabular())
+                        val track = remember(duration) {
+                            SliderState(position, 0, 0f..duration.coerceAtLeast(1).toFloat())
+                        }
+                        track.value = position
                         Slider(
-                            value = position,
+                            state = track,
                             onValueChange = {
                                 position = it
                                 view?.seekTo(it.toInt())
                             },
-                            valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
                             modifier = Modifier.weight(1f)
                         )
                         Text(formatDuration(duration.toLong()), style = MaterialTheme.typography.labelLarge.tabular())

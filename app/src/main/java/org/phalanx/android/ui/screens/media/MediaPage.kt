@@ -63,7 +63,7 @@ private fun ZoomableImage(id: String, body: MessageBody.Image, onTap: () -> Unit
     val motion = MaterialTheme.motionScheme
     val zoom = remember { Animatable(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
-    val transform = rememberTransformableState { zoomChange, panChange, _ ->
+    val transform = rememberTransformableState { _, zoomChange, panChange, _ ->
         scope.launch { zoom.snapTo((zoom.value * zoomChange).coerceIn(1f, MAX_ZOOM)) }
         pan = if (zoom.value > 1f) pan + panChange else Offset.Zero
     }

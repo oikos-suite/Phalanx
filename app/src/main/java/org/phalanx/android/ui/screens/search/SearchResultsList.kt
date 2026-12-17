@@ -89,10 +89,9 @@ internal fun SearchResultsList(
             section(R.string.search_chats, results.chats, all, more, { "c-${it.id}" }) {
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    headlineContent = { Text(highlight(it.name, query), maxLines = 1) },
                     leadingContent = { MatrixAvatar(it.name, it.avatar, 40.dp, shape = faceShape(it.isDirect)) },
                     modifier = Modifier.clickable { onOpenRoom(it.id) }
-                )
+                ) { Text(highlight(it.name, query), maxLines = 1) }
             }
         }
         if (all || category == SearchCategory.Messages) {
@@ -126,13 +125,12 @@ internal fun SearchResultsList(
             section(R.string.search_files, results.files, all, more, { "f-${it.eventId}" }) {
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    headlineContent = {
-                        Text(highlight(summaryOf(it.body), query), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
                     supportingContent = { Text(origin(it.senderName, results.roomNames[it.roomId]), maxLines = 1) },
                     leadingContent = { Icon(Symbols.InsertDriveFile, contentDescription = null) },
                     modifier = Modifier.clickable { onOpenFile(it) }
-                )
+                ) {
+                    Text(highlight(summaryOf(it.body), query), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         item(key = "footer") {
@@ -195,9 +193,6 @@ private fun MessageRow(hit: MessageHit, roomName: String?, query: String, onClic
         overlineContent = {
             Text(origin(hit.senderName, roomName), maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
-        headlineContent = {
-            Text(highlight(summaryOf(hit.body), query), maxLines = 3, overflow = TextOverflow.Ellipsis)
-        },
         trailingContent = {
             Text(
                 DateUtils.getRelativeTimeSpanString(context, hit.timestampMillis).toString(),
@@ -206,7 +201,9 @@ private fun MessageRow(hit: MessageHit, roomName: String?, query: String, onClic
         },
         leadingContent = { MatrixAvatar(hit.senderName, hit.senderAvatar, 40.dp) },
         modifier = Modifier.clickable(onClick = onClick)
-    )
+    ) {
+        Text(highlight(summaryOf(hit.body), query), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable

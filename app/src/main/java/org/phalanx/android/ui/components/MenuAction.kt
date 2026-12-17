@@ -157,7 +157,6 @@ private fun MenuList(actions: List<MenuAction>, destructive: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
         actions.forEachIndexed { index, action ->
             ListItem(
-                headlineContent = { Text(stringResource(action.label)) },
                 leadingContent = { Icon(action.icon, contentDescription = null) },
                 colors = ListItemDefaults.colors(
                     containerColor = Color.Transparent,
@@ -168,7 +167,7 @@ private fun MenuList(actions: List<MenuAction>, destructive: Boolean) {
                     .clip(segmentedShape(index, actions.size))
                     .background(container)
                     .clickable(role = Role.Button, onClick = action.onClick)
-            )
+            ) { Text(stringResource(action.label)) }
         }
     }
 }

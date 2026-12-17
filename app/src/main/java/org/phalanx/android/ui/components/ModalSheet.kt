@@ -8,7 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +33,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 internal fun ModalSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -67,3 +67,13 @@ private fun ReleaseTouchesWhileHiding(state: SheetState) {
 
 /** oikos radius-xl, on the top corners only. */
 private val SheetShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
+
+/** The state of a sheet that opens straight to its full height, never half way. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun rememberFullSheetState(confirmValueChange: (SheetValue) -> Boolean = { true }): SheetState =
+    rememberBottomSheetState(
+        SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        confirmValueChange = confirmValueChange
+    )
