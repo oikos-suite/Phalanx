@@ -82,11 +82,11 @@ class RoomScreenshots {
 @Composable
 internal fun Conversation(
     composer: ComposerState = ComposerState(),
-    room: RoomSummary = SampleChat.room,
     entries: List<TimelineEntry> = SampleChat.entries,
     attaching: Boolean = false,
     /** Unread messages the pill at the top offers to jump back to. */
-    unread: Int? = null
+    unread: Int? = null,
+    room: RoomSummary = SampleChat.room
 ) {
     val tint = avatarTone(room.name)
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
