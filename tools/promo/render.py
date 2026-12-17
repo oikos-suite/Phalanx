@@ -5,15 +5,15 @@ and its own shapes, placed at random but the same every run for the same output 
 
 The screenshots in docs/assets/shots are the app's own screens on made-up chats, rendered by
 ReadmeScreenshots (the Screenshots workflow publishes them as readme_*.png), so no real
-conversation is ever shown. Robolectric draws no status bar, so each screen gets a strip of its
-own top colour in its place. Run from the repository root (needs Pillow):
+conversation is ever shown. Robolectric draws no status bar, so render.py draws one over a strip
+that carries each screen's top row upwards. Run from the repository root (needs Pillow):
 
     python3 tools/promo/render.py
 """
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import banner
 
@@ -32,12 +32,37 @@ def rounded(image, radius):
     return image
 
 
+def with_status_bar(shot):
+    """The screen under a status bar like Android's: the screen's own top row carried up, so its glow
+    runs on unbroken, with the time on the left, the camera hole in the middle and the wifi and
+    battery on the right, in white."""
+    bar = round(shot.height * STATUS_BAR)
+    screen = Image.new("RGB", (shot.width, shot.height + bar))
+    screen.paste(shot.crop((0, 0, shot.width, 1)).resize((shot.width, bar)), (0, 0))
+    screen.paste(shot, (0, bar))
+    draw = ImageDraw.Draw(screen)
+    ink, mid, unit = (236, 236, 240), bar * 0.55, bar / 10
+    font = ImageFont.truetype(banner.FONT, round(bar * 0.36))
+    font.set_variation_by_axes([500, 100])
+    draw.text((shot.width * 0.075, mid), "12:00", font=font, fill=ink, anchor="lm")
+    hole = bar * 0.17
+    draw.ellipse((shot.width / 2 - hole, mid - hole, shot.width / 2 + hole, mid + hole), fill=(6, 6, 8))
+    # Battery: a rounded body, nearly full, with its cap.
+    right = shot.width * 0.925
+    body = (right - 5.4 * unit, mid - 1.25 * unit, right - 0.5 * unit, mid + 1.25 * unit)
+    draw.rounded_rectangle(body, unit * 0.7, outline=ink, width=max(2, round(unit * 0.28)))
+    draw.rounded_rectangle((body[0] + 0.5 * unit, body[1] + 0.5 * unit, body[2] - 1.2 * unit, body[3] - 0.5 * unit),
+                           unit * 0.3, fill=ink)
+    draw.rectangle((right - 0.4 * unit, mid - 0.55 * unit, right, mid + 0.55 * unit), fill=ink)
+    # Wifi: a full fan, its point at the bottom.
+    cx, base = right - 8 * unit, mid + 1.3 * unit
+    draw.pieslice((cx - 2.6 * unit, base - 2.6 * unit, cx + 2.6 * unit, base + 2.6 * unit), 225, 315, fill=ink)
+    return screen
+
+
 def phone(shot):
     """The screenshot in a thin dark body with a faint light hairline, as a phone seen from the front."""
-    shot = Image.open(SHOTS / shot).convert("RGB")
-    bar = round(shot.height * STATUS_BAR)
-    screen = Image.new("RGB", (shot.width, shot.height + bar), shot.getpixel((shot.width // 2, 2)))
-    screen.paste(shot, (0, bar))
+    screen = with_status_bar(Image.open(SHOTS / shot).convert("RGB"))
     screen = screen.resize((round(PHONE_H * screen.width / screen.height), PHONE_H), Image.LANCZOS)
     bezel, radius = 10, int(PHONE_H * 0.055)
     body = Image.new("RGBA", (screen.width + 2 * bezel, PHONE_H + 2 * bezel), (0, 0, 0, 0))
