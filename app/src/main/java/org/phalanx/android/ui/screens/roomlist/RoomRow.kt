@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -91,17 +92,12 @@ internal fun RoomRow(
             val face = rememberFace(room.id)
             Box {
                 RoomAvatar(room, face)
-                // The flying face is drawn above everything: the badges leave before it takes off
-                // and come back once it has landed, instead of being covered on the way.
-                val motion = MaterialTheme.motionScheme
-                AnimatedVisibility(
-                    visible = !faceTravelling(face),
-                    modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp),
-                    enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-                    exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
-                ) {
-                    NetworkBadges(networks, ring = container)
-                }
+                FootBadges(
+                    networks,
+                    ring = container,
+                    shown = !faceTravelling(face),
+                    modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp)
+                )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
@@ -166,6 +162,23 @@ private fun NameMarks(room: RoomSummary) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
+    }
+}
+
+/**
+ * The flying face is drawn above everything: the badges at its foot leave before it takes off and
+ * come back once it has landed, instead of being covered on the way.
+ */
+@Composable
+private fun FootBadges(networks: List<Bridge>, ring: Color, shown: Boolean, modifier: Modifier) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = shown,
+        modifier = modifier,
+        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
+    ) {
+        NetworkBadges(networks, ring)
     }
 }
 
