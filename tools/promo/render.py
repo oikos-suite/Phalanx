@@ -117,9 +117,9 @@ def trio(tone_name, shots, name):
 def render():
     OUT.mkdir(parents=True, exist_ok=True)
     # Messaging: a group chat, the chat list and a message's long-press menu.
-    trio("gold", ("chat.jpg", "chats.jpg", "message-menu.jpg"), "promo-messaging.jpg")
+    trio("gold", ("chat.jpg", "chats.jpg", "message-menu.jpg"), "messaging.jpg")
     # Privacy: the app lock, settings and the catch-up written on the phone.
-    trio("violet", ("lock.jpg", "settings.jpg", "catch-up.jpg"), "promo-privacy.jpg")
+    trio("violet", ("lock.jpg", "settings.jpg", "catch-up.jpg"), "privacy.jpg")
 
 
 if __name__ == "__main__":
