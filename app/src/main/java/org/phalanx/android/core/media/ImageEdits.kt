@@ -47,18 +47,6 @@ data class ImageEdits(
 
     fun mirroredAcross() = copy(mirrored = !mirrored, crop = crop.mirrored())
 
-    /** A point of the source picture, where it lands in the displayed one. */
-    fun toDisplay(p: UnitPoint): UnitPoint {
-        var x = p.x
-        var y = p.y
-        repeat(turns) {
-            val turnedX = 1 - y
-            y = x
-            x = turnedX
-        }
-        return UnitPoint(if (mirrored) 1 - x else x, y)
-    }
-
     /** A point of the displayed picture, where it lies on the source one. */
     fun toSource(p: UnitPoint): UnitPoint {
         var x = if (mirrored) 1 - p.x else p.x

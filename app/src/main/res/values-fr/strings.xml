@@ -230,7 +230,6 @@
     <string name="settings_colours_motion">Couleurs et mouvement</string>
     <string name="settings_preview_chat">Club du coucher de soleil</string>
     <string name="settings_preview">Aperçu d’une conversation</string>
-    <string name="settings_preview_sender">Léa</string>
     <string name="settings_preview_incoming">Coucher de soleil au belvédère ce soir\u00A0?</string>
     <string name="settings_preview_outgoing">Je viens\u00A0!</string>
     <string name="settings_text_small">Petit</string>
@@ -288,7 +287,6 @@
     <string name="feature_ready">Prêt · %1$s</string>
     <string name="feature_needs_model">Modèle requis</string>
     <string name="feature_needs_pair">Paire de langues requise</string>
-    <string name="feature_needs_language_model">Nécessite d’abord le modèle des résumés</string>
     <string name="model_short_ministral_q4">Ministral 3B · Q4</string>
     <string name="model_short_ministral_q5">Ministral 3B · Q5</string>
     <string name="model_short_whisper_base">Whisper base</string>
@@ -695,7 +693,6 @@
     <string name="profile_message">Message</string>
     <string name="profile_message_failed">Impossible d’ouvrir une discussion. Réessayez.</string>
     <string name="profile_photo">Voir la photo de profil</string>
-    <string name="profile_copy_id">Copier l’identifiant Matrix</string>
     <string name="action_copy_link">Copier le lien</string>
     <string name="action_share_link">Partager le lien</string>
     <string name="trust_verified">Vérifié</string>
@@ -849,7 +846,6 @@
     <string name="trust_changed_body">Vérifiez avec cette personne par un autre moyen avant de faire confiance aux nouveaux messages.</string>
     <string name="profile_mention">Mentionner</string>
     <string name="profile_copy_their_id">Copier son identifiant Matrix</string>
-    <string name="profile_close">Fermer le profil</string>
     <string name="room_search_hint">Rechercher dans la conversation</string>
     <string name="room_search_clear">Effacer</string>
     <string name="room_search_scope">Cherche dans les messages vus sur ce téléphone, chiffrés compris. Rien ne quitte le téléphone.</string>
