@@ -66,10 +66,9 @@ private fun VersionList(versions: List<MessageVersion>) {
                 } else {
                     null
                 },
-                headlineContent = { Text(summaryOf(version.body)) },
                 supportingContent = { Text(time) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-            )
+            ) { Text(summaryOf(version.body)) }
         }
     }
 }

@@ -94,11 +94,10 @@ private fun ReactorList(members: List<Member>) {
     LazyColumn(Modifier.fillMaxWidth()) {
         items(members, key = { it.userId }) { member ->
             ListItem(
-                headlineContent = { Text(member.name, maxLines = 1) },
                 supportingContent = { Text(member.userId, maxLines = 1) },
                 leadingContent = { MatrixAvatar(member.name, member.avatar, 40.dp) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-            )
+            ) { Text(member.name, maxLines = 1) }
         }
     }
 }

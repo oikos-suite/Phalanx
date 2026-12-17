@@ -62,12 +62,11 @@ internal fun LinkChatSheet(candidates: List<RoomSummary>, onPick: (RoomSummary) 
             items(shown, key = { it.id }) { chat ->
                 val source = chat.bridge?.let(RoomSource::Network) ?: RoomSource.Matrix
                 ListItem(
-                    headlineContent = { Text(chat.name) },
                     supportingContent = { Text(stringResource(source.label)) },
                     leadingContent = { MatrixAvatar(name = chat.name, media = chat.avatar, size = 40.dp) },
                     trailingContent = { SourceIcon(source, size = 20.dp) },
                     modifier = Modifier.clickable { onPick(chat) }
-                )
+                ) { Text(chat.name) }
             }
         }
     }

@@ -18,7 +18,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +33,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.rememberFullSheetState
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 
@@ -52,7 +52,7 @@ internal fun ForwardSheet(
     }
     ModalSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        sheetState = rememberFullSheetState()
     ) {
         Text(
             text = stringResource(title),
@@ -74,7 +74,6 @@ internal fun ForwardSheet(
             LazyColumn(Modifier.navigationBarsPadding().imePadding()) {
                 items(shown, key = { it.id }) { room ->
                     ListItem(
-                        headlineContent = { Text(room.name, maxLines = 1) },
                         leadingContent = {
                             MatrixAvatar(room.name, room.avatar, 40.dp, shape = faceShape(room.isDirect))
                         },
@@ -82,7 +81,7 @@ internal fun ForwardSheet(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                         ),
                         modifier = Modifier.clickable(role = Role.Button) { onPick(room.id) }
-                    )
+                    ) { Text(room.name, maxLines = 1) }
                 }
             }
         }

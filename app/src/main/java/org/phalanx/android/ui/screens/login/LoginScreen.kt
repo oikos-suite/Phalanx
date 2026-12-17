@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -210,19 +209,18 @@ private fun PasswordFields(state: LoginUiState, actions: LoginActions) {
             autoCorrectEnabled = false
         )
     )
-    LoginField(
+    LoginSecretField(
         value = state.password,
         onValueChange = actions.onPasswordChange,
         icon = Symbols.Lock,
         placeholder = R.string.login_password,
         isError = state.failure != null,
-        visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Password,
             imeAction = ImeAction.Go,
             autoCorrectEnabled = false
         ),
-        keyboardActions = KeyboardActions(onGo = { actions.signIn() })
+        onKeyboardAction = actions.signIn
     )
     // Tonal when the browser route is offered too, so only one action reads as primary.
     PillButton(R.string.login_sign_in, state.canSignIn, state.busy, actions.signIn, tonal = state.methods.oidc)

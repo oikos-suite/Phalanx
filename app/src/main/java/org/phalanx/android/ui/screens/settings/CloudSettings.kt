@@ -4,11 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -23,7 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
@@ -114,23 +113,21 @@ internal fun CloudSettings(enabled: Boolean, onEnabled: (Boolean) -> Unit, ai: A
 // The key is typed hidden and never shown again: a kept one can only be replaced or removed.
 @Composable
 private fun CloudKeyDialog(hasKey: Boolean, onSave: (String) -> Unit, onRemove: () -> Unit, onDismiss: () -> Unit) {
-    var draft by remember { mutableStateOf("") }
+    val draft = remember { TextFieldState() }
+    val typed = draft.text.toString()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_cloud_key)) },
         text = {
-            OutlinedTextField(
-                value = draft,
-                onValueChange = { draft = it },
-                singleLine = true,
+            OutlinedSecureTextField(
+                state = draft,
                 supportingText = { Text(stringResource(R.string.settings_cloud_key_hint)) },
-                visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (draft.isNotBlank()) onSave(draft) })
+                onKeyboardAction = { if (typed.isNotBlank()) onSave(typed) }
             )
         },
         confirmButton = {
-            PressTextButton(onClick = { onSave(draft) }, enabled = draft.isNotBlank()) {
+            PressTextButton(onClick = { onSave(typed) }, enabled = typed.isNotBlank()) {
                 Text(stringResource(R.string.save))
             }
         },

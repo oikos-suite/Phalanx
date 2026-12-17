@@ -9,13 +9,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +37,8 @@ import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.components.rememberFullSheetState
+import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -124,7 +127,7 @@ internal fun DuressSheet(
     var again by remember { mutableStateOf("") }
     val mismatch = again.isNotEmpty() && again != code
     val colors = MaterialTheme.colorScheme
-    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
@@ -165,14 +168,17 @@ internal fun DuressSheet(
 
 @Composable
 private fun CodeField(value: String, @StringRes label: Int, isError: Boolean = false, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onChange(it.filter(Char::isDigit).take(CodeHash.MAX_LENGTH)) },
+    OutlinedSecureTextField(
+        state = rememberMirroredFieldState(value, onChange),
         label = { Text(stringResource(label)) },
         isError = isError,
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
+        inputTransformation = DigitsOnly,
         modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
     )
+}
+
+/** Digits only, at most the code's length: anything else typed or pasted is refused. */
+private val DigitsOnly = InputTransformation.maxLength(CodeHash.MAX_LENGTH).then {
+    if (!asCharSequence().all(Char::isDigit)) revertAllChanges()
 }

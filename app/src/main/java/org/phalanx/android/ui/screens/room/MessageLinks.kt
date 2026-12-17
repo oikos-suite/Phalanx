@@ -66,7 +66,6 @@ internal fun LinkActions(links: List<String>, onCopy: (String) -> Unit, onShare:
 @Composable
 private fun LinkRow(link: String, shape: Shape, onCopy: (String) -> Unit, onShare: (String) -> Unit) {
     ListItem(
-        headlineContent = { Text(link, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
         leadingContent = { Icon(Symbols.Link, contentDescription = null) },
         trailingContent = {
             Row {
@@ -80,5 +79,5 @@ private fun LinkRow(link: String, shape: Shape, onCopy: (String) -> Unit, onShar
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-    )
+    ) { Text(link, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) }
 }
