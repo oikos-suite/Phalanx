@@ -30,7 +30,7 @@ Designed for hardened phones like GrapheneOS: no Google services, push through *
 Messaging only: no voice or video calls, ever.
 
 <p align="center">
-  <img width="1600" height="1000" alt="Phalanx showing a group chat with a photo, reactions and a reply, the chat list, and a message's actions" src="docs/assets/mockups/promo-messaging.jpg" />
+  <img width="1600" height="1000" alt="Phalanx showing a group chat with reactions and a reply, the chat list, and a message's long-press menu" src="docs/assets/mockups/promo-messaging.jpg" />
 </p>
 
 ---
@@ -102,8 +102,8 @@ No. There is no analytics, no crash reporting and no tracking SDK of any kind. P
 ## Battery & Privacy Discipline
 
 <p align="center">
-  <img width="1600" height="1000" alt="Phalanx's privacy settings, the settings menu and the on-device AI models" src="docs/assets/mockups/promo-privacy.jpg" />
-  <br><sub>Screenshots use placeholder accounts and chats.</sub>
+  <img width="1600" height="1000" alt="Phalanx's app lock, the settings menu and the catch-up of unread chats written on the phone" src="docs/assets/mockups/promo-privacy.jpg" />
+  <br><sub>Screenshots show the app's own screens on made-up chats.</sub>
 </p>
 
 ### Battery First

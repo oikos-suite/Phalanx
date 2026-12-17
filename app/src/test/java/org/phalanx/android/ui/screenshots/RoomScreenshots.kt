@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.glassSource
@@ -84,9 +85,9 @@ internal fun Conversation(
     entries: List<TimelineEntry> = SampleChat.entries,
     attaching: Boolean = false,
     /** Unread messages the pill at the top offers to jump back to. */
-    unread: Int? = null
+    unread: Int? = null,
+    room: RoomSummary = SampleChat.room
 ) {
-    val room = SampleChat.room
     val tint = avatarTone(room.name)
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
     CompositionLocalProvider(LocalRoomTint provides tint, LocalComposerAnchor provides remember { ComposerAnchor() }) {
@@ -124,7 +125,7 @@ internal fun Conversation(
     }
 }
 
-private val messageActions = MessageActions(
+internal val messageActions = MessageActions(
     onOpenMedia = {},
     onOpenFile = { _, _, _ -> },
     resolveFile = { _, _, _ -> null },
