@@ -229,7 +229,6 @@
     <string name="settings_colours_motion">Colours and motion</string>
     <string name="settings_preview_chat">Sunset club</string>
     <string name="settings_preview">Preview of a conversation</string>
-    <string name="settings_preview_sender">Léa</string>
     <string name="settings_preview_incoming">Sunset at the viewpoint tonight?</string>
     <string name="settings_preview_outgoing">Count me in!</string>
     <string name="settings_text_small">Small</string>
@@ -287,7 +286,6 @@
     <string name="feature_ready">Ready · %1$s</string>
     <string name="feature_needs_model">Needs a model</string>
     <string name="feature_needs_pair">Needs a language pair</string>
-    <string name="feature_needs_language_model">Needs the Summaries model first</string>
     <string name="model_short_ministral_q4">Ministral 3B · Q4</string>
     <string name="model_short_ministral_q5">Ministral 3B · Q5</string>
     <string name="model_short_whisper_base">Whisper base</string>
@@ -703,7 +701,6 @@
     <string name="media_info_duration">Duration</string>
     <string name="media_info_sender">Sent by</string>
     <string name="media_info_date">Sent on</string>
-    <string name="profile_copy_id">Copy Matrix ID</string>
     <string name="profile_message">Message</string>
     <string name="profile_message_failed">Couldn’t open a chat with them. Try again.</string>
     <string name="profile_photo">View profile picture</string>
@@ -852,7 +849,6 @@
     <string name="trust_changed_body">Check with them another way before you trust new messages.</string>
     <string name="profile_mention">Mention</string>
     <string name="profile_copy_their_id">Copy their Matrix ID</string>
-    <string name="profile_close">Close the profile</string>
     <string name="room_search_hint">Search in this conversation</string>
     <string name="room_search_clear">Clear</string>
     <string name="room_search_scope">Searches the messages this phone has seen, encrypted ones included. Nothing leaves the phone.</string>

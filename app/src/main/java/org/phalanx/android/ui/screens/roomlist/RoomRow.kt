@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SharedTransitionScope.SharedContentState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -40,6 +41,8 @@ import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.icon
+import org.phalanx.android.ui.navigation.faceTravelling
+import org.phalanx.android.ui.navigation.rememberFace
 import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.tabular
@@ -85,13 +88,20 @@ internal fun RoomRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val face = rememberFace(room.id)
             Box {
-                RoomAvatar(room)
-                NetworkBadges(
-                    networks,
-                    ring = container,
-                    modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp)
-                )
+                RoomAvatar(room, face)
+                // The flying face is drawn above everything: the badges leave before it takes off
+                // and come back once it has landed, instead of being covered on the way.
+                val motion = MaterialTheme.motionScheme
+                AnimatedVisibility(
+                    visible = !faceTravelling(face),
+                    modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp),
+                    enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+                    exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
+                ) {
+                    NetworkBadges(networks, ring = container)
+                }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
@@ -160,12 +170,12 @@ private fun NameMarks(room: RoomSummary) {
 }
 
 @Composable
-private fun RoomAvatar(room: RoomSummary) {
+private fun RoomAvatar(room: RoomSummary, face: SharedContentState?) {
     MatrixAvatar(
         name = room.name,
         media = room.avatar,
         size = 52.dp,
-        modifier = Modifier.sharedFace(room.id),
+        modifier = Modifier.sharedFace(face),
         shape = faceShape(room.isDirect),
         textStyle = MaterialTheme.typography.titleMedium
     )
