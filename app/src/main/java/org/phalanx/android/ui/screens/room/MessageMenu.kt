@@ -143,10 +143,11 @@ internal fun MessageMenu(
     )
     forwarding?.let { target ->
         val rooms by viewModel.rooms.collectAsStateWithLifecycle()
-        ForwardSheet(
-            rooms = rooms?.filter { it.id != viewModel.roomId },
-            onPick = { roomId ->
-                viewModel.forward(target, roomId)
+        ChatPickerSheet(
+            R.string.forward_title,
+            rooms?.filter { it.id != viewModel.roomId },
+            onPick = { chat ->
+                viewModel.forward(target, chat.id)
                 forwarding = null
             },
             onDismiss = { forwarding = null }
@@ -154,7 +155,9 @@ internal fun MessageMenu(
     }
     versionsOf?.let { eventId -> EditHistorySheet(eventId, onDismiss = { versionsOf = null }) }
     pickingFor?.let { target ->
-        ReactionPickerDialog(
+        val emoji by hiltViewModel<EmojiPickerViewModel>().groups.collectAsStateWithLifecycle()
+        EmojiPickerSheet(
+            emoji,
             onPick = { key ->
                 viewModel.toggleReaction(target, key)
                 pickingFor = null

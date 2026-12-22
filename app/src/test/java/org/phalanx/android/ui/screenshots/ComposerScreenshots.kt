@@ -9,21 +9,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.core.emoji.EmojiCatalog
 import org.phalanx.android.core.format.MessageSplitter
 import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.ui.screens.room.AssistKind
 import org.phalanx.android.ui.screens.room.AssistSheet
 import org.phalanx.android.ui.screens.room.AssistState
 import org.phalanx.android.ui.screens.room.ComposerMode
+import org.phalanx.android.ui.screens.room.EmojiPickerSheet
 import org.phalanx.android.ui.screens.room.NetworkPicker
 import org.phalanx.android.ui.screens.room.PersonThread
 import org.phalanx.android.ui.screens.room.SplitPreview
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -74,6 +79,26 @@ class ComposerScreenshots {
     }
 
     @Test
+    fun anyEmoji() = shootEmoji("52_autre_reaction")
+
+    /** Found by its French name, without the accent. */
+    @Test
+    fun emojiFound() {
+        shootEmoji("52_autre_reaction_recherche")
+        compose.onNodeWithText("Chercher un emoji").performTextInput("coeur")
+        compose.mainClock.advanceTimeBy(SETTLE)
+        captureScreenRoboImage("$OUTPUT/52_autre_reaction_recherche.png")
+    }
+
+    private fun shootEmoji(name: String) {
+        val groups = runBlocking { EmojiCatalog(RuntimeEnvironment.getApplication()).groups() }
+        compose.shootFocused(name) {
+            Conversation()
+            EmojiPickerSheet(groups, onPick = {}, onDismiss = {})
+        }
+    }
+
+    @Test
     fun translation() = compose.shootWindows("52_traduction") {
         Conversation()
         AssistSheet(
@@ -86,6 +111,6 @@ class ComposerScreenshots {
         ) {}
     }
 }
+private const val SPLIT_AT = 700
 
 private const val SETTLE = 1_500L
-private const val SPLIT_AT = 700

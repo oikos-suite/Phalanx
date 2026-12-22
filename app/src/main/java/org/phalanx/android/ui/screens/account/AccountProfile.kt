@@ -228,7 +228,7 @@ private fun NameEditor(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PressTextButton(onClick = onCancel, enabled = !saving) { Text(stringResource(R.string.account_cancel)) }
+            PressTextButton(onClick = onCancel, enabled = !saving) { Text(stringResource(R.string.cancel)) }
             PressButton(onClick = onSave, enabled = draft.isNotBlank() && !saving) {
                 if (saving) LoadingIndicator(Modifier.size(20.dp)) else Text(stringResource(R.string.account_save))
             }

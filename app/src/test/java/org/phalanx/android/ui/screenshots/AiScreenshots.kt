@@ -23,16 +23,18 @@ import org.phalanx.android.data.model.StorageUsage
 import org.phalanx.android.data.repository.StorageRepository
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.screens.settings.AiSettingsViewModel
+import org.phalanx.android.ui.screens.settings.CloudKeySheet
 import org.phalanx.android.ui.screens.settings.CloudSettings
-import org.phalanx.android.ui.screens.settings.FeatureCard
-import org.phalanx.android.ui.screens.settings.FeatureShapes
-import org.phalanx.android.ui.screens.settings.FeatureStatus
+import org.phalanx.android.ui.screens.settings.FeatureGroup
+import org.phalanx.android.ui.screens.settings.GatewaySheet
 import org.phalanx.android.ui.screens.settings.ModelActions
-import org.phalanx.android.ui.screens.settings.ModelCards
 import org.phalanx.android.ui.screens.settings.SettingsCategory
 import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
 import org.phalanx.android.ui.screens.settings.StorageSettings
 import org.phalanx.android.ui.screens.settings.StorageViewModel
+import org.phalanx.android.ui.screens.settings.modelOf
+import org.phalanx.android.ui.screens.settings.modelStrips
+import org.phalanx.android.ui.screens.settings.transferStrip
 import org.phalanx.android.ui.theme.Symbols
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -55,31 +57,31 @@ class AiScreenshots {
         compose.shoot("55_ia") {
             SettingsCategoryFrame(SettingsCategory.Ai, remember { NoticeHostState() }, onBack = {}) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FeatureCard(
+                    FeatureGroup(
                         icon = Symbols.Summarize,
-                        shape = FeatureShapes.Summaries,
                         title = stringResource(R.string.feature_summaries),
-                        description = stringResource(R.string.feature_summaries_description),
-                        status = FeatureStatus(stringResource(R.string.feature_needs_model), ready = false),
-                        checked = true
-                    ) {
-                        ModelCards(
+                        summary = stringResource(R.string.feature_summaries_description),
+                        models = modelOf(viewModel.models.first().name),
+                        strips = modelStrips(
                             models = viewModel.models,
                             installed = viewModel.models.first().name,
                             transfer = ModelTransfer.Idle,
-                            icon = Symbols.Summarize,
                             rejected = R.string.settings_ai_model_rejected,
                             actions = ModelActions({}, {}, {}, {})
-                        )
-                    }
-                    FeatureCard(
+                        ),
+                        checked = true,
+                        openAtFirst = true
+                    )
+                    FeatureGroup(
                         icon = Symbols.SpeechToText,
-                        shape = FeatureShapes.Voice,
                         title = stringResource(R.string.feature_voice),
-                        description = stringResource(R.string.feature_voice_description),
-                        status = FeatureStatus(stringResource(R.string.feature_ready), ready = true),
-                        checked = false
-                    ) {}
+                        summary = stringResource(R.string.feature_voice_description),
+                        models = modelOf(null),
+                        strips = listOf(
+                            transferStrip(ModelTransfer.Copying(HALF), R.string.settings_speech_model_rejected, {}, {})
+                        ),
+                        openAtFirst = true
+                    )
                     CloudSettings(enabled = true, onEnabled = {}, ai = viewModel)
                 }
             }
@@ -114,8 +116,20 @@ class AiScreenshots {
         }
     }
 
+    @Test
+    fun gateway() = compose.shootFocused("56_passerelle") {
+        GatewaySheet(current = "", invalid = false, onSave = {}, onDismiss = {})
+    }
+
+    @Test
+    fun cloudKey() = compose.shootFocused("56_cle_cloud") {
+        CloudKeySheet(hasKey = true, onSave = {}, onRemove = {}, onDismiss = {})
+    }
+
     private fun aiViewModel(context: Context) = AiSettingsViewModel(
         ModelStore(context, CoroutineScope(Dispatchers.Unconfined)),
         CloudKey(context, SecretBox())
     )
 }
+
+private const val HALF = 0.5f

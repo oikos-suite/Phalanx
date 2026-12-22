@@ -1,6 +1,7 @@
 package org.phalanx.android.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,9 +43,10 @@ import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.TileShape
 
 /**
- * A destructive choice that asks in place instead of in a dialog: the row's label turns into the
- * question and the consequence and the two buttons open beneath it, so the answer is where the
- * finger already is and nothing covers what is being acted on.
+ * A choice that asks in place instead of in a dialog: the row's label turns into the question and
+ * the consequence and the two buttons open beneath it, so the answer is where the finger already
+ * is and nothing covers what is being acted on. At rest it is one more row of its group, in the
+ * error's ink; the red ground comes only while it asks.
  */
 @Composable
 internal fun InlineConfirm(
@@ -56,17 +58,29 @@ internal fun InlineConfirm(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = DangerShape,
-    /** Plain: the error colour on the sheet itself, as one more row of a menu, not a red block. */
-    plain: Boolean = false
+    /** Plain: straight on the sheet, as one more row of a menu, without a ground of its own. */
+    plain: Boolean = false,
+    /** Whether it takes something away for good; clearing what comes back by itself doesn't. */
+    danger: Boolean = true
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val ink = if (plain) colors.error else colors.onErrorContainer
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val alarmed = asking && danger && !plain
+    val ink by animateColorAsState(
+        when {
+            alarmed -> colors.onErrorContainer
+            danger -> colors.error
+            else -> colors.onSurface
+        },
+        effects
+    )
+    val ground by animateColorAsState(if (alarmed) colors.errorContainer else colors.surfaceContainer, effects)
     val inset = if (plain) PlainInset else 16.dp
     val iconSize = if (plain) PlainIcon else 24.dp
     val motion = MaterialTheme.motionScheme
     val state = stringResource(if (asking) R.string.confirm_expanded else R.string.confirm_collapsed)
-    Column(modifier.fillMaxWidth().clip(shape).background(if (plain) Color.Transparent else colors.errorContainer)) {
+    Column(modifier.fillMaxWidth().clip(shape).background(if (plain) Color.Transparent else ground)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -81,7 +95,7 @@ internal fun InlineConfirm(
             Text(
                 text = if (asking) question else label,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (asking || plain) FontWeight.SemiBold else null,
+                fontWeight = FontWeight.SemiBold,
                 color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -96,7 +110,7 @@ internal fun InlineConfirm(
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (plain) colors.onSurfaceVariant else ink,
+                    color = if (alarmed) ink else colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = inset + iconSize + 16.dp, end = 16.dp, bottom = 12.dp)
                 )
                 Row(
@@ -110,8 +124,8 @@ internal fun InlineConfirm(
                     PressButton(
                         onClick = { asking = false; onConfirm() },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.error,
-                            contentColor = colors.onError
+                            containerColor = if (danger) colors.error else colors.primary,
+                            contentColor = if (danger) colors.onError else colors.onPrimary
                         )
                     ) { Text(confirmLabel) }
                 }

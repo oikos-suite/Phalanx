@@ -38,11 +38,7 @@ internal fun DetailsTranslateSection(viewModel: RoomTranslateViewModel = hiltVie
             listOf(
                 SwitchSetting(
                     R.string.details_auto_translate,
-                    if (state.installed.isEmpty()) {
-                        R.string.details_auto_translate_needs_pair
-                    } else {
-                        R.string.details_auto_translate_summary
-                    },
+                    R.string.details_auto_translate_summary,
                     state.chosen != null,
                     viewModel::setEnabled
                 )

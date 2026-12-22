@@ -23,13 +23,10 @@ import org.phalanx.android.ui.components.segmentedShape
 /** How many members show before "Show all". */
 private const val MEMBERS_CAP = 5
 
-/** [members] null while they load; the first [MEMBERS_CAP] until expanded, admins and moderators first. */
+/** Nothing until [members] load; then the first [MEMBERS_CAP] until expanded, admins and moderators first. */
 internal fun LazyListScope.membersSection(members: List<Participant>?, showAll: Boolean, onShowAll: () -> Unit) {
+    if (members.isNullOrEmpty()) return
     item { DetailsSectionTitle(R.string.details_members_title) }
-    if (members.isNullOrEmpty()) {
-        item { EmptyNote(stringResource(if (members == null) R.string.loading else R.string.details_members_none)) }
-        return
-    }
     val shown = if (showAll) members else members.take(MEMBERS_CAP)
     itemsIndexed(shown, key = { _, it -> "member-${it.member.userId}" }) { index, participant ->
         val member = participant.member

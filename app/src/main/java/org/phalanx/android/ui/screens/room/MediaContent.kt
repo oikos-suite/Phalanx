@@ -40,6 +40,7 @@ import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.components.rememberBlurhash
 import org.phalanx.android.ui.components.rememberFadeIn
+import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.tabular
 
@@ -183,7 +184,7 @@ internal fun FileContent(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(shape = MaterialShapes.Cookie4Sided.toShape(), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Surface(shape = AvatarShape, color = MaterialTheme.colorScheme.secondaryContainer) {
             Icon(
                 Symbols.InsertDriveFile,
                 contentDescription = null,

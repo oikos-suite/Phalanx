@@ -32,6 +32,7 @@ import java.time.format.DateTimeFormatter
 import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.rememberFadeIn
@@ -59,20 +60,19 @@ internal fun PinnedRow(message: TimelineEntry.Message, shape: Shape, onClick: ()
 /** A square thumbnail; a video's carries a play mark and how long it runs. It shrinks a little when pressed. */
 @Composable
 internal fun MediaTile(
-    message: TimelineEntry.Message,
-    modifier: Modifier,
-    onOpen: (TimelineEntry.Message) -> Unit,
-    shape: Shape = TileShape
+    body: MessageBody,
+    modifier: Modifier = Modifier,
+    shape: Shape = TileShape,
+    onOpen: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val body = message.body
     val thumbnail = when (body) {
         is MessageBody.Image -> MediaRequest(body.thumbnail ?: body.media, TILE_PX)
         is MessageBody.Video -> videoPreview(body, TILE_PX)
         else -> null
     }
     Surface(
-        onClick = { onOpen(message) },
+        onClick = onOpen,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         interactionSource = interaction,
@@ -123,22 +123,17 @@ internal fun FileRow(message: TimelineEntry.Message, shape: Shape, onClick: () -
         supporting = fileMeta(message, LocalContext.current),
         shape = shape,
         interaction = Modifier.clickable(onClick = onClick),
-        leading = {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        if (body is MessageBody.Audio) Symbols.GraphicEq else Symbols.InsertDriveFile,
-                        contentDescription = null
-                    )
-                }
-            }
-        }
+        leading = { FileTile(body) }
     )
 }
+
+/** A file's or a sound's mark, on the tile every row's icon sits on. */
+@Composable
+internal fun FileTile(body: MessageBody) = IconTile(
+    if (body is MessageBody.Audio) Symbols.GraphicEq else Symbols.InsertDriveFile,
+    container = MaterialTheme.colorScheme.primaryContainer,
+    content = MaterialTheme.colorScheme.onPrimaryContainer
+)
 
 /** What an empty section says instead of its rows. */
 @Composable

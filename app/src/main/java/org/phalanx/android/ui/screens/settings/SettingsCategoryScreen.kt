@@ -45,7 +45,7 @@ fun SettingsCategoryScreen(
     }
     SettingsCategoryFrame(category, snackbar, onBack) {
         if (category == SettingsCategory.Security) {
-            SecuritySettings(onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
+            SecuritySettings(snackbar, onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
             return@SettingsCategoryFrame
         }
         if (category == SettingsCategory.Notifications) {

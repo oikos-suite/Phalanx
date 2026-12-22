@@ -8,11 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,9 +25,11 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.PollAnswer
+import org.phalanx.android.ui.components.FillBar
 import org.phalanx.android.ui.theme.Symbols
 
 private const val MUTED = 0.7f
+private const val TRACK = 0.2f
 
 /**
  * A poll in the timeline: tap an answer to vote, again to take the vote back. Counts show as bars
@@ -65,6 +68,8 @@ private fun AnswerRow(
     onLongPress: () -> Unit
 ) {
     val chosen = answer.id in poll.myAnswers
+    // Drawn in the bubble's ink: the accent would vanish on the user's own bubbles, which wear it.
+    val ink = LocalContentColor.current
     Column(
         Modifier
             .fillMaxWidth()
@@ -74,9 +79,19 @@ private fun AnswerRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Null click handlers: the whole row answers the tap, and reads as one control.
             if (poll.maxSelections == 1) {
-                RadioButton(selected = chosen, onClick = null, enabled = !poll.ended)
+                RadioButton(
+                    selected = chosen,
+                    onClick = null,
+                    enabled = !poll.ended,
+                    colors = RadioButtonDefaults.colors(selectedColor = ink, unselectedColor = ink.copy(alpha = MUTED))
+                )
             } else {
-                Checkbox(checked = chosen, onCheckedChange = null, enabled = !poll.ended)
+                Checkbox(
+                    checked = chosen,
+                    onCheckedChange = null,
+                    enabled = !poll.ended,
+                    colors = CheckboxDefaults.colors(checkedColor = ink, uncheckedColor = ink.copy(alpha = MUTED))
+                )
             }
             Text(
                 text = answer.text,
@@ -88,11 +103,12 @@ private fun AnswerRow(
             if (poll.showsResults) Text("${answer.votes}", style = MaterialTheme.typography.labelLarge)
         }
         if (poll.showsResults) {
-            LinearProgressIndicator(
-                progress = { if (total == 0) 0f else answer.votes.toFloat() / total },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
+            FillBar(
+                progress = if (total == 0) 0f else answer.votes.toFloat() / total,
+                height = 6.dp,
+                modifier = Modifier.padding(top = 4.dp),
+                track = ink.copy(alpha = TRACK),
+                fill = ink
             )
         }
     }

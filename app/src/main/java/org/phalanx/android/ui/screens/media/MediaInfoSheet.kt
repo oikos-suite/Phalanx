@@ -21,6 +21,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.PlainMenuItem
+import org.phalanx.android.ui.components.SheetTitle
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -36,11 +37,7 @@ internal fun MediaInfoSheet(
     onJumpTo: (() -> Unit)?
 ) {
     ModalSheet(onDismissRequest = onDismiss) {
-        Text(
-            stringResource(R.string.media_info),
-            style = MaterialTheme.typography.titleLargeEmphasized,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
-        )
+        SheetTitle(stringResource(R.string.media_info))
         // What is known, the name of each on the left and its value on the right.
         detailsOf(entry).forEach { (label, value) ->
             Row(
@@ -92,7 +89,7 @@ private fun detailsOf(entry: TimelineEntry.Message): List<Pair<Int, String>> {
     )
     return listOfNotNull(
         R.string.media_info_name to file.filename,
-        file.mimeType?.let { R.string.media_info_type to it },
+        file.mimeType?.let { R.string.media_info_type to formatOf(it) },
         size?.let { R.string.media_info_size to Formatter.formatShortFileSize(context, it) },
         if (width != null && height != null) {
             R.string.media_info_dimensions to stringResource(R.string.media_info_dimensions_value, width, height)
@@ -104,5 +101,9 @@ private fun detailsOf(entry: TimelineEntry.Message): List<Pair<Int, String>> {
         R.string.media_info_date to date
     )
 }
+
+/** The format as people name it: "JPEG" for image/jpeg. */
+private fun formatOf(mimeType: String): String =
+    mimeType.substringAfter('/').removePrefix("x-").substringBefore('+').uppercase()
 
 private const val MILLIS_PER_SECOND = 1000L

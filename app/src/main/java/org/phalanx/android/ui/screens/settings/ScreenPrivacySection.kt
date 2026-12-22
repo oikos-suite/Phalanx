@@ -18,71 +18,71 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.LockTimeout
-import org.phalanx.android.ui.components.CheckSwitch
 import org.phalanx.android.ui.components.ConnectedToggleGroup
 import org.phalanx.android.ui.components.SegmentGap
-import org.phalanx.android.ui.components.SegmentedRow
-import org.phalanx.android.ui.components.hapticToggleable
+import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.lock.canLockApp
 
-/** App lock with its delay and duress code, screenshot blocking and the incognito keyboard. */
+/**
+ * What guards the app on this phone, as one card: app lock, with its delay and duress code unfolding
+ * under it, then screenshot blocking and the incognito keyboard.
+ */
 @Composable
 internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewModel) {
     val context = LocalContext.current
     // App lock falls back to the phone's PIN, so a phone without one can't turn it on.
     val canLock = remember(context) { canLockApp(context) }
     val locked = current.appLock && canLock
-    SettingsLabel(R.string.settings_app_lock)
-    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
-        SegmentedRow(
-            headline = stringResource(R.string.settings_app_lock),
-            supporting = stringResource(
-                if (canLock) R.string.settings_app_lock_summary else R.string.settings_app_lock_no_screen_lock
+    SegmentedSection(stringResource(R.string.settings_this_phone)) {
+        SwitchRow(
+            SwitchSetting(
+                R.string.settings_app_lock,
+                if (canLock) R.string.settings_app_lock_summary else R.string.settings_app_lock_no_screen_lock,
+                locked,
+                viewModel::setAppLock,
+                enabled = canLock
             ),
-            shape = segmentedShape(0, if (locked) 2 else 1),
-            interaction = Modifier.hapticToggleable(
-                value = locked,
-                enabled = canLock,
-                role = Role.Switch,
-                onValueChange = viewModel::setAppLock
-            ),
-            trailing = { CheckSwitch(locked, enabled = canLock) }
+            segmentedShape(0, ROWS)
         )
-        // The delay unfolds under the switch that it belongs to.
+        // What belongs to the lock unfolds under its switch; the duress code is typed on the lock
+        // screen, so it only exists with it.
         val motion = MaterialTheme.motionScheme
         AnimatedVisibility(
             visible = locked,
             enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
             exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
-        ) { LockDelay(current.lockTimeout, viewModel::setLockTimeout) }
-    }
-    SettingsLabel(R.string.settings_screen_privacy)
-    SwitchGroup(
-        listOf(
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+                LockDelay(current.lockTimeout, viewModel::setLockTimeout)
+                DuressSetting(segmentedShape(1, ROWS))
+            }
+        }
+        SwitchRow(
             SwitchSetting(
                 R.string.settings_block_screenshots,
                 R.string.settings_block_screenshots_summary, current.blockScreenshots,
                 viewModel::setBlockScreenshots
             ),
+            segmentedShape(1, ROWS)
+        )
+        SwitchRow(
             SwitchSetting(
                 R.string.settings_incognito_keyboard,
                 R.string.settings_incognito_keyboard_summary, current.incognitoKeyboard,
                 viewModel::setIncognitoKeyboard
-            )
+            ),
+            segmentedShape(ROWS - 1, ROWS)
         )
-    )
-    // The duress code is typed on the lock screen, so it only exists with app lock.
-    if (locked) {
-        SettingsLabel(R.string.settings_duress)
-        DuressSetting()
     }
 }
+
+// The rows that are always there: they alone give the card its round first and last corners.
+private const val ROWS = 3
 
 /**
  * How long after leaving the app it locks: one choice of four, so a connected toggle group, with
@@ -91,7 +91,7 @@ internal fun ScreenPrivacySection(current: AppSettings, viewModel: SettingsViewM
 @Composable
 internal fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = segmentedShape(1, 2), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = segmentedShape(1, ROWS), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)

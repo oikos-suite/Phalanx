@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.components.edgeFade
 import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.theme.ChipShape
 
@@ -67,6 +68,7 @@ internal fun SearchCategoryRow(selected: SearchCategory, onSelect: (SearchCatego
                     cornerRadius = CornerRadius(corner)
                 )
             }
+            .edgeFade(listState)
             .selectableGroup()
     ) {
         items(SearchCategory.entries, key = { it.name }) { entry ->

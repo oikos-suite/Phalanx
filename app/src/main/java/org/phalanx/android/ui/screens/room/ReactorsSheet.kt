@@ -14,12 +14,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +33,8 @@ import org.phalanx.android.data.model.Member
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.SheetRow
+import org.phalanx.android.ui.components.SheetTitle
 import org.phalanx.android.ui.components.tonalFilterChipColors
 import org.phalanx.android.ui.theme.ChipShape
 
@@ -44,11 +43,7 @@ import org.phalanx.android.ui.theme.ChipShape
 @Composable
 internal fun ReactorsSheet(reactors: Reactors, onDismiss: () -> Unit) {
     ModalSheet(onDismissRequest = onDismiss) {
-        Text(
-            text = stringResource(R.string.timeline_reactors_heading),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-        )
+        SheetTitle(stringResource(R.string.timeline_reactors_heading))
         val reactions = reactors.reactions
         val initialPage = reactions.indexOfFirst { it.key == reactors.initialKey }.coerceAtLeast(0)
         val pager = rememberPagerState(initialPage = initialPage) { reactions.size }
@@ -93,11 +88,7 @@ internal fun ReactorsSheet(reactors: Reactors, onDismiss: () -> Unit) {
 private fun ReactorList(members: List<Member>) {
     LazyColumn(Modifier.fillMaxWidth()) {
         items(members, key = { it.userId }) { member ->
-            ListItem(
-                supportingContent = { Text(member.userId, maxLines = 1) },
-                leadingContent = { MatrixAvatar(member.name, member.avatar, 40.dp) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-            ) { Text(member.name, maxLines = 1) }
+            SheetRow(member.name, leading = { MatrixAvatar(member.name, member.avatar, 40.dp) })
         }
     }
 }

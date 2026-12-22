@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.SheetTitle
 
 /** A message translated or summed up by the local model, as it is written, then selectable. */
 @Composable
@@ -30,6 +31,7 @@ internal fun AssistSheet(state: AssistState, onDismiss: () -> Unit) {
         is AssistState.Failed -> state.kind
     }
     ModalSheet(onDismissRequest = onDismiss) {
+        SheetTitle(stringResource(kind.title))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -37,7 +39,6 @@ internal fun AssistSheet(state: AssistState, onDismiss: () -> Unit) {
                 .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(stringResource(kind.title), style = MaterialTheme.typography.titleLarge)
             when (state) {
                 is AssistState.Shown -> {
                     if (!state.done) {

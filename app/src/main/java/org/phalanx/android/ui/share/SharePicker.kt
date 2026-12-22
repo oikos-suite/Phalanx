@@ -8,7 +8,7 @@ import androidx.core.content.IntentCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
-import org.phalanx.android.ui.screens.room.ForwardSheet
+import org.phalanx.android.ui.screens.room.ChatPickerSheet
 
 /** While another app's share waits, asks which conversation it goes to, then opens it there. */
 @Composable
@@ -16,14 +16,14 @@ fun SharePicker(onPicked: (roomId: String) -> Unit, viewModel: ShareViewModel = 
     val pending by viewModel.pending.collectAsStateWithLifecycle()
     if (pending == null) return
     val rooms by viewModel.rooms.collectAsStateWithLifecycle()
-    ForwardSheet(
-        rooms = rooms,
-        onPick = { roomId ->
-            viewModel.sendTo(roomId)
-            onPicked(roomId)
+    ChatPickerSheet(
+        R.string.share_title,
+        rooms,
+        onPick = { chat ->
+            viewModel.sendTo(chat.id)
+            onPicked(chat.id)
         },
-        onDismiss = viewModel::dismiss,
-        title = R.string.share_title
+        onDismiss = viewModel::dismiss
     )
 }
 

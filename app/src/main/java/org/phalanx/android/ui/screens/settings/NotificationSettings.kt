@@ -112,7 +112,7 @@ internal fun NotificationSettings(viewModel: NotificationsViewModel = hiltViewMo
         )
     }
     if (editing != GatewayEditing.Closed) {
-        GatewayDialog(
+        GatewaySheet(
             current = gateway.orEmpty(),
             invalid = editing == GatewayEditing.Invalid,
             onSave = viewModel::saveGateway,

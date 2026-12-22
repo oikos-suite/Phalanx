@@ -18,11 +18,12 @@ import org.phalanx.android.data.repository.SecurityStatus
 import org.phalanx.android.data.repository.VerificationStep
 import org.phalanx.android.ui.screens.settings.DuressSheet
 import org.phalanx.android.ui.screens.settings.DuressViewModel
-import org.phalanx.android.ui.screens.settings.RecoveryKeyDialog
+import org.phalanx.android.ui.screens.settings.EnterKeySheet
+import org.phalanx.android.ui.screens.settings.RecoveryKeySheet
 import org.phalanx.android.ui.screens.settings.SecurityViewModel
 import org.phalanx.android.ui.screens.settings.SettingsCategory
 import org.phalanx.android.ui.screens.settings.SettingsCategoryScreen
-import org.phalanx.android.ui.screens.settings.VerificationDialog
+import org.phalanx.android.ui.screens.settings.VerificationSheet
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -55,7 +56,12 @@ class SecurityScreenshots {
 
     @Test
     fun recoveryKey() = compose.shootWindows("54_cle_recuperation") {
-        RecoveryKeyDialog("EsTj 3hBv 9kQw Lm2P xR7d VcNz 5aGf 8uYe HtKs 4oWp Qb6J 1nXm") {}
+        RecoveryKeySheet("EsTj 3hBv 9kQw Lm2P xR7d VcNz 5aGf 8uYe HtKs 4oWp Qb6J 1nXm") {}
+    }
+
+    @Test
+    fun enterKey() = compose.shootFocused("54_cle_saisir") {
+        EnterKeySheet(busy = false, rejected = true, onSubmit = {}, onDismiss = {})
     }
 
     @Test
@@ -64,12 +70,12 @@ class SecurityScreenshots {
             "🐶" to "Chien", "🚀" to "Fusée", "🌵" to "Cactus", "🎸" to "Guitare",
             "⚓" to "Ancre", "🍓" to "Fraise", "🔑" to "Clé"
         )
-        VerificationDialog(VerificationStep.CompareEmoji(emoji), onMatch = {}, onNoMatch = {}, onClose = {})
+        VerificationSheet(VerificationStep.CompareEmoji(emoji), onMatch = {}, onNoMatch = {}, onClose = {})
     }
 
     @Test
     fun verificationDone() = compose.shootWindows("54_verifier_termine") {
-        VerificationDialog(VerificationStep.Done, onMatch = {}, onNoMatch = {}, onClose = {})
+        VerificationSheet(VerificationStep.Done, onMatch = {}, onNoMatch = {}, onClose = {})
     }
 
     @Test

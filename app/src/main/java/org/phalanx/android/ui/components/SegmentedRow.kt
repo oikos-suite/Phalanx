@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
@@ -31,6 +32,23 @@ import org.phalanx.android.ui.theme.Symbols
 @Composable
 internal fun SegmentedRow(
     headline: String,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    interaction: Modifier = Modifier,
+    supporting: String? = null,
+    headlineColor: Color = Color.Unspecified,
+    supportingColor: Color = Color.Unspecified,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
+) = SegmentedRow(
+    AnnotatedString(headline), shape, modifier, interaction, supporting, headlineColor, supportingColor, leading,
+    trailing
+)
+
+/** As above, with a [headline] that marks some of its words, such as the ones searched for. */
+@Composable
+internal fun SegmentedRow(
+    headline: AnnotatedString,
     shape: Shape,
     modifier: Modifier = Modifier,
     interaction: Modifier = Modifier,

@@ -141,6 +141,8 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_edit)
     val DoneAll: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_done_all)
+    val Cloud: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_cloud)
     val CloudOff: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_cloud_off)
     val Devices: ImageVector

@@ -10,13 +10,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.data.repository.MessageSearch
 import org.phalanx.android.data.repository.SearchRepository
-import org.phalanx.android.ui.screens.details.LinkChatSheet
-import org.phalanx.android.ui.screens.room.ForwardSheet
+import org.phalanx.android.ui.screens.room.ChatPickerSheet
 import org.phalanx.android.ui.screens.room.RoomSearchOverlay
 import org.phalanx.android.ui.screens.room.RoomSearchViewModel
 import org.phalanx.android.ui.screens.search.SearchOverlay
@@ -55,12 +55,17 @@ class SearchScreenshots {
     @Test
     fun forward() = compose.shootWindows("52_transferer") {
         Conversation()
-        ForwardSheet(SampleRooms.rooms, onPick = {}, onDismiss = {})
+        ChatPickerSheet(R.string.forward_title, SampleRooms.rooms, onPick = {}, onDismiss = {})
     }
 
     @Test
     fun linkChat() = compose.shootWindows("52_relier_discussion") {
-        LinkChatSheet(SampleRooms.rooms.filter { it.isDirect }, onPick = {}, onDismiss = {})
+        ChatPickerSheet(
+            R.string.details_link_chat_title,
+            SampleRooms.rooms.filter { it.isDirect },
+            onPick = {},
+            onDismiss = {}
+        )
     }
 
     @Composable
