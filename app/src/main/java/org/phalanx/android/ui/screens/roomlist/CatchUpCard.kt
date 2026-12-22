@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
-import org.phalanx.android.ui.components.pressSink
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
