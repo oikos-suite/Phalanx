@@ -104,7 +104,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_color">Wallpaper colors</string>
-    <string name="settings_dynamic_color_summary">Take the app’s colors from your wallpaper</string>
+    <string name="settings_dynamic_color_summary">Matches the app to your wallpaper</string>
     <string name="settings_frosted_glass">Frosted glass</string>
     <string name="settings_frosted_glass_summary">Content passes blurred under the bars</string>
     <string name="settings_frosted_glass_power_save">Off while battery saver is on</string>
@@ -123,7 +123,7 @@
     <string name="ghost_mode_on">Ghost mode on</string>
     <string name="ghost_mode_turn_off">Turn ghost mode off</string>
     <string name="settings_read_receipts">Send read receipts</string>
-    <string name="settings_read_receipts_summary">Let others see when you’ve read their messages</string>
+    <string name="settings_read_receipts_summary">Your contacts see what you have read</string>
 
     <string name="back">Back</string>
 
@@ -235,11 +235,11 @@
     <string name="settings_text_default">Default</string>
     <string name="settings_text_large">Large</string>
     <string name="settings_enter_to_send">Enter to send</string>
-    <string name="settings_enter_to_send_summary">The keyboard’s Enter key sends instead of starting a new line</string>
+    <string name="settings_enter_to_send_summary">The Enter key sends the message</string>
     <string name="settings_markdown">Formatting</string>
     <string name="settings_split_long_messages">Split long messages</string>
-    <string name="settings_split_long_messages_summary">Sends in parts what the other network would refuse</string>
-    <string name="settings_markdown_summary">Formats *stars*, `code` and lists</string>
+    <string name="settings_split_long_messages_summary">To fit the other network’s limit</string>
+    <string name="settings_markdown_summary">Applies *stars*, `code` and lists</string>
     <string name="settings_media">Media</string>
     <string name="settings_auto_load_media">Load media automatically</string>
     <string name="settings_auto_load_media_summary">Otherwise, tap a photo to see it</string>
@@ -360,9 +360,9 @@
     <string name="typing_one">%1$s is typing…</string>
     <string name="typing_two">%1$s and %2$s are typing…</string>
     <string name="settings_send_typing">Share typing</string>
-    <string name="settings_send_typing_summary">Let others see when you’re typing a message</string>
+    <string name="settings_send_typing_summary">Your contacts see that you are typing</string>
     <string name="settings_strip_link_trackers">Remove trackers from links</string>
-    <string name="settings_strip_link_trackers_summary">Removes what tracks you from links you send</string>
+    <string name="settings_strip_link_trackers_summary">Removes what is used to track you</string>
     <string name="settings_link_previews">Link previews</string>
     <string name="settings_link_previews_off">Off</string>
     <string name="settings_link_previews_phone">Phone</string>
@@ -547,7 +547,7 @@
     <string name="push_failed_distributor">The distributor couldn’t register Phalanx. Try another one.</string>
     <string name="push_permission">Allow notifications</string>
     <string name="push_distributor_section">Distributor</string>
-    <string name="push_gateway_section">Relay</string>
+    <string name="push_gateway_section">Advanced</string>
     <string name="push_reactions_section">Reactions</string>
     <string name="push_reactions">Reactions to my messages</string>
     <string name="push_reactions_summary">Applies to all your Matrix apps</string>
@@ -599,7 +599,7 @@
     <string name="search_scope">Only messages this phone has received since search was turned on can be found.</string>
     <string name="search_failed">Search failed</string>
     <string name="settings_message_history">Message history</string>
-    <string name="settings_edit_history">Show edit history</string>
+    <string name="settings_edit_history">Versions of edited messages</string>
     <string name="settings_edit_history_summary">Read earlier versions of a message</string>
     <string name="settings_keep_deleted">Keep deleted messages</string>
     <string name="settings_keep_deleted_summary">Keeps an encrypted copy for 7 days. Turning off erases the copies</string>
@@ -720,7 +720,7 @@
     <string name="settings_emoji_kitchen">Emoji Kitchen</string>
     <string name="settings_emoji_kitchen_summary">Mixes two emoji into a sticker. Google’s servers see the mix and your IP address</string>
     <string name="bridges_title">Connected accounts</string>
-    <string name="bridges_summary">WhatsApp, Discord, Instagram and more, in Phalanx</string>
+    <string name="bridges_summary">WhatsApp, Discord, Instagram and more</string>
     <string name="bridges_intro">Your homeserver can bring other networks into Phalanx through bridges. Connect one, then follow the bridge bot’s steps in the chat that opens: you sign in there, with your own bridge.</string>
     <string name="bridges_connect_failed">Couldn’t reach the bridge. Check your connection and try again</string>
     <string name="bridges_unavailable">Not available on your homeserver</string>

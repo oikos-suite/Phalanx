@@ -79,14 +79,13 @@ internal fun PersonCard(
                         )
                     }
                 }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp, end = 4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                    person.chats.forEach { chat -> NetworkTag(chat) { onOpenRoom(chat.id) } }
+                }
                 // In words: a cross here reads as closing or deleting the person.
                 PressTextButton(onClick = { onUnlink(person) }) { Text(stringResource(R.string.people_unlink)) }
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 4.dp, end = 16.dp)
-            ) {
-                person.chats.forEach { chat -> NetworkTag(chat) { onOpenRoom(chat.id) } }
             }
         }
     }

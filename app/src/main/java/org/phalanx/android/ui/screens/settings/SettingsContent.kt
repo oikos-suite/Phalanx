@@ -69,10 +69,7 @@ internal fun PrivacySettings(current: AppSettings, viewModel: SettingsViewModel)
                 )
             )
         )
-        Text(
-            text = stringResource(R.string.settings_link_previews),
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
-        )
+        SettingsLabel(R.string.settings_link_previews)
         ConnectedToggleGroup(
             options = LinkPreviewSource.entries,
             selected = current.linkPreviews,

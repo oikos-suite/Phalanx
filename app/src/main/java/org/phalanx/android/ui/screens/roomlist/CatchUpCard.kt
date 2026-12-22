@@ -105,4 +105,4 @@ private fun summaryLine(summary: CatchUpSummary): String {
 private const val MAX_FACES = 3
 private val FaceSize = 36.dp
 private val FaceRim = 2.dp
-private val FaceOverlap = 12.dp
+private val FaceOverlap = 8.dp

@@ -104,7 +104,7 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_dynamic_color">Couleurs du fond d’écran</string>
-    <string name="settings_dynamic_color_summary">Reprendre les couleurs de votre fond d’écran</string>
+    <string name="settings_dynamic_color_summary">Accorde l’app à votre fond d’écran</string>
     <string name="settings_frosted_glass">Verre dépoli</string>
     <string name="settings_frosted_glass_summary">Le contenu passe flouté sous les barres</string>
     <string name="settings_frosted_glass_power_save">Coupé par l’économie d’énergie</string>
@@ -123,7 +123,7 @@
     <string name="ghost_mode_on">Mode ghost activé</string>
     <string name="ghost_mode_turn_off">Couper le mode ghost</string>
     <string name="settings_read_receipts">Envoyer les accusés de lecture</string>
-    <string name="settings_read_receipts_summary">Permet aux autres de voir quand vous avez lu leurs messages</string>
+    <string name="settings_read_receipts_summary">Vos contacts voient ce que vous avez lu</string>
 
     <string name="back">Retour</string>
 
@@ -236,11 +236,11 @@
     <string name="settings_text_default">Normal</string>
     <string name="settings_text_large">Grand</string>
     <string name="settings_enter_to_send">Entrée pour envoyer</string>
-    <string name="settings_enter_to_send_summary">La touche Entrée du clavier envoie au lieu d’aller à la ligne</string>
+    <string name="settings_enter_to_send_summary">La touche Entrée envoie le message</string>
     <string name="settings_markdown">Mise en forme</string>
     <string name="settings_split_long_messages">Découper les longs messages</string>
-    <string name="settings_split_long_messages_summary">Envoie en plusieurs fois ce que l’autre réseau refuserait</string>
-    <string name="settings_markdown_summary">Met en forme les *étoiles*, le `code` et les listes</string>
+    <string name="settings_split_long_messages_summary">Selon la limite de l’autre réseau</string>
+    <string name="settings_markdown_summary">Applique *étoiles*, `code` et listes</string>
     <string name="settings_media">Médias</string>
     <string name="settings_auto_load_media">Charger les médias automatiquement</string>
     <string name="settings_auto_load_media_summary">Sinon, touchez une photo pour la voir</string>
@@ -362,9 +362,9 @@
     <string name="typing_one">%1$s écrit…</string>
     <string name="typing_two">%1$s et %2$s écrivent…</string>
     <string name="settings_send_typing">Partager la saisie</string>
-    <string name="settings_send_typing_summary">Montrer aux autres quand vous écrivez un message</string>
+    <string name="settings_send_typing_summary">Vos contacts voient que vous écrivez</string>
     <string name="settings_strip_link_trackers">Retirer les traceurs des liens</string>
-    <string name="settings_strip_link_trackers_summary">Enlève des liens envoyés ce qui sert à vous suivre</string>
+    <string name="settings_strip_link_trackers_summary">Enlève ce qui sert à vous suivre</string>
     <string name="settings_link_previews">Aperçus des liens</string>
     <string name="settings_link_previews_off">Non</string>
     <string name="settings_link_previews_phone">Téléphone</string>
@@ -551,7 +551,7 @@
     <string name="push_failed_distributor">Le distributeur n’a pas pu enregistrer Phalanx. Essayez-en un autre.</string>
     <string name="push_permission">Autoriser les notifications</string>
     <string name="push_distributor_section">Distributeur</string>
-    <string name="push_gateway_section">Relais</string>
+    <string name="push_gateway_section">Avancé</string>
     <string name="push_reactions_section">Réactions</string>
     <string name="push_reactions">Réactions à mes messages</string>
     <string name="push_reactions_summary">Vaut pour toutes vos apps Matrix</string>
@@ -603,7 +603,7 @@
     <string name="search_scope">Seuls les messages reçus par ce téléphone depuis l’activation de la recherche peuvent être trouvés.</string>
     <string name="search_failed">La recherche a échoué</string>
     <string name="settings_message_history">Historique des messages</string>
-    <string name="settings_edit_history">Afficher l’historique des modifications</string>
+    <string name="settings_edit_history">Versions des messages modifiés</string>
     <string name="settings_edit_history_summary">Lire les versions précédentes d’un message</string>
     <string name="settings_keep_deleted">Conserver les messages supprimés</string>
     <string name="settings_keep_deleted_summary">Garde une copie chiffrée 7 jours. Désactiver efface les copies</string>
@@ -709,7 +709,7 @@
     <string name="settings_emoji_kitchen">Emoji Kitchen</string>
     <string name="settings_emoji_kitchen_summary">Mélange deux emoji en un autocollant. Les serveurs de Google voient le mélange et votre adresse IP</string>
     <string name="bridges_title">Comptes connectés</string>
-    <string name="bridges_summary">WhatsApp, Discord, Instagram et plus, dans Phalanx</string>
+    <string name="bridges_summary">WhatsApp, Discord, Instagram et plus</string>
     <string name="bridges_intro">Votre serveur peut amener d’autres réseaux dans Phalanx grâce aux passerelles. Connectez-en une, puis suivez les étapes du bot dans la discussion qui s’ouvre\u00A0: vous vous y connectez, avec votre propre passerelle.</string>
     <string name="bridges_connect_failed">Passerelle injoignable. Vérifiez votre connexion et réessayez</string>
     <string name="bridges_unavailable">Indisponible sur votre serveur</string>

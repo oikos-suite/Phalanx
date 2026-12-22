@@ -104,7 +104,7 @@ private fun RoomListBody(
                     deck,
                     focus,
                     onOpenRoom,
-                    Modifier.padding(bottom = 16.dp).animateItem(
+                    Modifier.padding(bottom = 4.dp).animateItem(
                         fadeInSpec = motion.defaultEffectsSpec(),
                         placementSpec = motion.defaultSpatialSpec(),
                         fadeOutSpec = motion.defaultEffectsSpec()
