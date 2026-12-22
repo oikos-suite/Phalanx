@@ -25,11 +25,11 @@ import org.phalanx.android.ui.components.pressShrink
 
 private const val PRESSED_SCALE = 0.97f
 
-// The middle of the floating toolbar, over the navigation bar.
-private val SearchFromBottom = 48.dp
+// The middle of the floating search, over the navigation bar.
+private val SearchFromBottom = 44.dp
 
 /**
- * Opens the search as a circle growing out of the toolbar's search pill until it covers the screen, and
+ * Opens the search as a circle growing out of the home's search pill until it covers the screen, and
  * closes it back into the pill, so it reads as the pill unfolding rather than a new page.
  */
 @Composable

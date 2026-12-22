@@ -99,8 +99,6 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
 
     suspend fun setReactionNotifications(enabled: Boolean) = store.edit { it[REACTION_NOTIFICATIONS] = enabled }
 
-    suspend fun setHomeFocus(enabled: Boolean) = store.edit { it[HOME_FOCUS] = enabled }
-
     suspend fun setVoiceSpeed(speed: VoiceSpeed) = store.edit { it[VOICE_SPEED] = speed.name }
 
     suspend fun setGhostMode(enabled: Boolean) = store.edit { it[GHOST_MODE] = enabled }
@@ -152,7 +150,6 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             notificationContent = NotificationContent.entries.firstOrNull { it.name == this[NOTIFICATION_CONTENT] }
                 ?: defaults.notificationContent,
             pushGateway = this[PUSH_GATEWAY],
-            homeFocus = this[HOME_FOCUS] ?: defaults.homeFocus,
             voiceSpeed = VoiceSpeed.entries.firstOrNull { it.name == this[VOICE_SPEED] } ?: defaults.voiceSpeed,
             ghostMode = this[GHOST_MODE] ?: defaults.ghostMode
         )
@@ -193,7 +190,6 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         val INCOGNITO_KEYBOARD = booleanPreferencesKey("incognito_keyboard")
         val REACTION_NOTIFICATIONS = booleanPreferencesKey("reaction_notifications")
         val NOTIFICATION_CONTENT = stringPreferencesKey("notification_content")
-        val HOME_FOCUS = booleanPreferencesKey("home_focus")
         val VOICE_SPEED = stringPreferencesKey("voice_speed")
         val GHOST_MODE = booleanPreferencesKey("ghost_mode")
     }

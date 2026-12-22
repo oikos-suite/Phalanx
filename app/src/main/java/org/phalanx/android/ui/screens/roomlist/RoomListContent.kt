@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.EmptyState
-import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.itemMotion
 import org.phalanx.android.ui.components.listEntrance
@@ -38,9 +37,7 @@ internal fun RoomList(
     onLongClick: (RoomSummary) -> Unit,
     liftedId: String? = null,
     onToggleRead: (RoomSummary) -> Unit = {},
-    onToggleArchived: (RoomSummary) -> Unit = {},
-    /** Null outside Focus mode. */
-    focus: FocusActions? = null
+    onToggleArchived: (RoomSummary) -> Unit = {}
 ) {
     // A new tab or chip is a new list: it starts at the top and its rows rise in again, in order.
     key(state.filter, state.source) {
@@ -55,8 +52,7 @@ internal fun RoomList(
             onLongClick,
             liftedId,
             onToggleRead,
-            onToggleArchived,
-            focus
+            onToggleArchived
         )
     }
 }
@@ -73,45 +69,22 @@ private fun RoomListBody(
     onLongClick: (RoomSummary) -> Unit,
     liftedId: String?,
     onToggleRead: (RoomSummary) -> Unit,
-    onToggleArchived: (RoomSummary) -> Unit,
-    focus: FocusActions?
+    onToggleArchived: (RoomSummary) -> Unit
 ) {
     val motion = MaterialTheme.motionScheme
     val rooms = state.rooms
     val rail = remember(rooms) { railRooms(rooms) }
-    // In Focus mode the chats waiting on an answer leave the list for the deck above it.
-    val focusing = focus != null && state.filter == RoomFilter.All
-    val deck = remember(rooms, focus?.later, focusing) {
-        if (focusing) focusDeck(rooms, focus?.later.orEmpty()) else emptyList()
-    }
-    val listed = remember(rooms, deck) {
-        val waiting = deck.mapTo(HashSet()) { it.id }
-        rooms.filterNot { it.id in waiting }
-    }
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
     val intro = rememberIntro()
     LazyColumn(
-        // The last chat scrolls clear of the floating toolbar.
+        // The last chat scrolls clear of the floating search.
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             top = padding.calculateTopPadding() + 4.dp,
-            bottom = padding.calculateBottomPadding() + HomeToolbarClearance + 8.dp
+            bottom = padding.calculateBottomPadding() + HomeSearchClearance + 8.dp
         ),
     ) {
-        if (focus != null && focusing) {
-            item(key = FOCUS_KEY, contentType = FOCUS_KEY) {
-                FocusDeck(
-                    deck,
-                    focus,
-                    onOpenRoom,
-                    Modifier.padding(bottom = 4.dp).animateItem(
-                        fadeInSpec = motion.defaultEffectsSpec(),
-                        placementSpec = motion.defaultSpatialSpec(),
-                        fadeOutSpec = motion.defaultEffectsSpec()
-                    )
-                )
-            }
-        } else if (state.filter == RoomFilter.All && rail.isNotEmpty()) {
+        if (state.filter == RoomFilter.All && rail.isNotEmpty()) {
             item(key = RAIL_KEY, contentType = RAIL_KEY) {
                 FavouritesRail(
                     rail,
@@ -125,32 +98,16 @@ private fun RoomListBody(
                 )
             }
         }
-        // Focus already sorts the chats into those waiting and the rest: chips between the two would cut it.
-        if (!focusing) {
-            item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
-                RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 8.dp))
-            }
+        item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
+            RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 8.dp))
         }
-        // Over the whole list only: it counts every network, and Focus has its own "waiting for you".
-        if (catchUp != null && focus == null && state.isWhole) {
+        // Over the whole list only: it counts every network.
+        if (catchUp != null && state.isWhole) {
             item(key = CATCH_UP_KEY, contentType = CATCH_UP_KEY) {
                 CatchUpCard(
                     catchUp,
                     onOpenCatchUp,
                     itemMotion().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                )
-            }
-        }
-        if (focusing && deck.isNotEmpty() && listed.isNotEmpty()) {
-            item(key = CALM_KEY, contentType = CALM_KEY) {
-                SectionLabel(
-                    stringResource(R.string.focus_calm),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp).animateItem(
-                        fadeInSpec = motion.defaultEffectsSpec(),
-                        placementSpec = motion.defaultSpatialSpec(),
-                        fadeOutSpec = motion.defaultEffectsSpec()
-                    )
                 )
             }
         }
@@ -169,7 +126,7 @@ private fun RoomListBody(
                 )
             }
         }
-        itemsIndexed(listed, key = { _, room -> room.id }, contentType = { _, _ -> ROOM_ROW }) { index, room ->
+        itemsIndexed(rooms, key = { _, room -> room.id }, contentType = { _, _ -> ROOM_ROW }) { index, room ->
             RowSwipe(
                 start = readSwipe(room, onToggleRead),
                 end = archiveSwipe(room, onToggleArchived),
@@ -183,7 +140,7 @@ private fun RoomListBody(
                     )
                     .listEntrance(index, intro)
                     .padding(start = 16.dp, end = 16.dp, bottom = SegmentGap)
-                    .clip(segmentedShape(index, listed.size, RowOuterCorner, RowInnerCorner))
+                    .clip(segmentedShape(index, rooms.size, RowOuterCorner, RowInnerCorner))
             ) {
                 RoomRow(
                     room,
@@ -211,8 +168,6 @@ private val RowOuterCorner = 28.dp
 private val RowInnerCorner = 8.dp
 private const val FILTERS_KEY = "filters"
 private const val RAIL_KEY = "favourites_rail"
-private const val FOCUS_KEY = "focus_deck"
-private const val CALM_KEY = "focus_calm"
 private const val CATCH_UP_KEY = "catch_up"
 private const val EMPTY_KEY = "empty"
 

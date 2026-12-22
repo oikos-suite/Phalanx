@@ -105,11 +105,6 @@ data class AppSettings(
     val notificationContent: NotificationContent = NotificationContent.Full,
     /** The Matrix push gateway the user chose. Null: the distributor's own, else the public one. */
     val pushGateway: String? = null,
-    /**
-     * On: the chat list opens in Focus mode, the chats waiting on an answer as a deck of cards to
-     * work through first, and the rest below.
-     */
-    val homeFocus: Boolean = false,
     val voiceSpeed: VoiceSpeed = VoiceSpeed.Normal,
     /**
      * On: nobody sees this account read or type, whatever [publicReadReceipts] and

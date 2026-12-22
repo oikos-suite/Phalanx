@@ -18,8 +18,7 @@ import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.roomlist.AccountButton
 import org.phalanx.android.ui.screens.roomlist.CatchUpSummary
-import org.phalanx.android.ui.screens.roomlist.FocusActions
-import org.phalanx.android.ui.screens.roomlist.HomeToolbar
+import org.phalanx.android.ui.screens.roomlist.HomeSearch
 import org.phalanx.android.ui.screens.roomlist.NetworkTabs
 import org.phalanx.android.ui.screens.roomlist.RoomFilter
 import org.phalanx.android.ui.screens.roomlist.RoomList
@@ -55,11 +54,6 @@ class HomeScreenshots {
         Home(all.copy(rooms = SampleRooms.rooms.filter { it.bridge == source.bridge }, source = source))
     }
 
-    @Test
-    fun focus() = compose.shoot("02_focus") {
-        Home(all, FocusActions(emptySet(), SampleRooms.peek, onPeek = {}, onRead = {}, onLater = {}))
-    }
-
     /** Several chats unread: the catch-up offers to sum them up. */
     @Test
     fun homeCatchUp() = compose.shoot("03_accueil_rattrapage") { Home(all, catchUp = catchUpOf(all.rooms)) }
@@ -87,22 +81,12 @@ class HomeScreenshots {
     fun filterEmpty() = compose.shoot("03_filtre_vide") {
         Home(all.copy(rooms = emptyList(), filter = RoomFilter.Unread))
     }
-
-    @Test
-    fun focusCatchUp() = compose.shoot("03_focus_rattrapage") {
-        Home(
-            all,
-            FocusActions(emptySet(), SampleRooms.peek, onPeek = {}, onRead = {}, onLater = {}),
-            catchUp = catchUpOf(all.rooms)
-        )
-    }
 }
 
 /** [catchUp] is what is waiting to be read, for the card that offers to sum it up. */
 @Composable
 internal fun Home(
     state: RoomListUiState.Loaded,
-    focus: FocusActions? = null,
     account: String = "K",
     catchUp: CatchUpSummary? = null
 ) {
@@ -121,7 +105,7 @@ internal fun Home(
                 status = {}
             )
         },
-        floatingActionButton = { HomeToolbar(focusing = focus != null, enabled = true, onSearch = {}, onFocus = {}) },
+        floatingActionButton = { HomeSearch(onSearch = {}) },
         floatingActionButtonPosition = FabPosition.Center
     ) { padding ->
         RoomList(
@@ -132,8 +116,7 @@ internal fun Home(
             onFilter = {},
             onOpenCatchUp = {},
             onOpenRoom = {},
-            onLongClick = {},
-            focus = focus
+            onLongClick = {}
         )
     }
 }

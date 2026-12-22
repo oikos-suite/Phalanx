@@ -71,8 +71,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_mark_chat_unread)
     val MarkChatRead: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_mark_chat_read)
-    val Stacks: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_stacks)
     val Hub: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_hub)
     val Download: ImageVector

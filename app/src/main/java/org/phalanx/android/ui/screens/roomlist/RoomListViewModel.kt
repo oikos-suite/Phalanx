@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.phalanx.android.core.contacts.foldPeople
 import org.phalanx.android.core.prefs.SettingsStore
@@ -41,7 +40,7 @@ class RoomListViewModel @Inject constructor(
     account: AccountRepository,
     drafts: DraftsRepository,
     private val actions: RoomActionsRepository,
-    private val settings: SettingsStore,
+    settings: SettingsStore,
     reminders: ReminderRepository,
     people: PeopleRepository,
     connection: ConnectionRepository
@@ -49,14 +48,6 @@ class RoomListViewModel @Inject constructor(
     /** How many reminders are still to come, shown in the side panel. */
     val reminderCount: StateFlow<Int> = reminders.reminders.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
-
-    /** Whether the list opens in Focus mode, kept across launches. */
-    val focus: StateFlow<Boolean> = settings.settings.map { it.homeFocus }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
-
-    // Chats put off from the Focus deck, until the app is closed, so nothing is hidden for good.
-    private val putOffIds = MutableStateFlow<Set<String>>(emptySet())
-    val later: StateFlow<Set<String>> = putOffIds.asStateFlow()
 
     // Starts from the repository's current list, so coming back to this screen never flashes a
     // loading state.
@@ -115,15 +106,6 @@ class RoomListViewModel @Inject constructor(
     fun setNotifyMode(room: RoomSummary, mode: NotifyMode) = act(room) { actions.setNotifyMode(it, mode) }
 
     fun setArchived(room: RoomSummary, archived: Boolean) = act(room) { actions.setArchived(it, archived) }
-
-    fun setFocus(enabled: Boolean) {
-        viewModelScope.launch { settings.setHomeFocus(enabled) }
-    }
-
-    /** Takes [room] off the Focus deck until the app is closed; it stays in the list below. */
-    fun putOff(room: RoomSummary) {
-        putOffIds.update { it + room.id }
-    }
 
     fun setFilter(value: RoomFilter) {
         filter.value = value
