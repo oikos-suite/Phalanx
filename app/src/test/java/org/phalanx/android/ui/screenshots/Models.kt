@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import java.lang.reflect.Proxy
+import org.phalanx.android.ui.components.LocalSecureScreens
+import org.phalanx.android.ui.components.SecureScreens
 
 /** A repository answering each named getter with a fixed value; a capture calls nothing else. */
 internal inline fun <reified T> holding(vararg answers: Pair<String, Any?>): T {
@@ -18,11 +20,19 @@ internal inline fun <reified T> holding(vararg answers: Pair<String, Any?>): T {
     } as T
 }
 
-/** Hands [models] to every hiltViewModel() in [content]: captures build them by hand and run without Hilt. */
+/**
+ * Hands [models] to every hiltViewModel() in [content]: captures build them by hand and run without
+ * Hilt, nor the activity that keeps protected screens out of screenshots.
+ */
 @Composable
 internal fun WithModels(vararg models: ViewModel, content: @Composable () -> Unit) {
     val owner = remember { ModelOwner().apply { models.forEach(::keep) } }
-    CompositionLocalProvider(LocalViewModelStoreOwner provides owner, content = content)
+    val secure = remember { SecureScreens() }
+    CompositionLocalProvider(
+        LocalViewModelStoreOwner provides owner,
+        LocalSecureScreens provides secure,
+        content = content
+    )
 }
 
 /** A store that already holds its view models, so asking it for one never has to create it. */
