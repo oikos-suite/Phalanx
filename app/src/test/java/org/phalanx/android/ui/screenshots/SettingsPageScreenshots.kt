@@ -3,7 +3,6 @@ package org.phalanx.android.ui.screenshots
 import android.Manifest
 import android.app.Application
 import android.content.Context
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,6 +28,7 @@ import org.phalanx.android.ui.screens.settings.SettingsCategoryFrame
 import org.phalanx.android.ui.screens.settings.SettingsCategoryScreen
 import org.phalanx.android.ui.screens.settings.SettingsViewModel
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -42,10 +42,10 @@ class SettingsPageScreenshots {
     val compose = createComposeRule()
 
     @Test
-    fun privacy() = compose.shoot("26_confidentialite") { Page(SettingsCategory.Privacy) }
+    fun privacy() = shootPage("26_confidentialite", SettingsCategory.Privacy)
 
     @Test
-    fun conversations() = compose.shoot("27_reglages_discussions") { Page(SettingsCategory.Conversations) }
+    fun conversations() = shootPage("27_reglages_discussions", SettingsCategory.Conversations)
 
     @Test
     fun media() = compose.shoot("28_medias") {
@@ -77,12 +77,18 @@ class SettingsPageScreenshots {
         }
     }
 
-    @Composable
-    private fun Page(category: SettingsCategory) {
-        val context = LocalContext.current
-        val viewModel = remember { settingsViewModel(context) }
-        SettingsCategoryScreen(category, onBack = {
-        }, onOpenDevices = {}, onOpenDeletedMessages = {}, viewModel = viewModel)
+    private fun shootPage(name: String, category: SettingsCategory) {
+        val viewModel = settingsViewModel(RuntimeEnvironment.getApplication())
+        // The settings are read from their file, and the page is empty until they are.
+        compose.shoot(name, ready = { viewModel.settings.value != null && viewModel.blocked.value != null }) {
+            SettingsCategoryScreen(
+                category,
+                onBack = {},
+                onOpenDevices = {},
+                onOpenDeletedMessages = {},
+                viewModel = viewModel
+            )
+        }
     }
 
     private fun settingsViewModel(context: Context): SettingsViewModel {

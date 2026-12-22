@@ -130,12 +130,12 @@ private fun StatusCard(status: PushStatus, permitted: Boolean, onAllow: () -> Un
     Surface(
         shape = CardShape,
         color = when {
-            working -> colors.tertiaryContainer
+            working -> colors.primaryContainer
             broken -> colors.errorContainer
             else -> colors.surfaceContainerHigh
         },
         contentColor = when {
-            working -> colors.onTertiaryContainer
+            working -> colors.onPrimaryContainer
             broken -> colors.onErrorContainer
             else -> colors.onSurface
         },

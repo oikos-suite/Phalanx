@@ -16,12 +16,18 @@ import org.phalanx.android.ui.theme.PhalanxTheme
 /**
  * Renders [content] in the app's theme and saves it as `build/outputs/roborazzi/[name].png`. The
  * fallback palette is used, as on a phone with wallpaper colours off, so captures are the same
- * on every machine.
+ * on every machine. [ready] holds the capture back until what the screen loads on its own is there.
  */
-internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
+internal fun ComposeContentTestRule.shoot(
+    name: String,
+    dark: Boolean = true,
+    ready: () -> Boolean = { true },
+    content: @Composable () -> Unit
+) {
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
     setContent { Themed(dark, content) }
+    waitUntil(LOAD_MILLIS, ready)
     onRoot().captureRoboImage("$OUTPUT/$name.png")
 }
 
@@ -54,4 +60,5 @@ internal const val PHONE = "fr-rFR-" + RobolectricDeviceQualifiers.Pixel7
 
 internal const val OUTPUT = "build/outputs/roborazzi"
 
+private const val LOAD_MILLIS = 5_000L
 private const val SETTLE_MILLIS = 1_500L

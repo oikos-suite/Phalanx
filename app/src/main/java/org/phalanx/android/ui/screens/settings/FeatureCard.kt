@@ -132,6 +132,7 @@ internal fun FeatureCard(
     }
 }
 
+/** A model still to download is a step left, not a fault: it stays neutral. */
 @Composable
 private fun StatusChip(status: FeatureStatus) {
     val colors = MaterialTheme.colorScheme
@@ -139,7 +140,7 @@ private fun StatusChip(status: FeatureStatus) {
         Modifier
             .padding(top = 4.dp)
             .clip(MaterialTheme.shapes.small)
-            .background(if (status.ready) colors.secondaryContainer else colors.errorContainer)
+            .background(if (status.ready) colors.secondaryContainer else colors.surfaceContainerHighest)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -147,13 +148,13 @@ private fun StatusChip(status: FeatureStatus) {
         Icon(
             if (status.ready) Symbols.Check else Symbols.Download,
             contentDescription = null,
-            tint = if (status.ready) colors.onSecondaryContainer else colors.onErrorContainer,
+            tint = if (status.ready) colors.onSecondaryContainer else colors.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
         Text(
             status.label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (status.ready) colors.onSecondaryContainer else colors.onErrorContainer
+            color = if (status.ready) colors.onSecondaryContainer else colors.onSurfaceVariant
         )
     }
 }
