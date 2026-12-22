@@ -41,7 +41,8 @@ class SearchScreenshots {
     fun search() = compose.shootFocused("50_recherche") { Search(everywhere("")) }
 
     @Test
-    fun searchResults() = compose.shootFocused("50_recherche_resultats") { Search(everywhere("lyon")) }
+    fun searchResults() =
+        compose.shootFocused("50_recherche_resultats", photos = true) { Search(everywhere("lyon")) }
 
     @Test
     fun searchNothing() = compose.shootFocused("50_recherche_rien") { Search(everywhere("zanzibar", emptyList())) }

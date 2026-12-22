@@ -64,13 +64,22 @@ internal fun ComposeContentTestRule.shootWindows(
 
 /**
  * As [shootWindows] with the clock stepped by hand, for a window whose text field has the focus: its
- * cursor blinks for ever, so waiting for it to be still never ends.
+ * cursor blinks for ever, so waiting for it to be still never ends. [photos] as in [shoot].
  */
-internal fun ComposeContentTestRule.shootFocused(name: String, content: @Composable () -> Unit) {
+internal fun ComposeContentTestRule.shootFocused(
+    name: String,
+    photos: Boolean = false,
+    content: @Composable () -> Unit
+) {
     Locale.setDefault(Locale.FRANCE)
     mainClock.autoAdvance = false
     setContent { Themed(content = content) }
     mainClock.advanceTimeBy(SETTLE_MILLIS)
+    if (photos) {
+        captureScreenRoboImage("$OUTPUT/$name.png")
+        Thread.sleep(FADE_MILLIS)
+        mainClock.advanceTimeByFrame()
+    }
     captureScreenRoboImage("$OUTPUT/$name.png")
 }
 
