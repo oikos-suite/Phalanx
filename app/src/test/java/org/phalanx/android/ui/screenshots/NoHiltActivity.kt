@@ -18,7 +18,7 @@ class NoHiltActivity : ComponentActivity(), GeneratedComponentManager<Any> {
 }
 
 /** Tells the phone about [NoHiltActivity], which no manifest lists. Its order puts it before the rule that opens it. */
-internal class NoHiltPhone : ExternalResource() {
+class NoHiltPhone : ExternalResource() {
     override fun before() {
         val app = RuntimeEnvironment.getApplication()
         val activity = ActivityInfo().apply {
