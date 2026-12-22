@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import org.phalanx.android.R
 import org.phalanx.android.core.format.MessageSplitter
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.MediumShape
-import org.phalanx.android.ui.theme.SmallShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -60,8 +60,8 @@ internal fun SplitMeter(parts: List<MessageSplitter.Part>, budget: Int, length: 
     Surface(
         onClick = onToggle,
         shape = MediumShape,
-        color = if (split) colors.tertiaryContainer else colors.surfaceContainerHigh,
-        contentColor = if (split) colors.onTertiaryContainer else colors.onSurface,
+        color = if (split) colors.primaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (split) colors.onPrimaryContainer else colors.onSurface,
         modifier = Modifier
             .heightIn(min = 32.dp)
             .semantics(mergeDescendants = true) { contentDescription = description }
@@ -86,13 +86,13 @@ private fun ShareBars(parts: List<MessageSplitter.Part>, budget: Int) {
                 Modifier
                     .weight(1f)
                     .height(6.dp)
-                    .background(MaterialTheme.colorScheme.outline, CircleShape)
+                    .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = TRACK), CircleShape)
             ) {
                 Box(
                     Modifier
                         .fillMaxWidth((part.text.length.toFloat() / budget).coerceIn(0f, 1f))
                         .height(6.dp)
-                        .background(MaterialTheme.colorScheme.onTertiaryContainer, CircleShape)
+                        .background(MaterialTheme.colorScheme.onPrimaryContainer, CircleShape)
                 )
             }
         }
@@ -121,11 +121,7 @@ internal fun SplitPreview(
     ) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(shape = SmallShape, color = colors.tertiaryContainer) {
-                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                        Icon(Symbols.CallSplit, contentDescription = null, tint = colors.onTertiaryContainer)
-                    }
-                }
+                IconTile(Symbols.CallSplit)
                 Column(Modifier.weight(1f)) {
                     Text(
                         pluralStringResource(R.plurals.split_preview_title, parts.size, parts.size),
@@ -172,13 +168,14 @@ private fun PartRow(number: Int, text: String, length: String) {
         Column(Modifier.weight(1f)) {
             val opening = text.lineSequence().first()
             Text(opening, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (text.length > opening.length || text.length > ENDING) {
+            if (text.length > opening.length || text.length > OPENING) {
                 Text(
-                    "… " + text.takeLast(ENDING).replace('\n', ' ').trimStart(),
+                    text.takeLast(ENDING).replace('\n', ' '),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    // Cut at its start: where the message stops is what this line is for.
+                    overflow = TextOverflow.StartEllipsis
                 )
             }
         }
@@ -215,6 +212,10 @@ private val MessageSplitter.Cut.label: Int
         MessageSplitter.Cut.MidWord -> R.string.split_cut_mid_word
     }
 
-/** How much of a message's end the preview shows, enough to see where it stops. */
-private const val ENDING = 50
+/** About what the preview's first line holds: a longer message shows its end on a second one. */
+private const val OPENING = 50
+
+/** How much of a message's end the second line is cut from, more than it can hold. */
+private const val ENDING = 120
+private const val TRACK = 0.24f
 private const val MAX_BARS = 6

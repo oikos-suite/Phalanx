@@ -1,45 +1,28 @@
 package org.phalanx.android.ui.screens.search
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.OpenFileEffect
+import org.phalanx.android.ui.components.SearchField
 import org.phalanx.android.ui.components.TopNoticeHost
 import org.phalanx.android.ui.components.backPreview
 import org.phalanx.android.ui.components.rememberBackPreview
-import org.phalanx.android.ui.theme.Symbols
 
 /**
  * Searches chats by name and messages, photos, videos and files through the on-device index.
@@ -65,11 +48,17 @@ fun SearchOverlay(
     OpenFileEffect(openRequest, viewModel::onOpened, onNoApp = viewModel::onNoApp)
 
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxSize().backPreview(back)
     ) {
         Column(Modifier.statusBarsPadding()) {
-            SearchField(query, viewModel::onQueryChange, onBack = close)
+            SearchField(
+                query,
+                viewModel::onQueryChange,
+                R.string.search_hint,
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                onBack = close
+            )
             SearchCategoryRow(category, viewModel::onCategory)
             // A new kind of result fades through rather than swapping in place.
             val motion = MaterialTheme.motionScheme
@@ -100,46 +89,6 @@ fun SearchOverlay(
             }
         }
         TopNoticeHost(notice, onDismiss = viewModel::dismissNotice)
-    }
-}
-
-@Composable
-private fun SearchField(query: String, onChange: (String) -> Unit, onBack: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(Symbols.ArrowBack, contentDescription = stringResource(R.string.back))
-        }
-        TextField(
-            value = query,
-            onValueChange = onChange,
-            placeholder = { Text(stringResource(R.string.search_hint)) },
-            singleLine = true,
-            shape = CircleShape,
-            trailingIcon = {
-                val motion = MaterialTheme.motionScheme
-                AnimatedVisibility(
-                    visible = query.isNotEmpty(),
-                    enter = fadeIn(motion.fastEffectsSpec()) + scaleIn(motion.fastSpatialSpec()),
-                    exit = fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec())
-                ) {
-                    IconButton(onClick = { onChange("") }) {
-                        Icon(Symbols.Close, contentDescription = stringResource(R.string.search_clear))
-                    }
-                }
-            },
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ),
-            modifier = Modifier.weight(1f).padding(end = 8.dp).focusRequester(focus)
-        )
     }
 }
 

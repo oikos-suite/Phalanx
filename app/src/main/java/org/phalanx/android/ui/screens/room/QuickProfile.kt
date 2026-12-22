@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -32,8 +33,10 @@ import org.phalanx.android.ui.components.MenuActions
 import org.phalanx.android.ui.components.TrustLabel
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.screens.details.AlsoOnChips
+import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.avatarTone
 
 /**
  * Someone's profile from the conversation: a warning first if their identity changed, then who
@@ -63,7 +66,7 @@ internal fun QuickProfile(
         if (changed) IdentityChanged()
         HaloAvatar(
             haloSize = 124.dp,
-            halo = if (changed) colors.errorContainer else colors.tertiaryContainer,
+            halo = if (changed) colors.errorContainer else colors.surfaceContainerHighest,
             modifier = Modifier.clickable(
                 enabled = member.avatar != null,
                 onClickLabel = stringResource(R.string.profile_photo),
@@ -75,8 +78,8 @@ internal fun QuickProfile(
                 name = member.name,
                 media = member.avatar,
                 size = 88.dp,
-                container = if (changed) colors.error else colors.tertiary,
-                content = if (changed) colors.onError else colors.onTertiary,
+                container = if (changed) colors.error else avatarTone(member.name),
+                content = if (changed) colors.onError else AvatarInk,
                 textStyle = MaterialTheme.typography.headlineMedium
             )
         }
@@ -107,7 +110,9 @@ internal fun QuickProfile(
                 question = stringResource(R.string.block_title, member.name.substringBefore(' ')),
                 body = stringResource(R.string.block_body),
                 confirmLabel = stringResource(R.string.action_block),
-                onConfirm = onBlock
+                onConfirm = onBlock,
+                shape = RectangleShape,
+                plain = true
             )
         }
     )

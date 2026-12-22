@@ -36,6 +36,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.PushFailure
 import org.phalanx.android.data.model.PushStatus
 import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.hapticSelectable
@@ -70,8 +71,9 @@ internal fun NotificationSettings(viewModel: NotificationsViewModel = hiltViewMo
         permitted = permitted,
         onAllow = { askPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
     )
-    if (distributors.isNotEmpty()) {
-        val selected = (status as? PushStatus.Active)?.distributor?.packageName
+    val selected = (status as? PushStatus.Active)?.distributor?.packageName
+    // The only one there is, once it delivers, is named by the status above: nothing is left to choose.
+    if (distributors.any { it.packageName != selected }) {
         SegmentedSection(stringResource(R.string.push_distributor_section)) {
             distributors.forEachIndexed { index, distributor ->
                 val isSelected = distributor.packageName == selected
@@ -89,30 +91,25 @@ internal fun NotificationSettings(viewModel: NotificationsViewModel = hiltViewMo
         }
     }
     content?.let { NotificationContentSection(it, viewModel::setContent) }
-    reactions?.let { on ->
-        SegmentedSection(stringResource(R.string.push_reactions_section)) {
-            SwitchGroup(
-                listOf(
-                    SwitchSetting(
-                        R.string.push_reactions,
-                        if (reactionsFailed) R.string.push_reactions_failed else R.string.push_reactions_summary,
-                        on, viewModel::setReactions
-                    )
-                )
+    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap), modifier = Modifier.padding(top = 16.dp)) {
+        val rows = if (reactions == null) 1 else 2
+        reactions?.let { on ->
+            val summary = if (reactionsFailed) R.string.push_reactions_failed else R.string.push_reactions_summary
+            SwitchRow(
+                SwitchSetting(R.string.push_reactions, summary, on, viewModel::setReactions),
+                segmentedShape(0, rows)
             )
         }
-    }
-    SegmentedSection(stringResource(R.string.push_gateway_section)) {
         SegmentedRow(
             headline = stringResource(R.string.push_gateway),
             supporting = gateway ?: stringResource(R.string.push_gateway_automatic),
-            shape = segmentedShape(0, 1),
-            leading = { Icon(Symbols.Hub, contentDescription = null) },
+            shape = segmentedShape(rows - 1, rows),
+            trailing = { Icon(Symbols.KeyboardArrowRight, contentDescription = null) },
             interaction = Modifier.clickable(onClick = viewModel::editGateway)
         )
     }
     if (editing != GatewayEditing.Closed) {
-        GatewayDialog(
+        GatewaySheet(
             current = gateway.orEmpty(),
             invalid = editing == GatewayEditing.Invalid,
             onSave = viewModel::saveGateway,
@@ -130,12 +127,12 @@ private fun StatusCard(status: PushStatus, permitted: Boolean, onAllow: () -> Un
     Surface(
         shape = CardShape,
         color = when {
-            working -> colors.tertiaryContainer
+            working -> colors.primaryContainer
             broken -> colors.errorContainer
             else -> colors.surfaceContainerHigh
         },
         contentColor = when {
-            working -> colors.onTertiaryContainer
+            working -> colors.onPrimaryContainer
             broken -> colors.onErrorContainer
             else -> colors.onSurface
         },

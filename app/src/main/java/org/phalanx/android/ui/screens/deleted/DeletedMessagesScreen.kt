@@ -27,6 +27,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.ArchivedKind
 import org.phalanx.android.data.model.DeletedMessage
 import org.phalanx.android.ui.components.DangerSheet
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.components.SavedMessageCard
@@ -82,12 +83,20 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "scope") {
-                Text(
-                    text = stringResource(if (deleted.isEmpty()) R.string.deleted_empty else R.string.deleted_scope),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                )
+                if (deleted.isEmpty()) {
+                    EmptyState(
+                        Symbols.Delete,
+                        stringResource(R.string.deleted_empty),
+                        hint = stringResource(R.string.deleted_scope)
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.deleted_scope),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                    )
+                }
             }
             itemsIndexed(deleted, key = { _, message -> message.eventId }) { index, message ->
                 SavedMessageCard(

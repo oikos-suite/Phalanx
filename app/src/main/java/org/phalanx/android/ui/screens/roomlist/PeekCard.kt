@@ -13,8 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,7 +22,6 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
-import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Elevation
@@ -33,18 +30,13 @@ import org.phalanx.android.ui.theme.senderColor
 
 /**
  * A look into a chat without opening it: its face and name, then its last few messages, each in
- * a bubble of its own. [subtitle] sits under the name; [container] is the card's own tone.
+ * a bubble of its own.
  */
 @Composable
-internal fun PeekCard(
-    room: RoomSummary,
-    lines: List<PeekLine>,
-    subtitle: String = stringResource(R.string.peek_caption),
-    container: Color = MaterialTheme.colorScheme.surfaceContainerLow
-) {
+internal fun PeekCard(room: RoomSummary, lines: List<PeekLine>) {
     Surface(
         shape = CardShape,
-        color = container,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = Elevation.Lifted,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -63,7 +55,7 @@ internal fun PeekCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        subtitle,
+                        stringResource(R.string.peek_caption),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -102,26 +94,6 @@ private fun PeekBubble(line: PeekLine, showSender: Boolean, modifier: Modifier) 
                 overflow = TextOverflow.Ellipsis
             )
         }
-    }
-}
-
-/** "{network} · {n} unread", or "· marked unread" for a chat marked by hand: under a Focus card. */
-@Composable
-internal fun peekMeta(room: RoomSummary): String {
-    val network = stringResource(sourceOf(room).label)
-    val unread = room.unreadCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-    return when {
-        unread > 0 -> stringResource(
-            R.string.catch_up_card_meta,
-            network,
-            pluralStringResource(R.plurals.catch_up_unread, unread, unread)
-        )
-        room.isMarkedUnread -> stringResource(
-            R.string.catch_up_card_meta,
-            network,
-            stringResource(R.string.peek_marked_unread)
-        )
-        else -> network
     }
 }
 

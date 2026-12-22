@@ -6,11 +6,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import java.text.Normalizer
 
-/** [text] with every occurrence of [query] marked in bold on the accent's tone, ignoring case. */
+/** [text] with every occurrence of [query] marked in bold on the accent's tone, ignoring case and accents. */
 @Composable
 internal fun highlight(text: String, query: String) = buildAnnotatedString {
-    val needle = query.trim()
+    val needle = plain(query.trim())
+    val searched = plain(text)
     if (needle.isEmpty()) {
         append(text)
         return@buildAnnotatedString
@@ -22,7 +24,7 @@ internal fun highlight(text: String, query: String) = buildAnnotatedString {
     )
     var start = 0
     while (true) {
-        val at = text.indexOf(needle, start, ignoreCase = true)
+        val at = searched.indexOf(needle, start)
         if (at < 0) break
         append(text.substring(start, at))
         withStyle(mark) {
@@ -33,5 +35,11 @@ internal fun highlight(text: String, query: String) = buildAnnotatedString {
     append(text.substring(start))
 }
 
-/** "Sender · Conversation", or just the sender when the conversation is unknown. */
-internal fun origin(sender: String, roomName: String?): String = listOfNotNull(sender, roomName).joinToString(" · ")
+/** "Sender · Conversation", or just the sender when the conversation is unknown or is them. */
+internal fun origin(sender: String, roomName: String?): String =
+    listOfNotNull(sender, roomName).distinct().joinToString(" · ")
+
+/** [text] in lower case without its accents, letter for letter, so a place in one is the same place in the other. */
+private fun plain(text: String): String = buildString(text.length) {
+    text.forEach { append(Normalizer.normalize(it.toString(), Normalizer.Form.NFD).first().lowercaseChar()) }
+}

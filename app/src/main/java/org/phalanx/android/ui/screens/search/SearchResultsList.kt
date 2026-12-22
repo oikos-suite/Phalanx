@@ -1,12 +1,10 @@
 package org.phalanx.android.ui.screens.search
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -16,14 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,28 +26,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import org.phalanx.android.R
-import org.phalanx.android.data.model.MediaRequest
-import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.repository.MessageHit
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.SectionLabel
+import org.phalanx.android.ui.components.SegmentGap
+import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.screens.details.FileTile
+import org.phalanx.android.ui.screens.details.MosaicRow
 import org.phalanx.android.ui.screens.room.summaryOf
-import org.phalanx.android.ui.theme.MediumShape
+import org.phalanx.android.ui.screens.roomlist.RoomSource
+import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
 
 private const val PREVIEW_COUNT = 4
 private const val COLUMNS = 3
-private const val THUMB_PX = 360
 
 @Suppress("LongParameterList")
 @Composable
@@ -79,25 +73,35 @@ internal fun SearchResultsList(
         if (nearEnd && !results.endReached && query.isNotBlank()) onLoadMore()
     }
     val all = category == SearchCategory.All
-    LazyColumn(state = listState, modifier = Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(SegmentGap),
+        modifier = Modifier.fillMaxSize().imePadding().navigationBarsPadding()
+    ) {
         if (query.isBlank()) {
-            item(key = "intro") { Note(stringResource(R.string.search_intro), rowMotion()) }
+            item(key = "intro") {
+                val hint = stringResource(R.string.search_intro)
+                EmptyState(Symbols.Search, stringResource(R.string.search_intro_title), rowMotion(), hint)
+            }
             return@LazyColumn
         }
         if (all || category == SearchCategory.Chats) {
             val more = { onShowCategory(SearchCategory.Chats) }
-            section(R.string.search_chats, results.chats, all, more, { "c-${it.id}" }) {
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    leadingContent = { MatrixAvatar(it.name, it.avatar, 40.dp, shape = faceShape(it.isDirect)) },
-                    modifier = Modifier.clickable { onOpenRoom(it.id) }
-                ) { Text(highlight(it.name, query), maxLines = 1) }
+            section(R.string.search_chats, results.chats, all, more, { "c-${it.id}" }) { chat, shape ->
+                SegmentedRow(
+                    headline = highlight(chat.name, query),
+                    shape = shape,
+                    interaction = Modifier.clickable { onOpenRoom(chat.id) },
+                    leading = { MatrixAvatar(chat.name, chat.avatar, 40.dp, shape = faceShape(chat.isDirect)) },
+                    trailing = chat.bridge?.let { bridge -> { SourceIcon(RoomSource.Network(bridge), 20.dp) } }
+                )
             }
         }
         if (all || category == SearchCategory.Messages) {
             val more = { onShowCategory(SearchCategory.Messages) }
-            section(R.string.search_messages, results.messages, all, more, { "m-${it.eventId}" }) {
-                MessageRow(it, results.roomNames[it.roomId], query) { onOpenMessage(it.roomId, it.eventId) }
+            section(R.string.search_messages, results.messages, all, more, { "m-${it.eventId}" }) { hit, shape ->
+                HitRow(hit, results.roomNames[hit.roomId], query, shape) { onOpenMessage(hit.roomId, hit.eventId) }
             }
         }
         if (all || category == SearchCategory.Media) {
@@ -107,30 +111,26 @@ internal fun SearchResultsList(
                     val more = all && results.media.size > COLUMNS
                     Title(R.string.search_media, more, rowMotion()) { onShowCategory(SearchCategory.Media) }
                 }
-                items(shown.chunked(COLUMNS), key = { "media-${it.first().eventId}" }) { row ->
-                    Row(
-                        rowMotion().fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        row.forEach { hit ->
-                            MediaTile(hit, Modifier.weight(1f)) { onOpenMessage(hit.roomId, hit.eventId) }
+                val rows = shown.chunked(COLUMNS)
+                itemsIndexed(rows, key = { _, row -> "media-${row.first().eventId}" }) { index, row ->
+                    Box(rowMotion()) {
+                        MosaicRow(row.map { it.body }, first = index == 0, last = index == rows.lastIndex) { at ->
+                            onOpenMessage(row[at].roomId, row[at].eventId)
                         }
-                        repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
         }
         if (all || category == SearchCategory.Files) {
             val more = { onShowCategory(SearchCategory.Files) }
-            section(R.string.search_files, results.files, all, more, { "f-${it.eventId}" }) {
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    supportingContent = { Text(origin(it.senderName, results.roomNames[it.roomId]), maxLines = 1) },
-                    leadingContent = { Icon(Symbols.InsertDriveFile, contentDescription = null) },
-                    modifier = Modifier.clickable { onOpenFile(it) }
-                ) {
-                    Text(highlight(summaryOf(it.body), query), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+            section(R.string.search_files, results.files, all, more, { "f-${it.eventId}" }) { hit, shape ->
+                SegmentedRow(
+                    headline = highlight(summaryOf(hit.body), query),
+                    shape = shape,
+                    interaction = Modifier.clickable { onOpenFile(hit) },
+                    supporting = origin(hit.senderName, results.roomNames[hit.roomId]),
+                    leading = { FileTile(hit.body) }
+                )
             }
         }
         item(key = "footer") {
@@ -139,14 +139,20 @@ internal fun SearchResultsList(
                 results.loading -> Box(motion.fillMaxWidth().padding(24.dp), Alignment.Center) {
                     LoadingIndicator(Modifier.size(40.dp))
                 }
-                results.chats.isEmpty() && found == 0 -> Note(stringResource(R.string.search_none), motion)
+                results.chats.isEmpty() && found == 0 ->
+                    EmptyState(
+                        Symbols.Search,
+                        stringResource(R.string.search_none),
+                        motion,
+                        hint = stringResource(R.string.search_scope)
+                    )
                 else -> Note(stringResource(R.string.search_scope), motion)
             }
         }
     }
 }
 
-/** Up to [PREVIEW_COUNT] rows under "All", everything in the kind's own tab. */
+/** Up to [PREVIEW_COUNT] rows under "All", everything in the kind's own tab, as one card cut into strips. */
 @Suppress("LongParameterList")
 private fun <T> LazyListScope.section(
     title: Int,
@@ -154,12 +160,13 @@ private fun <T> LazyListScope.section(
     preview: Boolean,
     onMore: () -> Unit,
     key: (T) -> String,
-    row: @Composable (T) -> Unit
+    row: @Composable (T, Shape) -> Unit
 ) {
     if (rows.isEmpty()) return
+    val shown = if (preview) rows.take(PREVIEW_COUNT) else rows
     item(key = "title-$title") { Title(title, preview && rows.size > PREVIEW_COUNT, rowMotion(), onMore) }
-    items(if (preview) rows.take(PREVIEW_COUNT) else rows, key = key) {
-        Box(rowMotion()) { row(it) }
+    itemsIndexed(shown, key = { _, item -> key(item) }) { index, item ->
+        Box(rowMotion()) { row(item, segmentedShape(index, shown.size)) }
     }
 }
 
@@ -177,59 +184,11 @@ private fun LazyItemScope.rowMotion(): Modifier {
 @Composable
 private fun Title(title: Int, more: Boolean, modifier: Modifier, onMore: () -> Unit) {
     Row(
-        modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp),
+        modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         SectionLabel(stringResource(title), Modifier.weight(1f))
         if (more) PressTextButton(onClick = onMore) { Text(stringResource(R.string.details_show_all)) }
-    }
-}
-
-@Composable
-private fun MessageRow(hit: MessageHit, roomName: String?, query: String, onClick: () -> Unit) {
-    val context = LocalContext.current
-    ListItem(
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        overlineContent = {
-            Text(origin(hit.senderName, roomName), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        trailingContent = {
-            Text(
-                DateUtils.getRelativeTimeSpanString(context, hit.timestampMillis).toString(),
-                style = MaterialTheme.typography.labelSmall
-            )
-        },
-        leadingContent = { MatrixAvatar(hit.senderName, hit.senderAvatar, 40.dp) },
-        modifier = Modifier.clickable(onClick = onClick)
-    ) {
-        Text(highlight(summaryOf(hit.body), query), maxLines = 3, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun MediaTile(hit: MessageHit, modifier: Modifier, onClick: () -> Unit) {
-    val body = hit.body
-    val thumbnail = when (body) {
-        is MessageBody.Image -> body.thumbnail ?: body.media
-        is MessageBody.Video -> body.thumbnail
-        else -> null
-    }
-    Surface(
-        shape = MediumShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = modifier.aspectRatio(1f).clickable(onClick = onClick)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            thumbnail?.let {
-                AsyncImage(
-                    model = MediaRequest(it, THUMB_PX),
-                    contentDescription = summaryOf(body),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            if (body is MessageBody.Video) Icon(Symbols.PlayArrow, contentDescription = null)
-        }
     }
 }
 
@@ -239,6 +198,6 @@ private fun Note(text: String, modifier: Modifier) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.fillMaxWidth().padding(24.dp)
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)
     )
 }

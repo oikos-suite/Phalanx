@@ -25,7 +25,6 @@ import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.screens.account.AccountActions
 import org.phalanx.android.ui.screens.account.AccountLayout
 import org.phalanx.android.ui.screens.account.AccountUiState
-import org.phalanx.android.ui.screens.settings.AboutSettings
 import org.phalanx.android.ui.screens.settings.AppearanceEditor
 import org.phalanx.android.ui.screens.settings.AppearanceSettings
 import org.phalanx.android.ui.screens.settings.SettingsCategory
@@ -53,11 +52,6 @@ class SettingsScreenshots {
     @Test
     fun settingsLight() = compose.shoot("20_parametres_clair", dark = false) {
         SettingsLayout(profile, null, onBack = {}, onOpenAccount = {}, onOpenBridges = {}, onOpenCategory = {})
-    }
-
-    @Test
-    fun about() = compose.shoot("21_a_propos") {
-        SettingsCategoryFrame(SettingsCategory.About, remember { NoticeHostState() }, onBack = {}) { AboutSettings() }
     }
 
     /** The storage total: the large number counts up in the display style. */

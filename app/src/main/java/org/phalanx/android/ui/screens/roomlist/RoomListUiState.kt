@@ -10,8 +10,8 @@ sealed interface RoomListUiState {
     data object Loading : RoomListUiState
 
     /**
-     * [rooms] already filtered by [filter] and [source]; [archivedCount] for the Archived chip's
-     * label; [sources] for the tabs, counted over every room not archived.
+     * [rooms] already filtered by [filter] and [source]; [archivedCount] for the side panel and
+     * the Archived chip; [sources] for the tabs, counted over every room not archived.
      */
     data class Loaded(
         val rooms: List<RoomSummary>,
@@ -23,5 +23,8 @@ sealed interface RoomListUiState {
         val roomsOf: Map<String, List<String>> = emptyMap(),
         /** For a row that is a linked person, the networks of their chats, by the row's room ID. */
         val bridgesOf: Map<String, List<Bridge>> = emptyMap()
-    ) : RoomListUiState
+    ) : RoomListUiState {
+        /** Neither a tab nor a chip narrows the list. */
+        val isWhole: Boolean get() = filter == RoomFilter.All && source == RoomSource.All
+    }
 }

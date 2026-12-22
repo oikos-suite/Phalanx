@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,8 +49,8 @@ internal fun OfflineBanner(modifier: Modifier = Modifier, viewModel: ConnectionV
         val colors = MaterialTheme.colorScheme
         Surface(
             shape = MediumShape,
-            color = colors.inverseSurface,
-            contentColor = colors.inverseOnSurface,
+            color = colors.surfaceContainerHigh,
+            contentColor = colors.onSurface,
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .widthIn(max = 560.dp)
@@ -57,17 +58,20 @@ internal fun OfflineBanner(modifier: Modifier = Modifier, viewModel: ConnectionV
         ) {
             Row(
                 modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Symbols.CloudOff, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(
-                    text = stringResource(R.string.connection_offline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.connection_offline), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        stringResource(R.string.connection_offline_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
                 PressTextButton(onClick = viewModel::reconnect) {
-                    Text(stringResource(R.string.connection_retry), color = colors.inversePrimary)
+                    Text(stringResource(R.string.connection_retry))
                 }
             }
         }

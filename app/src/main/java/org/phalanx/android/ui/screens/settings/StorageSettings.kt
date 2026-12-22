@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -39,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.StorageUsage
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.InlineConfirm
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.PressTextButton
@@ -85,7 +82,7 @@ internal fun StorageSettings(snackbar: NoticeHostState, viewModel: StorageViewMo
                     supporting = stringResource(part.summary()),
                     shape = segmentedShape(index, usage.parts.size),
                     modifier = Modifier.riseIn(stagger(index, step = ROW_STAGGER)),
-                    leading = { PartTile(part.tone(), part.icon) },
+                    leading = { IconTile(part.icon, part.tone(), AvatarInk) },
                     trailing = { PartSize(bytes, usage) }
                 )
             }
@@ -107,21 +104,11 @@ internal fun StorageSettings(snackbar: NoticeHostState, viewModel: StorageViewMo
                     question = stringResource(R.string.storage_clear_question),
                     body = stringResource(R.string.storage_clear_body),
                     confirmLabel = stringResource(R.string.storage_clear_confirm),
-                    onConfirm = viewModel::clearCache
+                    onConfirm = viewModel::clearCache,
+                    danger = false
                 )
             }
         }
-    }
-}
-
-/** The part's pastel on a rounded square, its icon in the avatar ink, like the settings tiles. */
-@Composable
-private fun PartTile(tone: Color, icon: ImageVector) {
-    Box(
-        Modifier.size(40.dp).clip(RoundedCornerShape(percent = TILE_ROUND)).background(tone),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = AvatarInk, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -131,8 +118,10 @@ private fun PartSize(bytes: Long, usage: StorageUsage) {
     val share = bytes.toDouble() / usage.total.coerceAtLeast(1)
     Column(horizontalAlignment = Alignment.End) {
         Text(sizeText(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        val percent = NumberFormat.getPercentInstance()
         Text(
-            NumberFormat.getPercentInstance().format(share),
+            // A part that is there never reads as nothing.
+            if (share > 0 && share < ONE_PERCENT) "< ${percent.format(ONE_PERCENT)}" else percent.format(share),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -169,4 +158,4 @@ private fun MeasureFailed(onRetry: () -> Unit) {
 }
 
 private const val ROW_STAGGER = 40L
-private const val TILE_ROUND = 40
+private const val ONE_PERCENT = 0.01

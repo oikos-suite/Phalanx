@@ -42,7 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.MatrixAvatar
-import org.phalanx.android.ui.screens.room.ForwardSheet
+import org.phalanx.android.ui.screens.room.ChatPickerSheet
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -79,11 +79,12 @@ internal fun ViewerChrome(
     }
     if (forwarding) {
         val rooms by viewModel.rooms.collectAsStateWithLifecycle()
-        ForwardSheet(
-            rooms = rooms?.filter { it.id != viewModel.roomId },
+        ChatPickerSheet(
+            R.string.forward_title,
+            rooms?.filter { it.id != viewModel.roomId },
             onPick = {
                 forwarding = false
-                viewModel.forward(entry, it)
+                viewModel.forward(entry, it.id)
             },
             onDismiss = { forwarding = false }
         )

@@ -75,7 +75,7 @@ internal fun NetworkTabs(sources: List<SourceCount>, selected: RoomSource, onSel
         val shares = if (sources.size <= EVEN_TABS) rememberTabShares(sources, maxWidth - TrackMargin * 2) else null
         LazyRow(
             state = listState,
-            contentPadding = PaddingValues(horizontal = TrackInset),
+            contentPadding = PaddingValues(TrackInset),
             modifier = Modifier
                 .padding(horizontal = TrackMargin, vertical = 4.dp)
                 .height(TrackHeight)

@@ -30,18 +30,11 @@ import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
- * The on-device AI, as one card per feature: what it does, whether it is ready, its switch, and,
- * opened, the models it runs on. Keeping results on the phone, writing with Claude instead, and
- * where downloads come from close it.
+ * The AI, one group per feature: what it does with its switch, and the models it runs on. Keeping
+ * results on the phone, writing in the cloud instead, and where downloads come from close it.
  */
 @Composable
-internal fun AiSettings(
-    current: AppSettings,
-    viewModel: SettingsViewModel,
-    ai: AiSettingsViewModel = hiltViewModel(),
-    speech: SpeechSettingsViewModel = hiltViewModel(),
-    translation: TranslationSettingsViewModel = hiltViewModel()
-) {
+internal fun AiSettings(current: AppSettings, viewModel: SettingsViewModel, ai: AiSettingsViewModel = hiltViewModel()) {
     if (!ai.supported) {
         SegmentedRow(
             headline = stringResource(R.string.settings_ai_unsupported),
@@ -51,40 +44,12 @@ internal fun AiSettings(
         return
     }
     val model by ai.model.collectAsStateWithLifecycle()
-    val voice by speech.model.collectAsStateWithLifecycle()
-    val pairs by translation.pairs.collectAsStateWithLifecycle()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AiHero(if (current.aiCloud) R.string.settings_ai_intro_cloud else R.string.settings_ai_intro)
-        FeatureCard(
-            icon = Symbols.Summarize,
-            shape = FeatureShapes.Summaries,
-            title = stringResource(R.string.feature_summaries),
-            description = stringResource(R.string.feature_summaries_description),
-            status = statusOf(model?.let { ai.models.shortNameOf(it) }),
-            checked = current.aiSummaries,
-            onCheckedChange = viewModel::setAiSummaries
-        ) { LanguageModels(ai) }
-        if (current.aiSummaries) MorningCatchUpSetting(current, viewModel)
-        FeatureCard(
-            icon = Symbols.SpeechToText,
-            shape = FeatureShapes.Voice,
-            title = stringResource(R.string.feature_voice),
-            description = stringResource(R.string.feature_voice_description),
-            status = statusOf(voice?.let { speech.models.shortNameOf(it) }),
-            checked = current.autoTranscribe,
-            onCheckedChange = viewModel::setAutoTranscribe
-        ) { SpeechModels(speech) }
-        FeatureCard(
-            icon = Symbols.Translate,
-            shape = FeatureShapes.Translation,
-            title = stringResource(R.string.feature_translation),
-            description = stringResource(R.string.feature_translation_description),
-            status = if (pairs.isEmpty()) {
-                FeatureStatus(stringResource(R.string.feature_needs_pair), ready = false)
-            } else {
-                FeatureStatus(stringResource(R.string.feature_ready, pairs.joinToString { labelOf(it) }), ready = true)
-            }
-        ) { TranslationModels(translation) }
+        SummariesFeature(current, viewModel, ai)
+        if (current.aiSummaries && (model != null || current.aiCloud)) MorningCatchUpSetting(current, viewModel)
+        SpeechFeature(current, viewModel)
+        TranslationFeature()
         SwitchGroup(
             listOf(
                 SwitchSetting(
@@ -98,26 +63,25 @@ internal fun AiSettings(
     }
 }
 
-/** Ready with [installed]'s short name, or needing a model. */
+/** Summaries, and the Ministral model that writes them unless the cloud does. */
 @Composable
-private fun statusOf(installed: Int?): FeatureStatus = if (installed == null) {
-    FeatureStatus(stringResource(R.string.feature_needs_model), ready = false)
-} else {
-    FeatureStatus(stringResource(R.string.feature_ready, stringResource(installed)), ready = true)
-}
-
-/** The Ministral models every text feature runs on. */
-@Composable
-private fun LanguageModels(ai: AiSettingsViewModel) {
+private fun SummariesFeature(current: AppSettings, viewModel: SettingsViewModel, ai: AiSettingsViewModel) {
     val model by ai.model.collectAsStateWithLifecycle()
     val transfer by ai.transfer.collectAsStateWithLifecycle()
-    ModelCards(
-        models = ai.models,
-        installed = model,
-        transfer = transfer,
+    FeatureGroup(
         icon = Symbols.Summarize,
-        rejected = R.string.settings_ai_model_rejected,
-        actions = ModelActions(ai::download, ai::import, ai::cancel, ai::remove)
+        title = stringResource(R.string.feature_summaries),
+        summary = stringResource(R.string.feature_summaries_description),
+        models = modelOf(model, cloud = current.aiCloud),
+        strips = modelStrips(
+            models = ai.models,
+            installed = model,
+            transfer = transfer,
+            rejected = R.string.settings_ai_model_rejected,
+            actions = ModelActions(ai::download, ai::import, ai::cancel, ai::remove)
+        ),
+        checked = current.aiSummaries,
+        onCheckedChange = viewModel::setAiSummaries
     )
 }
 

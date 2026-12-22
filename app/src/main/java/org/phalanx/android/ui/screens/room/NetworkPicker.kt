@@ -47,8 +47,8 @@ import org.phalanx.android.ui.theme.Symbols
 /**
  * Which network the next message goes through, above the composer of a person's thread. A reply or
  * an edit goes where its message came from, so [mode] fixes it then and the choice is not offered.
- * Each network in the list says how long a message it takes, from [budgetOf], so the choice can be
- * made for a long message before it is split.
+ * A network that caps a message's length says so, from [budgetOf], so the choice can be made for a
+ * long message before it is split.
  */
 @Composable
 internal fun NetworkPicker(
@@ -128,11 +128,6 @@ internal fun NetworkPicker(
 @Composable
 private fun NetworkRow(chat: RoomSummary, budget: Int?, current: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val note = if (budget != null) {
-        stringResource(R.string.network_limit, NumberFormat.getIntegerInstance().format(budget))
-    } else {
-        stringResource(R.string.network_no_limit)
-    }
     DropdownMenuItem(
         text = {
             Column {
@@ -141,7 +136,13 @@ private fun NetworkRow(chat: RoomSummary, budget: Int?, current: Boolean, onClic
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium
                 )
-                Text(note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                if (budget != null) {
+                    Text(
+                        stringResource(R.string.network_limit, NumberFormat.getIntegerInstance().format(budget)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
             }
         },
         leadingIcon = { SourceIcon(sourceOf(chat), size = 28.dp) },

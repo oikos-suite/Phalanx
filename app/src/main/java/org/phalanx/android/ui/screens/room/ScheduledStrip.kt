@@ -1,12 +1,9 @@
 package org.phalanx.android.ui.screens.room
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -17,14 +14,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ScheduledMessage
-import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.ShortDates
+import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -46,7 +42,6 @@ internal fun ScheduledStrip(
 @Composable
 private fun ScheduledRow(message: ScheduledMessage, onSendNow: (String) -> Unit, onCancel: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val context = LocalContext.current
     val failed = message.failed
     Surface(
         shape = MediumShape,
@@ -66,37 +61,32 @@ private fun ScheduledRow(message: ScheduledMessage, onSendNow: (String) -> Unit,
                 modifier = Modifier.size(20.dp)
             )
             Column(Modifier.weight(1f)) {
-                val time = DateUtils.formatDateTime(
-                    context,
-                    message.sendAtMillis,
-                    DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL
-                )
+                val time = ShortDates.dateTime(message.sendAtMillis, dateLocale())
                 Text(
                     text = if (failed) {
                         stringResource(R.string.schedule_failed)
                     } else {
                         stringResource(R.string.schedule_at, time)
                     },
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = message.text,
                     style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
                     color = if (failed) colors.onErrorContainer else colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            PressOutlinedButton(
-                onClick = { onSendNow(message.id) },
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(stringResource(R.string.schedule_send_now), style = MaterialTheme.typography.labelLarge)
-            }
-            IconButton(onClick = { onCancel(message.id) }) {
-                Icon(Symbols.Close, contentDescription = stringResource(R.string.schedule_cancel))
+            Row {
+                IconButton(onClick = { onSendNow(message.id) }) {
+                    Icon(Symbols.Send, contentDescription = stringResource(R.string.schedule_send_now))
+                }
+                IconButton(onClick = { onCancel(message.id) }) {
+                    Icon(Symbols.Close, contentDescription = stringResource(R.string.schedule_cancel))
+                }
             }
         }
     }

@@ -45,7 +45,7 @@ fun SettingsCategoryScreen(
     }
     SettingsCategoryFrame(category, snackbar, onBack) {
         if (category == SettingsCategory.Security) {
-            SecuritySettings(onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
+            SecuritySettings(snackbar, onOpenDevices) { settings?.let { ScreenPrivacySection(it, viewModel) } }
             return@SettingsCategoryFrame
         }
         if (category == SettingsCategory.Notifications) {
@@ -54,20 +54,19 @@ fun SettingsCategoryScreen(
         }
         if (category == SettingsCategory.Storage) {
             StorageSettings(snackbar)
+            settings?.let { MediaSettings(it, viewModel) }
             return@SettingsCategoryFrame
         }
         val current = settings ?: return@SettingsCategoryFrame
         when (category) {
             SettingsCategory.Appearance -> AppearanceSettings(current, viewModel)
             SettingsCategory.Conversations -> ConversationSettings(current, viewModel)
-            SettingsCategory.Media -> MediaSettings(current, viewModel)
             SettingsCategory.Privacy -> {
                 PrivacySettings(current, viewModel)
                 MessageHistorySection(current, viewModel, onOpenDeletedMessages)
                 BlockedUsersSection(blocked, viewModel::unblock)
             }
             SettingsCategory.Ai -> AiSettings(current, viewModel)
-            SettingsCategory.About -> AboutSettings()
             SettingsCategory.Security, SettingsCategory.Notifications, SettingsCategory.Storage -> Unit
         }
     }

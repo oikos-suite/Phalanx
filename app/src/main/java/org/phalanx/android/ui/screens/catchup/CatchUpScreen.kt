@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.PressTonalButton
@@ -116,7 +117,11 @@ internal fun CatchUpLayout(
     ) { padding ->
         if (cards.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.catch_up_empty), style = MaterialTheme.typography.bodyLarge)
+                EmptyState(
+                    Symbols.Check,
+                    stringResource(R.string.catch_up_empty),
+                    hint = stringResource(R.string.catch_up_empty_hint)
+                )
             }
             return@GlassScaffold
         }

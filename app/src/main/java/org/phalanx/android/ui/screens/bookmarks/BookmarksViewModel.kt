@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.phalanx.android.data.model.Bookmark
+import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.repository.BookmarkRepository
 import org.phalanx.android.data.repository.RoomListRepository
 
@@ -35,6 +37,11 @@ class BookmarksViewModel @Inject constructor(
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    /** The chats by ID, for the face each saved message shows. */
+    val chats: StateFlow<Map<String, RoomSummary>> = roomList.rooms
+        .map { rooms -> rooms.orEmpty().associateBy { it.id } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyMap())
 
     init {
         viewModelScope.launch { mutableFailed.value = repository.refresh().isFailure }

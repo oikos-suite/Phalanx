@@ -71,8 +71,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_mark_chat_unread)
     val MarkChatRead: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_mark_chat_read)
-    val Stacks: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_stacks)
     val Hub: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_hub)
     val Download: ImageVector
@@ -143,6 +141,8 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_edit)
     val DoneAll: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_done_all)
+    val Cloud: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_cloud)
     val CloudOff: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_cloud_off)
     val Devices: ImageVector
@@ -211,6 +211,4 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_settings)
     val Menu: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_menu)
-    val MoreVert: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_more_vert)
 }

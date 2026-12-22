@@ -36,8 +36,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -47,6 +45,7 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.CheckSwitch
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.SheetTitle
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -74,18 +73,12 @@ internal fun ScheduleSheet(
         }
     }
     ModalSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
-            Text(
-                text = stringResource(title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
-            )
+        SheetTitle(stringResource(title))
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
             preview?.let {
                 Text(
                     stringResource(R.string.transcript_quoted, it),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis

@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +26,9 @@ import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Reminder
+import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.CardTag
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.SavedMessageCard
@@ -47,11 +48,12 @@ fun RemindersScreen(
     viewModel: RemindersViewModel = hiltViewModel()
 ) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
+    val chats by viewModel.chats.collectAsStateWithLifecycle()
     val snackbar = remember { NoticeHostState() }
     val scope = rememberCoroutineScope()
     val cancelled = stringResource(R.string.reminders_cancelled)
     val undo = stringResource(R.string.undo)
-    RemindersLayout(reminders, snackbar, onBack, onOpenMessage) { reminder ->
+    RemindersLayout(reminders, chats, snackbar, onBack, onOpenMessage) { reminder ->
         // Cancelling can be taken back for as long as the note shows.
         viewModel.cancel(reminder.id)
         scope.launch { snackbar.showUndo(cancelled, undo) { viewModel.restore(reminder) } }
@@ -62,6 +64,8 @@ fun RemindersScreen(
 @Composable
 internal fun RemindersLayout(
     reminders: List<Reminder>,
+    /** By room ID, for the faces. */
+    chats: Map<String, RoomSummary>,
     snackbar: NoticeHostState,
     onBack: () -> Unit,
     onOpenMessage: (roomId: String, eventId: String) -> Unit,
@@ -94,11 +98,10 @@ internal fun RemindersLayout(
         ) {
             if (reminders.isEmpty()) {
                 item(key = "empty") {
-                    Text(
-                        text = stringResource(R.string.reminders_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                    EmptyState(
+                        Symbols.AlarmOn,
+                        stringResource(R.string.reminders_empty),
+                        hint = stringResource(R.string.reminders_empty_hint)
                     )
                 }
             }
@@ -113,6 +116,7 @@ internal fun RemindersLayout(
                             face = reminder.roomName,
                             place = reminder.roomName,
                             text = reminder.preview,
+                            chat = chats[reminder.roomId],
                             tag = {
                                 CardTag(
                                     Symbols.Schedule,

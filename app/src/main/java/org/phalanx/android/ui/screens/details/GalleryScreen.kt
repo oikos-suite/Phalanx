@@ -38,6 +38,7 @@ import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
+import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
@@ -119,7 +120,12 @@ private fun FilesList(
     contentPadding: PaddingValues,
     onOpen: (TimelineEntry.Message) -> Unit
 ) {
-    LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) {
+    LazyColumn(
+        state = state,
+        verticalArrangement = Arrangement.spacedBy(SegmentGap),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = contentPadding
+    ) {
         itemsIndexed(files, key = { _, message -> message.id }) { index, message ->
             FileRow(message, segmentedShape(index, files.size)) { onOpen(message) }
         }
@@ -143,7 +149,7 @@ private fun MediaGrid(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(media, key = { it.id }) { message -> MediaTile(message, Modifier, onOpen) }
+        items(media, key = { it.id }) { message -> MediaTile(message.body) { onOpen(message) } }
         item(key = END_KEY, span = { GridItemSpan(maxLineSpan) }) {
             GalleryEnd(loading, media.isEmpty(), R.string.details_media_none)
         }

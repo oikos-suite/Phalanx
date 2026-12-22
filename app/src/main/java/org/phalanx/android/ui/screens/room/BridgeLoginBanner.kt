@@ -75,7 +75,7 @@ internal fun BridgeLoginBanner(
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 PressTextButton(onClick = { botChat?.let(onOpenBotChat) }) {
-                    Text(stringResource(R.string.bridge_sign_in), color = colors.error)
+                    Text(stringResource(R.string.bridge_sign_in), color = colors.onErrorContainer)
                 }
             }
         }

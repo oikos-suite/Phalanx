@@ -38,11 +38,8 @@ import org.phalanx.android.ui.theme.faceShape
 internal fun DetailsHeader(
     room: RoomSummary,
     trust: UserTrust?,
-    translating: Boolean?,
     onFavourite: (Boolean) -> Unit,
-    onUnread: (Boolean) -> Unit,
-    onPinned: () -> Unit,
-    onTranslate: (Boolean) -> Unit
+    onUnread: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val person = room.isDirect
@@ -100,7 +97,7 @@ internal fun DetailsHeader(
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
         }
-        QuickButtons(room, translating, onFavourite, onUnread, onPinned, onTranslate)
+        QuickButtons(room, onFavourite, onUnread)
     }
 }
 

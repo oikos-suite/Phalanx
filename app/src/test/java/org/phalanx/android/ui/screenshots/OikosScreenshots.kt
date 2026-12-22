@@ -38,10 +38,9 @@ import org.phalanx.android.ui.screens.room.Reactors
 import org.phalanx.android.ui.screens.room.ReactorsSheet
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
 import org.phalanx.android.ui.screens.settings.DuressRemoveSheet
-import org.phalanx.android.ui.screens.settings.FeatureCard
-import org.phalanx.android.ui.screens.settings.FeatureShapes
-import org.phalanx.android.ui.screens.settings.FeatureStatus
+import org.phalanx.android.ui.screens.settings.FeatureGroup
 import org.phalanx.android.ui.screens.settings.LockDelay
+import org.phalanx.android.ui.screens.settings.modelOf
 import org.phalanx.android.ui.theme.Symbols
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -143,18 +142,18 @@ class OikosScreenshots {
     @Test
     fun unreadJump() = compose.shoot("39_conversation_non_lus") { Conversation(unread = 12) }
 
-    /** An AI feature card with its switch on, as on the AI settings page. */
+    /** An AI feature with its switch on, as on the AI settings page. */
     @Test
     fun featureCard() = compose.shoot("40_carte_ia") {
         Box(Modifier.padding(16.dp)) {
-            FeatureCard(
+            FeatureGroup(
                 icon = Symbols.Summarize,
-                shape = FeatureShapes.Summaries,
                 title = stringResource(R.string.feature_summaries),
-                description = stringResource(R.string.feature_summaries_description),
-                status = FeatureStatus("Gemma 3 1B", ready = true),
+                summary = stringResource(R.string.feature_summaries_description),
+                models = modelOf("model"),
+                strips = emptyList(),
                 checked = true
-            ) {}
+            )
         }
     }
 

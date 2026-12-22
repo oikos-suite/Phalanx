@@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
@@ -53,7 +51,10 @@ import org.phalanx.android.ui.screens.room.chatTint
 import org.phalanx.android.ui.screens.room.rememberRoomTint
 import org.phalanx.android.ui.theme.Symbols
 
-/** Everything about one conversation: who and what it is, pinned messages, shared media and files. */
+/**
+ * Everything about one conversation: who and what it is, what it holds (pinned messages, photos,
+ * files, members), then its settings. A part with nothing in it is left out.
+ */
 @Composable
 fun RoomDetailsScreen(
     onBack: () -> Unit,
@@ -98,7 +99,6 @@ fun RoomDetailsScreen(
     val members by viewModel.members.collectAsStateWithLifecycle()
 
     val list = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val translator: RoomTranslateViewModel = hiltViewModel()
     val translation by translator.state.collectAsStateWithLifecycle()
     // The chat's own colour washes down from the top, as it does in the chat itself.
@@ -153,36 +153,32 @@ fun RoomDetailsScreen(
                     DetailsHeader(
                         current,
                         trust,
-                        translating = if (translation.installed.isEmpty()) null else translation.chosen != null,
                         onFavourite = viewModel::setFavourite,
-                        onUnread = viewModel::setUnread,
-                        // The pinned messages sit near the foot, ahead of the last few fixed sections.
-                        onPinned = {
-                            val at = list.layoutInfo.totalItemsCount - TAIL_ITEMS - pinnedItems(pinned)
-                            scope.launch { list.animateScrollToItem(at.coerceAtLeast(0)) }
-                        },
-                        onTranslate = translator::setEnabled
+                        onUnread = viewModel::setUnread
                     )
                 }
             }
+            // What the chat holds, then how it behaves, then leaving it.
             item { AlsoOnSection(onOpenRoom) }
+            pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
+            mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
+            if (!current.isDirect) membersSection(members, showAllMembers) { showAllMembers = true }
             item { DetailsNotifySection(current.notifyMode, viewModel::setNotifyMode) }
             item { ChatThemeSection(avatarTint) }
-            mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
-            membersSection(members, showAllMembers) { showAllMembers = true }
+            // Without a language pair on the phone there is nothing to switch on: AI settings offers them.
+            if (translation.installed.isNotEmpty()) item { DetailsTranslateSection(translator) }
             item { DetailsPrivacySection(prefs, viewModel) }
-            pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
-            item { DetailsTranslateSection(translator) }
             item { ManageSection(current.name, current.dmUserId, viewModel::block, viewModel::leave) }
         }
     }
 }
 
-/** Blocking the person and leaving, each asking in place before it happens. */
+/** Linking the chat to another network's, then blocking and leaving, which ask in place first. */
 @Composable
 private fun ManageSection(name: String, dmUser: String?, onBlock: (String) -> Unit, onLeave: () -> Unit) {
     SegmentedSection(stringResource(R.string.details_manage)) {
-        val count = if (dmUser != null) 2 else 1
+        val count = if (dmUser != null) 3 else 2
+        LinkChatRow(segmentedShape(0, count))
         if (dmUser != null) {
             InlineConfirm(
                 icon = Symbols.Block,
@@ -191,7 +187,7 @@ private fun ManageSection(name: String, dmUser: String?, onBlock: (String) -> Un
                 body = stringResource(R.string.block_body),
                 confirmLabel = stringResource(R.string.action_block),
                 onConfirm = { onBlock(dmUser) },
-                shape = segmentedShape(0, count)
+                shape = segmentedShape(1, count)
             )
         }
         InlineConfirm(
@@ -209,18 +205,9 @@ private fun ManageSection(name: String, dmUser: String?, onBlock: (String) -> Un
 private const val HEADER_SHRINK = 0.6f
 private const val CENTRE = 0.5f
 
-// After the pinned messages: translation and managing the chat, one item each.
-private const val TAIL_ITEMS = 2
-
-/** The items [pinnedSection] adds: its title, then each message or one line saying there is none. */
-private fun pinnedItems(pinned: List<TimelineEntry.Message>?) = 1 + (pinned?.size ?: 0).coerceAtLeast(1)
-
 private fun LazyListScope.pinnedSection(pinned: List<TimelineEntry.Message>?, onOpen: (eventId: String) -> Unit) {
+    if (pinned.isNullOrEmpty()) return
     item { DetailsSectionTitle(R.string.details_pinned) }
-    if (pinned.isNullOrEmpty()) {
-        item { EmptyNote(stringResource(if (pinned == null) R.string.loading else R.string.details_pinned_none)) }
-        return
-    }
     itemsIndexed(pinned, key = { _, message -> "pin-${message.id}" }) { index, message ->
         // Pinned events always come from the server, so they always have an event ID.
         PinnedRow(message, segmentedShape(index, pinned.size)) { message.eventId?.let(onOpen) }

@@ -81,7 +81,7 @@ class CatchUpScreenshots {
     fun details() = compose.shoot("09_details") {
         val room = rooms[1].copy(memberCount = 4)
         Column(Modifier.fillMaxSize().screenGlow(avatarTone(room.name)).padding(horizontal = 16.dp)) {
-            Details(room, translating = false)
+            Details(room)
         }
     }
 
@@ -91,16 +91,16 @@ class CatchUpScreenshots {
         Column(
             Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary).padding(horizontal = 16.dp)
         ) {
-            Details(room, translating = null)
+            Details(room)
         }
     }
 }
 
 /** The details' face and first section, in the content colour the screen's Scaffold gives them. */
 @Composable
-internal fun Details(room: RoomSummary, translating: Boolean?) {
+internal fun Details(room: RoomSummary) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        DetailsHeader(room, null, translating, {}, {}, {}, {})
+        DetailsHeader(room, null, {}, {})
         DetailsNotifySection(NotifyMode.All) {}
     }
 }

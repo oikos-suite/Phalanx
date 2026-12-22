@@ -45,12 +45,8 @@ import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.faceShape
 
-/** At most this many favourites ride the rail; the Favourites chip lists them all. */
-internal const val MAX_RAIL_ROOMS = 12
-
-/** The favourites, in the list's own order (latest activity first), up to the rail's limit. */
-internal fun railRooms(rooms: List<RoomSummary>): List<RoomSummary> =
-    rooms.asSequence().filter { it.isFavourite }.take(MAX_RAIL_ROOMS).toList()
+/** The favourites, in the list's own order (latest activity first). */
+internal fun railRooms(rooms: List<RoomSummary>): List<RoomSummary> = rooms.filter { it.isFavourite }
 
 /**
  * The favourite chats as a row of faces above the list, one tap from the top of the screen. A ring

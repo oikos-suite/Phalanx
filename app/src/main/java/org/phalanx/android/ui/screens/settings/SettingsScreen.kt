@@ -3,10 +3,8 @@ package org.phalanx.android.ui.screens.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,11 +22,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.phalanx.android.BuildConfig
 import org.phalanx.android.R
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.GlassScaffold
@@ -42,10 +45,11 @@ import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.components.stagger
+import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 
-/** The settings home: who is signed in, then one row per page of settings. */
+/** The settings home: who is signed in, then one row per page of settings, by subject. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -91,33 +95,56 @@ internal fun SettingsLayout(
         ) {
             ProfileCard(profile, avatar, onOpenAccount)
             Spacer(Modifier.height(16.dp))
-            SegmentedRow(
-                headline = stringResource(R.string.bridges_title),
-                supporting = stringResource(R.string.bridges_summary),
-                shape = segmentedShape(0, 1),
-                leading = { IconTile(Symbols.Hub) },
-                trailing = { Icon(Symbols.KeyboardArrowRight, contentDescription = null) },
-                interaction = Modifier.clickable { onOpenBridges() }
-            )
-            Spacer(Modifier.height(16.dp))
-            // Two tiles a row, rising in one after another: the pages scan as a grid of shapes.
-            SettingsCategory.entries.withIndex().chunked(2).forEach { pair ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = TileGap),
-                    horizontalArrangement = Arrangement.spacedBy(TileGap)
-                ) {
-                    pair.forEach { (index, category) ->
-                        CategoryTile(
-                            category,
-                            onClick = { onOpenCategory(category) },
-                            modifier = Modifier.weight(1f).fillMaxHeight().riseIn(stagger(index, step = TILE_STAGGER))
-                        )
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+            BridgesRow(onOpenBridges)
+            CategoryRow(SettingsCategory.Notifications, segmentedShape(1, 2), order = 1, onOpenCategory)
+            CategoryGroups.forEachIndexed { group, categories ->
+                Spacer(Modifier.height(16.dp))
+                val before = 2 + CategoryGroups.take(group).sumOf { it.size }
+                categories.forEachIndexed { index, category ->
+                    CategoryRow(category, segmentedShape(index, categories.size), before + index, onOpenCategory)
                 }
             }
+            Text(
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+            )
         }
     }
+}
+
+@Composable
+private fun BridgesRow(onClick: () -> Unit) {
+    SegmentedRow(
+        headline = stringResource(R.string.bridges_title),
+        supporting = stringResource(R.string.bridges_summary),
+        shape = segmentedShape(0, 2),
+        modifier = Modifier.riseIn(0L),
+        leading = { IconTile(Symbols.Hub, ToneAccounts, AvatarInk) },
+        trailing = { Icon(Symbols.KeyboardArrowRight, contentDescription = null) },
+        interaction = Modifier.clickable(onClick = onClick)
+    )
+}
+
+/** One page: its icon on its own pastel, its name and what it holds, rising in at its [order]. */
+@Composable
+private fun CategoryRow(
+    category: SettingsCategory,
+    shape: Shape,
+    order: Int,
+    onOpen: (SettingsCategory) -> Unit
+) {
+    SegmentedRow(
+        headline = stringResource(category.title),
+        supporting = stringResource(category.summary),
+        shape = shape,
+        modifier = Modifier.riseIn(stagger(order, step = ROW_STAGGER)),
+        leading = { IconTile(ImageVector.vectorResource(category.icon), toneOf(category), AvatarInk) },
+        trailing = { Icon(Symbols.KeyboardArrowRight, contentDescription = null) },
+        interaction = Modifier.clickable { onOpen(category) }
+    )
 }
 
 /** The signed-in account with its photo and display name; opens the account page. */
@@ -167,5 +194,14 @@ private fun ProfileCard(profile: AccountProfile?, avatar: ImageBitmap?, onClick:
     }
 }
 
-private const val TILE_STAGGER = 40L
-private val TileGap = 8.dp
+/** Under what comes in (the accounts and their notifications): how the app looks and works, then who sees what. */
+private val CategoryGroups = listOf(
+    listOf(
+        SettingsCategory.Appearance,
+        SettingsCategory.Conversations,
+        SettingsCategory.Storage,
+        SettingsCategory.Ai
+    ),
+    listOf(SettingsCategory.Privacy, SettingsCategory.Security)
+)
+private const val ROW_STAGGER = 40L

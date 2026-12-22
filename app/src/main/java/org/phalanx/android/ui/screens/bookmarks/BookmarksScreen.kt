@@ -20,6 +20,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Bookmark
+import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenContainer
@@ -40,13 +42,16 @@ fun BookmarksScreen(
 ) {
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
-    BookmarksLayout(bookmarks, failed, onBack, onOpenMessage, onRemove = viewModel::remove)
+    val chats by viewModel.chats.collectAsStateWithLifecycle()
+    BookmarksLayout(bookmarks, chats, failed, onBack, onOpenMessage, onRemove = viewModel::remove)
 }
 
 /** The saved messages from what [BookmarksScreen] collects; [failed] when they could not sync. */
 @Composable
 internal fun BookmarksLayout(
     bookmarks: List<Bookmark>,
+    /** By room ID, for the faces. */
+    chats: Map<String, RoomSummary>,
     failed: Boolean,
     onBack: () -> Unit,
     onOpenMessage: (roomId: String, eventId: String) -> Unit,
@@ -88,11 +93,10 @@ internal fun BookmarksLayout(
             }
             if (bookmarks.isEmpty()) {
                 item(key = "empty") {
-                    Text(
-                        text = stringResource(R.string.bookmarks_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                    EmptyState(
+                        Symbols.Bookmark,
+                        stringResource(R.string.bookmarks_empty),
+                        hint = stringResource(R.string.bookmarks_empty_hint)
                     )
                 }
             }
@@ -101,12 +105,13 @@ internal fun BookmarksLayout(
                     face = bookmark.roomName.ifBlank { bookmark.senderName },
                     place = bookmark.roomName.ifBlank { stringResource(R.string.bookmarks_title) },
                     text = bookmark.preview.ifBlank { stringResource(R.string.bookmarks_other_device) },
+                    chat = chats[bookmark.roomId],
                     meta = listOf(bookmark.senderName, savedAt(bookmark)).filter { it.isNotBlank() }
                         .joinToString(" ${stringResource(R.string.dot_separator)} "),
                     action = {
                         IconButton(onClick = { onRemove(bookmark.eventId) }) {
                             Icon(
-                                Symbols.Star,
+                                Symbols.BookmarkFilled,
                                 contentDescription = stringResource(R.string.bookmarks_remove),
                                 tint = MaterialTheme.colorScheme.primary
                             )

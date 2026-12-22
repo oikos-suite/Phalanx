@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.Dp
 
 /**
  * A thin rounded bar filling to [progress] in the accent colour, on [track]: one accent per view,
- * so progress never brings a second colour in. [alpha] lets a caller make the fill breathe while
- * work is under way.
+ * so progress never brings a second colour in. On a bubble, [fill] is the bubble's own ink. [alpha]
+ * lets a caller make the fill breathe while work is under way.
  */
 @Composable
 internal fun FillBar(
@@ -24,9 +24,9 @@ internal fun FillBar(
     height: Dp,
     modifier: Modifier = Modifier,
     track: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    fill: Color = MaterialTheme.colorScheme.primary,
     alpha: () -> Float = { 1f }
 ) {
-    val colors = MaterialTheme.colorScheme
     Box(
         modifier
             .fillMaxWidth()
@@ -40,7 +40,7 @@ internal fun FillBar(
                 .height(height)
                 .graphicsLayer { this.alpha = alpha() }
                 .clip(CircleShape)
-                .background(colors.primary)
+                .background(fill)
         )
     }
 }

@@ -48,17 +48,17 @@ internal val StoragePart.icon: ImageVector
 
 /**
  * Each part takes the pastel of the settings page it belongs to, so the bar reads like the
- * settings grid; the parts with no page of their own take quiet colours from the theme.
+ * settings list; the parts with no page of their own take quiet colours from the theme.
  */
 @Composable
 @ReadOnlyComposable
 internal fun StoragePart.tone(): Color = when (this) {
     StoragePart.Messages -> toneOf(SettingsCategory.Conversations)
-    StoragePart.Media -> toneOf(SettingsCategory.Media)
+    StoragePart.Media -> ToneAccounts
     StoragePart.Keys -> toneOf(SettingsCategory.Security)
     StoragePart.Search -> toneOf(SettingsCategory.Appearance)
     StoragePart.Ai -> toneOf(SettingsCategory.Ai)
     StoragePart.Temporary -> toneOf(SettingsCategory.Notifications)
-    StoragePart.App -> toneOf(SettingsCategory.About)
+    StoragePart.App -> ToneApp
     StoragePart.Other -> MaterialTheme.colorScheme.outline
 }

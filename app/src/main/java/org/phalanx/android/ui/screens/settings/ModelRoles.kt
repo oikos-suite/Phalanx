@@ -23,19 +23,6 @@ internal val KnownModel.role: Int
         else -> R.string.model_role_other
     }
 
-/** The installed model's short name, for a feature's status; [name] is one of these models. */
-@StringRes
-internal fun List<KnownModel>.shortNameOf(name: String): Int? = firstOrNull { it.name == name }?.let {
-    when {
-        "Q4_K_M" in name -> R.string.model_short_ministral_q4
-        "Q5_K_M" in name -> R.string.model_short_ministral_q5
-        "base" in name -> R.string.model_short_whisper_base
-        "small" in name -> R.string.model_short_whisper_small
-        "large" in name -> R.string.model_short_whisper_large
-        else -> R.string.model_role_other
-    }
-}
-
 /** One line under a section's title: what its models do, in plain words. */
 @Composable
 internal fun SectionLead(@StringRes text: Int) {

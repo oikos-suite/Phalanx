@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,19 +83,13 @@ internal fun NeedCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val waiting = need.kind == NeedKind.Waiting
-            Surface(
-                shape = CircleShape,
-                // Waiting on the user takes the tonal accent; a promise stays a quiet step up.
-                color = if (waiting) colors.secondaryContainer else colors.surfaceContainerHighest,
-                contentColor = if (waiting) colors.onSecondaryContainer else colors.onSurfaceVariant
-            ) {
-                Text(
-                    stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
+            // Words over the message, not a pill: it can't be pressed. Waiting on the user takes the accent.
+            Text(
+                stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (waiting) colors.primary else colors.onSurfaceVariant
+            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MatrixAvatar(
                     name = need.card.room.name,

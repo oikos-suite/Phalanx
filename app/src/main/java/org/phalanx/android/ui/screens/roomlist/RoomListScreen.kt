@@ -1,5 +1,6 @@
 package org.phalanx.android.ui.screens.roomlist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,11 +63,6 @@ fun RoomListScreen(
     var menuFor by remember { mutableStateOf<RoomSummary?>(null) }
     val peek: PeekViewModel = hiltViewModel()
     val peekLines by peek.lines.collectAsStateWithLifecycle()
-    val focusing by viewModel.focus.collectAsStateWithLifecycle()
-    val later by viewModel.later.collectAsStateWithLifecycle()
-    // The deck's top card peeks on its own, apart from the long-press menu's peek.
-    val deckPeek: PeekViewModel = hiltViewModel(key = DECK_PEEK)
-    val deckLines by deckPeek.lines.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { NoticeHostState() }
     val failure = stringResource(R.string.timeline_action_failed)
@@ -93,10 +89,13 @@ fun RoomListScreen(
             }
         }
     }
+    // The archives are a place the side panel opens: going back leaves them, not the app.
+    BackHandler(enabled = loaded?.filter == RoomFilter.Archived) { viewModel.setFilter(RoomFilter.All) }
     RoomListDrawer(
         drawerState = drawer,
         enabled = loaded != null,
         reminders = reminders,
+        archived = loaded?.archivedCount ?: 0,
         account = profile,
         avatar = avatar,
         onOpenAccount = {
@@ -110,6 +109,11 @@ fun RoomListScreen(
         onOpenBookmarks = {
             scope.launch { drawer.close() }
             onOpenBookmarks()
+        },
+        onOpenArchived = {
+            scope.launch { drawer.close() }
+            viewModel.setSource(RoomSource.All)
+            viewModel.setFilter(RoomFilter.Archived)
         },
         onOpenPeople = {
             scope.launch { drawer.close() }
@@ -144,14 +148,7 @@ fun RoomListScreen(
                 )
             },
             notices = snackbar,
-            floatingActionButton = {
-                HomeToolbar(
-                    focusing = focusing,
-                    enabled = loaded != null,
-                    onSearch = { searching = true },
-                    onFocus = viewModel::setFocus
-                )
-            },
+            floatingActionButton = { HomeSearch(onSearch = { searching = true }) },
             floatingActionButtonPosition = FabPosition.Center
         ) { padding ->
             // Keyed on the kind of state, so the skeleton fades into the list once, not on every update.
@@ -177,18 +174,7 @@ fun RoomListScreen(
                         },
                         liftedId = menuFor?.id,
                         onToggleRead = { viewModel.setUnread(it, !it.hasUnread) },
-                        onToggleArchived = ::toggleArchived,
-                        focus = if (focusing) {
-                            FocusActions(
-                                later,
-                                deckLines,
-                                deckPeek::peek,
-                                onRead = { viewModel.setUnread(it, false) },
-                                onLater = viewModel::putOff
-                            )
-                        } else {
-                            null
-                        }
+                        onToggleArchived = ::toggleArchived
                     )
                 }
             }
@@ -230,5 +216,3 @@ fun RoomListScreen(
         }
     )
 }
-
-private const val DECK_PEEK = "focus_deck_peek"

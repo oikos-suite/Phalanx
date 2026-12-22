@@ -7,11 +7,13 @@ import org.phalanx.android.data.model.RoomSummary
 /** Rooms quiet this long file themselves under Archived until something new arrives. */
 internal const val AUTO_ARCHIVE_MILLIS = 30L * 24 * 60 * 60 * 1000
 
-/** The chips above the list. Every filter but [Archived] leaves archived rooms out. */
+/**
+ * What the list is narrowed to: the chips above it, and [Archived] from the side panel. Every filter
+ * but [Archived] leaves archived rooms out.
+ */
 enum class RoomFilter(@StringRes val label: Int) {
     All(R.string.roomlist_filter_all),
     Unread(R.string.roomlist_filter_unread),
-    Favourites(R.string.roomlist_filter_favourites),
     People(R.string.roomlist_filter_people),
     Groups(R.string.roomlist_filter_groups),
     Archived(R.string.roomlist_filter_archived);
@@ -21,8 +23,6 @@ enum class RoomFilter(@StringRes val label: Int) {
         return when (this) {
             All -> !archived
             Unread -> !archived && room.hasUnread
-            // Favourites are what the user asked to keep at hand, so they never auto-archive.
-            Favourites -> room.isFavourite
             People -> !archived && room.isDirect
             Groups -> !archived && !room.isDirect
             Archived -> archived

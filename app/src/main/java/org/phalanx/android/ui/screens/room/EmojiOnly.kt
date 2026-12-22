@@ -10,6 +10,9 @@ private const val MAX_BIG_EMOJI = 3
  */
 internal fun isEmojiOnly(text: String): Boolean = emojiIn(text)?.let { it.size <= MAX_BIG_EMOJI } == true
 
+/** One emoji as the reader sees it, whatever it takes to write it. */
+internal fun String.isSingleEmoji(): Boolean = emojiIn(this)?.size == 1
+
 /** The emoji [text] is made of, as the reader sees them; null if it holds anything else. */
 internal fun emojiIn(text: String): List<String>? {
     val trimmed = text.trim()

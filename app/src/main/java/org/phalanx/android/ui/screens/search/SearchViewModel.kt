@@ -17,11 +17,10 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.phalanx.android.R
-import org.phalanx.android.data.model.MediaRef
+import org.phalanx.android.core.contacts.nameKey
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.repository.MediaRepository
@@ -90,7 +89,7 @@ class SearchViewModel @Inject constructor(
         // A cleared query keeps the last hits until the index answers; none of them should show.
         val found = if (text.isEmpty()) emptyList() else allHits
         SearchResults(
-            chats = if (text.isEmpty()) emptyList() else all.filter { it.name.contains(text, ignoreCase = true) },
+            chats = if (text.isEmpty()) emptyList() else all.filter { nameKey(text) in nameKey(it.name) },
             messages = found.filter { it.body is MessageBody.Text },
             media = found.filter { it.body is MessageBody.Image || it.body is MessageBody.Video },
             files = found.filter { it.body is MessageBody.File || it.body is MessageBody.Audio },

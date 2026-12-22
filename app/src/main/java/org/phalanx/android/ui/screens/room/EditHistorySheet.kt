@@ -27,6 +27,7 @@ import java.time.format.FormatStyle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageVersion
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.SheetTitle
 
 /** Every version of an edited message, the original first, each with when it was made. */
 @Composable
@@ -35,11 +36,7 @@ internal fun EditHistorySheet(eventId: String, onDismiss: () -> Unit) {
     LaunchedEffect(eventId) { viewModel.load(eventId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     ModalSheet(onDismissRequest = onDismiss) {
-        Text(
-            text = stringResource(R.string.action_edit_history),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-        )
+        SheetTitle(stringResource(R.string.action_edit_history))
         when (val current = state) {
             EditHistoryState.Loading ->
                 Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { LoadingIndicator() }

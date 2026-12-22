@@ -24,7 +24,8 @@ import org.phalanx.android.ui.theme.Symbols
 
 /**
  * One chip per [RoomFilter] but All, which is what no chip picked means: tapping the picked chip
- * again goes back to it. Archived says how many rooms it holds.
+ * again goes back to it. The archives open from the side panel; in them, their chip stands alone
+ * with how many chats they hold, as the way back out.
  */
 @Composable
 internal fun RoomFilterRow(
@@ -34,13 +35,18 @@ internal fun RoomFilterRow(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    val filters = if (selected == RoomFilter.Archived) {
+        listOf(RoomFilter.Archived)
+    } else {
+        listOf(RoomFilter.Unread, RoomFilter.People, RoomFilter.Groups)
+    }
     LazyRow(
         state = listState,
         modifier = modifier.edgeFade(listState),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
-        items(RoomFilter.entries.filter { it != RoomFilter.All }, key = { it.name }) { filter ->
+        items(filters, key = { it.name }) { filter ->
             val isSelected = filter == selected
             FilterChip(
                 selected = isSelected,
@@ -52,7 +58,7 @@ internal fun RoomFilterRow(
                 border = null,
                 label = {
                     Text(
-                        if (filter == RoomFilter.Archived && archivedCount > 0) {
+                        if (filter == RoomFilter.Archived) {
                             stringResource(R.string.roomlist_filter_archived_count, archivedCount)
                         } else {
                             stringResource(filter.label)

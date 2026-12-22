@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.edgeFade
 import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.screens.room.ChatTheme
 import org.phalanx.android.ui.screens.room.ChatThemeViewModel
@@ -47,7 +49,10 @@ internal fun ChatThemeSection(avatarTint: Color, viewModel: ChatThemeViewModel =
     val theme by viewModel.theme.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     DetailsSectionTitle(R.string.chat_theme_title)
+    val list = rememberLazyListState()
     LazyRow(
+        state = list,
+        modifier = Modifier.edgeFade(list),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(horizontal = 8.dp)
     ) {

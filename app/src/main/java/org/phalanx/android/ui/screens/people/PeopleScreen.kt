@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,12 +23,14 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.LinkReason
 import org.phalanx.android.data.model.LinkSuggestion
 import org.phalanx.android.data.model.Person
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.screenGround
+import org.phalanx.android.ui.theme.Symbols
 
 /**
  * People whose chats on several networks the user linked, each chat opening its room, and the
@@ -86,7 +87,13 @@ internal fun PeopleLayout(
         ) {
             val current = state ?: return@LazyColumn
             if (current.suggestions.isEmpty() && current.people.isEmpty()) {
-                item(key = "empty") { Muted(stringResource(R.string.people_empty)) }
+                item(key = "empty") {
+                    EmptyState(
+                        Symbols.Link,
+                        stringResource(R.string.people_empty),
+                        hint = stringResource(R.string.people_empty_hint)
+                    )
+                }
             }
             suggestions(current.suggestions, onLink, onDismiss)
             people(current.people, onOpenRoom, onUnlink)
@@ -141,14 +148,4 @@ private fun reasonText(reason: LinkReason) =
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
     SectionLabel(text, modifier)
-}
-
-@Composable
-private fun Muted(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp)
-    )
 }

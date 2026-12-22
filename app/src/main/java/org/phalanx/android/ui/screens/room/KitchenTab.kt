@@ -17,13 +17,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,7 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.KitchenMix
 import org.phalanx.android.data.model.emojiOf
-import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.components.SearchField
 
 private const val PICKED_SCALE = 1.12f
 private val PickSize = 64.dp
@@ -70,21 +66,7 @@ internal fun KitchenTab(viewModel: KitchenViewModel, onPick: (KitchenMix) -> Uni
     ) {
         Picks(R.string.kitchen_starred, picks.favourites, viewModel, onPick, starred, toggleStar)
         Picks(R.string.kitchen_recent, picks.recent.filterNot { it in starred }, viewModel, onPick, starred, toggleStar)
-        TextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.kitchen_search)) },
-            leadingIcon = { Icon(Symbols.Search, contentDescription = null) },
-            singleLine = true,
-            shape = CircleShape,
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedContainerColor = colors.surfaceContainerHigh,
-                unfocusedContainerColor = colors.surfaceContainerHigh
-            ),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-        )
+        SearchField(query, { query = it }, R.string.kitchen_search, Modifier.padding(horizontal = 16.dp))
         Surface(
             shape = CircleShape,
             color = colors.surfaceContainerHigh,
