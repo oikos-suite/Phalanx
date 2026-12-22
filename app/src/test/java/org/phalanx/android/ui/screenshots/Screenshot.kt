@@ -29,12 +29,14 @@ internal fun ComposeContentTestRule.shoot(
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
     setContent { Themed(dark, content) }
-    waitUntil(LOAD_MILLIS) {
-        // What a file or a background thread brings back is posted here, and only runs when asked to.
-        shadowOf(Looper.getMainLooper()).idle()
-        ready()
-    }
+    waitFor(ready)
     onRoot().captureRoboImage("$OUTPUT/$name.png")
+}
+
+private fun ComposeContentTestRule.waitFor(ready: () -> Boolean) = waitUntil(LOAD_MILLIS) {
+    // What a file or a background thread brings back is posted here, and only runs when asked to.
+    shadowOf(Looper.getMainLooper()).idle()
+    ready()
 }
 
 /** Renders [content] in [locale] and captures every window, so a lifted menu or a sheet is in the image too. */
@@ -42,12 +44,26 @@ internal fun ComposeContentTestRule.shootWindows(
     name: String,
     dark: Boolean = true,
     locale: Locale = Locale.FRANCE,
+    ready: () -> Boolean = { true },
     content: @Composable () -> Unit
 ) {
     Locale.setDefault(locale)
     setContent { Themed(dark, content) }
+    waitFor(ready)
     mainClock.advanceTimeBy(SETTLE_MILLIS)
     waitForIdle()
+    captureScreenRoboImage("$OUTPUT/$name.png")
+}
+
+/**
+ * As [shootWindows] with the clock stepped by hand, for a window whose text field has the focus: its
+ * cursor blinks for ever, so waiting for it to be still never ends.
+ */
+internal fun ComposeContentTestRule.shootFocused(name: String, content: @Composable () -> Unit) {
+    Locale.setDefault(Locale.FRANCE)
+    mainClock.autoAdvance = false
+    setContent { Themed(content = content) }
+    mainClock.advanceTimeBy(SETTLE_MILLIS)
     captureScreenRoboImage("$OUTPUT/$name.png")
 }
 
@@ -63,6 +79,9 @@ internal fun Themed(dark: Boolean = true, content: @Composable () -> Unit) {
 
 /** A Pixel 7 in French, the language the app is written for first. */
 internal const val PHONE = "fr-rFR-" + RobolectricDeviceQualifiers.Pixel7
+
+/** The same phone, tall enough to show a scrolling page whole. */
+internal const val TALL = "fr-rFR-w412dp-h2400dp-normal-long-notround-any-420dpi-keyshidden-nonav"
 
 internal const val OUTPUT = "build/outputs/roborazzi"
 

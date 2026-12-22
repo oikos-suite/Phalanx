@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import java.lang.reflect.Proxy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
@@ -90,22 +89,15 @@ class SettingsPageScreenshots {
             )
         }
     }
+}
 
-    private fun settingsViewModel(context: Context): SettingsViewModel {
-        if (!WorkManager.isInitialized()) WorkManager.initialize(context, Configuration.Builder().build())
-        return SettingsViewModel(
-            store = SettingsStore(context),
-            blockedUsers = holding("getBlocked" to flowOf(emptyList<String>())),
-            morning = MorningCatchUpScheduler(context),
-            account = holding("getProfile" to MutableStateFlow(null), "avatar" to flowOf(null))
-        )
-    }
-
-    /** A repository answering each named getter with a fixed value; a capture calls nothing else. */
-    private inline fun <reified T> holding(vararg answers: Pair<String, Any?>): T {
-        val values = answers.toMap()
-        return Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ ->
-            values.getValue(method.name)
-        } as T
-    }
+/** The settings' own view model, on the settings file of this test. */
+internal fun settingsViewModel(context: Context, store: SettingsStore = SettingsStore(context)): SettingsViewModel {
+    if (!WorkManager.isInitialized()) WorkManager.initialize(context, Configuration.Builder().build())
+    return SettingsViewModel(
+        store = store,
+        blockedUsers = holding("getBlocked" to flowOf(emptyList<String>())),
+        morning = MorningCatchUpScheduler(context),
+        account = holding("getProfile" to MutableStateFlow(null), "avatar" to flowOf(null))
+    )
 }
