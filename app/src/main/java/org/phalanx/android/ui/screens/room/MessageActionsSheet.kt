@@ -23,8 +23,8 @@ import org.phalanx.android.ui.theme.Symbols
 
 /**
  * What a long press on a message offers, under the lifted message: the everyday choices as a row
- * of round icons, then only the rest this message calls for, and blocking or deleting apart at the
- * foot in the error colour, asking in place.
+ * of round icons, then only the rest this message calls for, and deleting the user's own apart at the
+ * foot in the error colour, asking in place. Blocking is about a person, so it is in their profile.
  */
 @Composable
 internal fun MessageActionsContent(
@@ -51,8 +51,7 @@ internal fun MessageActionsContent(
     onTogglePin: () -> Unit,
     bookmarked: Boolean,
     onToggleBookmark: () -> Unit,
-    onDelete: () -> Unit,
-    onBlock: () -> Unit
+    onDelete: () -> Unit
 ) {
     val live = message.body != MessageBody.Redacted
     val sent = live && message.eventId != null
@@ -90,39 +89,16 @@ internal fun MessageActionsContent(
         }
         if (live) onRemind?.let { add(MenuAction(Symbols.AlarmOn, R.string.action_remind, it)) }
     }
-    val style = MaterialTheme.typography.bodyLarge
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         if (quick.isNotEmpty()) MessageQuickBar(quick, Modifier.padding(bottom = 4.dp))
-        actions.forEach {
-            PlainMenuItem(
-                it.icon,
-                stringResource(it.label),
-                it.onClick,
-                height = 46.dp,
-                inset = 18.dp,
-                iconSize = 20.dp,
-                style = style
-            )
-        }
+        actions.forEach { PlainMenuItem(it.icon, stringResource(it.label), it.onClick) }
         LinkActions(remember(message.body) { linksOf(message.body) }, onCopyLink, onShareLink)
-        if (!message.isOwn || live) {
+        if (message.isOwn && live) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 color = MaterialTheme.colorScheme.outlineVariant
             )
-        }
-        when {
-            !message.isOwn -> InlineConfirm(
-                icon = Symbols.Block,
-                label = stringResource(R.string.action_block),
-                question = stringResource(R.string.block_title, message.senderName),
-                body = stringResource(R.string.block_body),
-                confirmLabel = stringResource(R.string.action_block),
-                onConfirm = onBlock,
-                shape = RectangleShape,
-                plain = true
-            )
-            live -> InlineConfirm(
+            InlineConfirm(
                 icon = Symbols.Delete,
                 label = stringResource(R.string.action_delete),
                 question = stringResource(R.string.delete_title),

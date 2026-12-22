@@ -14,6 +14,7 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonGroupScope
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,10 +78,18 @@ private fun ButtonGroupScope.quickToggle(
 ) = customItem(
     buttonGroupContent = {
         val interaction = remember { MutableInteractionSource() }
+        val colors = MaterialTheme.colorScheme
         ToggleButton(
             checked = on,
             onCheckedChange = withToggleHaptic(onChange),
             modifier = Modifier.weight(1f).height(QuickHeight).animateWidth(interaction),
+            // On is a state, not the screen's main action: tonal, so the face above stays what is seen first.
+            colors = FilledTonalToggleButtonDefaults.colors(
+                containerColor = colors.surfaceContainer,
+                contentColor = colors.onSurfaceVariant,
+                checkedContainerColor = colors.secondaryContainer,
+                checkedContentColor = colors.onSecondaryContainer
+            ),
             contentPadding = QuickPadding,
             interactionSource = interaction
         ) { QuickFace(icon, label) }

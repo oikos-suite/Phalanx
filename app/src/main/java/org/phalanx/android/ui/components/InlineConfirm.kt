@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +63,7 @@ internal fun InlineConfirm(
     val colors = MaterialTheme.colorScheme
     val ink = if (plain) colors.error else colors.onErrorContainer
     val inset = if (plain) PlainInset else 16.dp
+    val iconSize = if (plain) PlainIcon else 24.dp
     val motion = MaterialTheme.motionScheme
     val state = stringResource(if (asking) R.string.confirm_expanded else R.string.confirm_collapsed)
     Column(modifier.fillMaxWidth().clip(shape).background(if (plain) Color.Transparent else colors.errorContainer)) {
@@ -70,16 +72,16 @@ internal fun InlineConfirm(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = if (plain) PlainHeight else 56.dp)
                 .clickable(role = Role.Button) { asking = !asking }
                 .semantics { stateDescription = state }
                 .padding(horizontal = inset)
         ) {
-            Icon(icon, contentDescription = null, tint = ink)
+            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(iconSize))
             Text(
                 text = if (asking) question else label,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (asking) FontWeight.SemiBold else null,
+                fontWeight = if (asking || plain) FontWeight.SemiBold else null,
                 color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -95,7 +97,7 @@ internal fun InlineConfirm(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (plain) colors.onSurfaceVariant else ink,
-                    modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 12.dp)
+                    modifier = Modifier.padding(start = inset + iconSize + 16.dp, end = 16.dp, bottom = 12.dp)
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -120,4 +122,8 @@ internal fun InlineConfirm(
 
 /** The danger block's corners: a little tighter than a card, the same as a segmented group's ends. */
 internal val DangerShape = TileShape
+
+// Plain, it is one more [PlainMenuItem]: the same height, edge and icon, so a menu reads as one column.
+private val PlainHeight = 48.dp
 private val PlainInset = 24.dp
+private val PlainIcon = 22.dp

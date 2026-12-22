@@ -15,7 +15,7 @@ import org.phalanx.android.ui.theme.AvatarShape
 
 /**
  * A row's icon on its small tile, the one leading mark of every settings-like row in the app;
- * tinted as [container] says: error for what can't be taken back.
+ * tinted as [container] says: a page's own pastel, or error for what can't be taken back.
  */
 @Composable
 internal fun IconTile(

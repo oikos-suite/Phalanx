@@ -135,8 +135,7 @@ internal fun MessageMenu(
                         onToggleBookmark = then {
                             bookmarks.toggle(lifted) { viewModel.notify(R.string.bookmark_failed) }
                         },
-                        onDelete = then { viewModel.redact(lifted) },
-                        onBlock = then { viewModel.block(lifted.senderId) }
+                        onDelete = then { viewModel.redact(lifted) }
                     )
                 }
             )

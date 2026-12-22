@@ -60,7 +60,7 @@ internal fun AiSettings(
             shape = FeatureShapes.Summaries,
             title = stringResource(R.string.feature_summaries),
             description = stringResource(R.string.feature_summaries_description),
-            status = statusOf(model?.let { ai.models.shortNameOf(it) }),
+            status = statusOf(model),
             checked = current.aiSummaries,
             onCheckedChange = viewModel::setAiSummaries
         ) { LanguageModels(ai) }
@@ -70,7 +70,7 @@ internal fun AiSettings(
             shape = FeatureShapes.Voice,
             title = stringResource(R.string.feature_voice),
             description = stringResource(R.string.feature_voice_description),
-            status = statusOf(voice?.let { speech.models.shortNameOf(it) }),
+            status = statusOf(voice),
             checked = current.autoTranscribe,
             onCheckedChange = viewModel::setAutoTranscribe
         ) { SpeechModels(speech) }
@@ -82,7 +82,8 @@ internal fun AiSettings(
             status = if (pairs.isEmpty()) {
                 FeatureStatus(stringResource(R.string.feature_needs_pair), ready = false)
             } else {
-                FeatureStatus(stringResource(R.string.feature_ready, pairs.joinToString { labelOf(it) }), ready = true)
+                val installed = pairs.joinToString { labelOf(it) }
+                FeatureStatus(stringResource(R.string.feature_ready_pairs, installed), ready = true)
             }
         ) { TranslationModels(translation) }
         SwitchGroup(
@@ -98,12 +99,12 @@ internal fun AiSettings(
     }
 }
 
-/** Ready with [installed]'s short name, or needing a model. */
+/** Ready once a model is [installed]; which one is in the opened card, not on its face. */
 @Composable
-private fun statusOf(installed: Int?): FeatureStatus = if (installed == null) {
+private fun statusOf(installed: String?): FeatureStatus = if (installed == null) {
     FeatureStatus(stringResource(R.string.feature_needs_model), ready = false)
 } else {
-    FeatureStatus(stringResource(R.string.feature_ready, stringResource(installed)), ready = true)
+    FeatureStatus(stringResource(R.string.feature_ready), ready = true)
 }
 
 /** The Ministral models every text feature runs on. */

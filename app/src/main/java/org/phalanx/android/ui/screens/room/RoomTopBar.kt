@@ -119,9 +119,6 @@ internal fun RoomTopBar(
             IconButton(onClick = onSearch) {
                 Icon(Symbols.Search, contentDescription = stringResource(R.string.room_search_hint))
             }
-            IconButton(onClick = onOpenDetails) {
-                Icon(Symbols.MoreVert, contentDescription = stringResource(R.string.room_action_details))
-            }
         },
         // Clear over the ground painted above, so the wash runs on unbroken into the page.
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)

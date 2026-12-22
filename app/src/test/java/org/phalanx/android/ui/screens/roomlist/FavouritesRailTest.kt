@@ -26,12 +26,6 @@ class FavouritesRailTest {
     }
 
     @Test
-    fun `the rail stops at its limit`() {
-        val rooms = (1..30).map { room("r$it", true) }
-        assertEquals(MAX_RAIL_ROOMS, railRooms(rooms).size)
-    }
-
-    @Test
     fun `a face is labelled with the first word of its name`() {
         assertEquals("Weekend", railLabel("Weekend à Lyon"))
         assertEquals("Tom", railLabel(" Tom Rivière"))

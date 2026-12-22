@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -55,23 +56,26 @@ import org.phalanx.android.ui.components.withHaptic
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.tabular
 
 /**
- * The room list's side panel, swiped in from the left: who is signed in, then the places that
- * gather messages from every chat (the reminders still to come, the saved messages and the people
- * linked across networks), the connected accounts and the settings. Networks themselves are the
- * tabs above the list.
+ * The room list's side panel, swiped in from the left: who is signed in, then the messages kept
+ * aside (saved, to be reminded of, archived), then the people and networks they come from. What
+ * changes the app itself, ghost mode and the settings, sits at the foot, under the thumb. Networks
+ * themselves are the tabs above the list.
  */
 @Composable
 internal fun RoomListDrawer(
     drawerState: DrawerState,
     enabled: Boolean,
     reminders: Int,
+    archived: Int,
     account: AccountProfile?,
     avatar: ImageBitmap?,
     onOpenAccount: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenBookmarks: () -> Unit,
+    onOpenArchived: () -> Unit,
     onOpenPeople: () -> Unit,
     onOpenBridges: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -94,28 +98,33 @@ internal fun RoomListDrawer(
                     Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 8.dp)) {
                         var order = 0
                         DrawerHeader(account, avatar, onOpenAccount, Modifier.riseIn(stagger(order++)))
-                        DrawerItem(Symbols.AlarmOn, R.string.reminders_title, onOpenReminders, order++, reminders)
                         DrawerItem(Symbols.Bookmark, R.string.bookmarks_title, onOpenBookmarks, order++)
+                        DrawerItem(Symbols.AlarmOn, R.string.reminders_title, onOpenReminders, order++, reminders)
+                        DrawerItem(
+                            Symbols.Archive,
+                            R.string.roomlist_filter_archived,
+                            onOpenArchived,
+                            order++,
+                            archived
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
                         DrawerItem(Symbols.Link, R.string.people_title, onOpenPeople, order++)
                         DrawerItem(Symbols.Hub, R.string.bridges_title, onOpenBridges, order++)
-                        DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order++)
+                        Spacer(Modifier.weight(1f))
                         DrawerItem(
                             Symbols.Incognito,
                             R.string.ghost_mode,
                             withHaptic(if (ghostOn) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn) {
                                 ghost.set(!ghostOn)
                             },
-                            order
+                            order++
                         ) {
                             CheckSwitch(ghostOn)
                         }
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            stringResource(R.string.drawer_footer),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-                        )
+                        DrawerItem(Symbols.Settings, R.string.settings_title, onOpenSettings, order)
                     }
                 }
             }
@@ -165,7 +174,7 @@ private fun DrawerHeader(account: AccountProfile?, avatar: ImageBitmap?, onClick
     }
 }
 
-/** A place, sliding in from the drawer's edge in its turn; [count] waits in a pill at its end. */
+/** A place, sliding in from the drawer's edge in its turn; [count] says how many wait there. */
 @Composable
 private fun DrawerItem(
     icon: ImageVector,
@@ -206,14 +215,11 @@ private fun DrawerItem(
             modifier = Modifier.weight(1f)
         )
         if (count > 0) {
-            Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
-                Text(
-                    count.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
+            Text(
+                count.toString(),
+                style = MaterialTheme.typography.labelLarge.tabular(),
+                color = colors.onSurfaceVariant
+            )
         }
         trailing?.invoke()
     }

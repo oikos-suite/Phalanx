@@ -1,5 +1,6 @@
 package org.phalanx.android.ui.screens.roomlist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -93,10 +94,13 @@ fun RoomListScreen(
             }
         }
     }
+    // The archives are a place the side panel opens: going back leaves them, not the app.
+    BackHandler(enabled = loaded?.filter == RoomFilter.Archived) { viewModel.setFilter(RoomFilter.All) }
     RoomListDrawer(
         drawerState = drawer,
         enabled = loaded != null,
         reminders = reminders,
+        archived = loaded?.archivedCount ?: 0,
         account = profile,
         avatar = avatar,
         onOpenAccount = {
@@ -110,6 +114,11 @@ fun RoomListScreen(
         onOpenBookmarks = {
             scope.launch { drawer.close() }
             onOpenBookmarks()
+        },
+        onOpenArchived = {
+            scope.launch { drawer.close() }
+            viewModel.setSource(RoomSource.All)
+            viewModel.setFilter(RoomFilter.Archived)
         },
         onOpenPeople = {
             scope.launch { drawer.close() }

@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,12 +25,12 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.Person
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.screens.roomlist.RoomSource
 import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.screens.roomlist.formatActivity
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.CardShape
-import org.phalanx.android.ui.theme.Symbols
 
 internal fun sourceOf(chat: RoomSummary): RoomSource = chat.bridge?.let(RoomSource::Network) ?: RoomSource.Matrix
 
@@ -81,9 +79,8 @@ internal fun PersonCard(
                         )
                     }
                 }
-                IconButton(onClick = { onUnlink(person) }) {
-                    Icon(Symbols.Close, contentDescription = stringResource(R.string.people_unlink))
-                }
+                // In words: a cross here reads as closing or deleting the person.
+                PressTextButton(onClick = { onUnlink(person) }) { Text(stringResource(R.string.people_unlink)) }
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

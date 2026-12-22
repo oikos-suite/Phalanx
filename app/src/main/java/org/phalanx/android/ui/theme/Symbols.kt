@@ -211,6 +211,4 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_settings)
     val Menu: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_menu)
-    val MoreVert: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_more_vert)
 }

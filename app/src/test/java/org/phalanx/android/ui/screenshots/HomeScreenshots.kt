@@ -21,6 +21,7 @@ import org.phalanx.android.ui.screens.roomlist.CatchUpSummary
 import org.phalanx.android.ui.screens.roomlist.FocusActions
 import org.phalanx.android.ui.screens.roomlist.HomeToolbar
 import org.phalanx.android.ui.screens.roomlist.NetworkTabs
+import org.phalanx.android.ui.screens.roomlist.RoomFilter
 import org.phalanx.android.ui.screens.roomlist.RoomList
 import org.phalanx.android.ui.screens.roomlist.RoomListTopBar
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
@@ -73,6 +74,18 @@ class HomeScreenshots {
         val source = RoomSource.Network(Bridge.WhatsApp)
         val rooms = all.rooms.filter { it.bridge == source.bridge }
         Home(all.copy(rooms = rooms, source = source), catchUp = catchUpOf(all.rooms))
+    }
+
+    /** The archives, opened from the side panel: their chip alone, as the way back. */
+    @Test
+    fun archived() = compose.shoot("03_archivees") {
+        Home(all.copy(rooms = all.rooms.takeLast(2), filter = RoomFilter.Archived, archivedCount = 2))
+    }
+
+    /** A filter nothing matches. */
+    @Test
+    fun filterEmpty() = compose.shoot("03_filtre_vide") {
+        Home(all.copy(rooms = emptyList(), filter = RoomFilter.Unread))
     }
 
     @Test

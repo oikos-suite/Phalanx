@@ -2,12 +2,10 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -15,12 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
+import org.phalanx.android.ui.components.itemMotion
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
@@ -99,19 +98,6 @@ private fun RoomListBody(
             bottom = padding.calculateBottomPadding() + HomeToolbarClearance + 8.dp
         ),
     ) {
-        if (catchUp != null && state.filter != RoomFilter.Archived) {
-            item(key = CATCH_UP_KEY, contentType = CATCH_UP_KEY) {
-                CatchUpCard(
-                    catchUp,
-                    onOpenCatchUp,
-                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).animateItem(
-                        fadeInSpec = motion.defaultEffectsSpec(),
-                        placementSpec = motion.defaultSpatialSpec(),
-                        fadeOutSpec = motion.defaultEffectsSpec()
-                    )
-                )
-            }
-        }
         if (focus != null && focusing) {
             item(key = FOCUS_KEY, contentType = FOCUS_KEY) {
                 FocusDeck(
@@ -139,8 +125,21 @@ private fun RoomListBody(
                 )
             }
         }
-        item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
-            RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 8.dp))
+        // Focus already sorts the chats into those waiting and the rest: chips between the two would cut it.
+        if (!focusing) {
+            item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
+                RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 8.dp))
+            }
+        }
+        // Over the whole list only: it counts every network, and Focus has its own "waiting for you".
+        if (catchUp != null && focus == null && state.isWhole) {
+            item(key = CATCH_UP_KEY, contentType = CATCH_UP_KEY) {
+                CatchUpCard(
+                    catchUp,
+                    onOpenCatchUp,
+                    itemMotion().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                )
+            }
         }
         if (focusing && deck.isNotEmpty() && listed.isNotEmpty()) {
             item(key = CALM_KEY, contentType = CALM_KEY) {
@@ -157,22 +156,16 @@ private fun RoomListBody(
         }
         if (rooms.isEmpty()) {
             item(key = EMPTY_KEY, contentType = EMPTY_KEY) {
-                Text(
-                    text = stringResource(
-                        if (state.filter == RoomFilter.All && state.source == RoomSource.All) {
+                EmptyState(
+                    icon = Symbols.Chat,
+                    title = stringResource(
+                        if (state.isWhole) {
                             R.string.roomlist_empty
                         } else {
                             R.string.roomlist_filter_empty
                         }
                     ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 64.dp).animateItem(
-                        fadeInSpec = motion.defaultEffectsSpec(),
-                        placementSpec = motion.defaultSpatialSpec(),
-                        fadeOutSpec = motion.defaultEffectsSpec()
-                    )
+                    modifier = itemMotion()
                 )
             }
         }

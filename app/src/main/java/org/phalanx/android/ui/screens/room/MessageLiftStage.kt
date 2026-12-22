@@ -228,4 +228,4 @@ private const val BAR_FROM = 0.8f
 private const val MENU_DELAY = 120L
 private const val MENU_FROM = 0.85f
 private const val LIFT_SCALE = 1.04f
-private val MenuWidth = 250.dp
+private val MenuWidth = 280.dp

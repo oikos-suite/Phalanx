@@ -55,11 +55,13 @@ class MenuScreenshots {
             drawerState = rememberDrawerState(DrawerValue.Open),
             enabled = true,
             reminders = 3,
+            archived = 12,
             account = AccountProfile("@k:exemple.org", "K", null),
             avatar = null,
             onOpenAccount = {},
             onOpenReminders = {},
             onOpenBookmarks = {},
+            onOpenArchived = {},
             onOpenPeople = {},
             onOpenBridges = {},
             onOpenSettings = {},
@@ -156,8 +158,7 @@ internal fun MessageMenu(message: TimelineEntry.Message) {
                         onTogglePin = {},
                         bookmarked = false,
                         onToggleBookmark = {},
-                        onDelete = {},
-                        onBlock = {}
+                        onDelete = {}
                     )
                 }
             )

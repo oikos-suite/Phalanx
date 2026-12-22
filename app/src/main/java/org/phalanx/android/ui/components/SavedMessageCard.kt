@@ -30,8 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
+import org.phalanx.android.ui.theme.faceShape
 
 private const val MAX_TEXT_LINES = 6
 private const val STRIKE_ALPHA = 0.7f
@@ -49,6 +51,8 @@ internal fun SavedMessageCard(
     place: String,
     text: String,
     modifier: Modifier = Modifier,
+    /** The chat it came from, for its photo and shape; null shows a person's initial. */
+    chat: RoomSummary? = null,
     meta: String? = null,
     tag: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
@@ -57,6 +61,7 @@ internal fun SavedMessageCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val placeStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+    val shape = faceShape(chat?.isDirect != false)
     val body: @Composable () -> Unit = {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 16.dp),
@@ -69,7 +74,7 @@ internal fun SavedMessageCard(
                     action?.invoke()
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(end = 8.dp)) {
-                    MatrixAvatar(name = face, media = null, size = 36.dp)
+                    MatrixAvatar(name = face, media = chat?.avatar, size = 36.dp, shape = shape)
                     Column {
                         Text(place, style = placeStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Message(text, struck)
@@ -80,7 +85,7 @@ internal fun SavedMessageCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MatrixAvatar(name = face, media = null, size = 32.dp)
+                    MatrixAvatar(name = face, media = chat?.avatar, size = 32.dp, shape = shape)
                     Column(Modifier.weight(1f)) {
                         Text(place, style = placeStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         meta?.let {

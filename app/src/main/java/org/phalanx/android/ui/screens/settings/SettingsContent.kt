@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.phalanx.android.BuildConfig
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.LinkPreviewSource
@@ -22,15 +20,13 @@ import org.phalanx.android.data.model.ThemeMode
 import org.phalanx.android.ui.components.ConnectedToggleGroup
 import org.phalanx.android.ui.components.LocalSystemBlurBlock
 import org.phalanx.android.ui.components.SegmentGap
-import org.phalanx.android.ui.components.SegmentedRow
+import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.SystemBlurBlock
 import org.phalanx.android.ui.components.isGlassSupported
-import org.phalanx.android.ui.components.segmentedShape
-import org.phalanx.android.ui.theme.Symbols
 
 @Composable
 internal fun MediaSettings(current: AppSettings, viewModel: SettingsViewModel) {
-    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+    SegmentedSection(stringResource(R.string.settings_media)) {
         SwitchGroup(
             listOf(
                 SwitchSetting(
@@ -70,11 +66,6 @@ internal fun PrivacySettings(current: AppSettings, viewModel: SettingsViewModel)
                     R.string.settings_strip_link_trackers,
                     R.string.settings_strip_link_trackers_summary, current.stripLinkTrackers,
                     viewModel::setStripLinkTrackers
-                ),
-                SwitchSetting(
-                    R.string.settings_emoji_kitchen,
-                    R.string.settings_emoji_kitchen_summary, current.emojiKitchen,
-                    viewModel::setEmojiKitchen
                 )
             )
         )
@@ -110,18 +101,6 @@ private fun LinkPreviewSource.summaryRes(): Int = when (this) {
     LinkPreviewSource.Off -> R.string.settings_link_previews_off_summary
     LinkPreviewSource.Phone -> R.string.settings_link_previews_phone_summary
     LinkPreviewSource.Homeserver -> R.string.settings_link_previews_homeserver_summary
-}
-
-@Composable
-internal fun AboutSettings() {
-    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
-        SegmentedRow(
-            headline = stringResource(R.string.app_name),
-            supporting = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
-            shape = segmentedShape(0, 1),
-            leading = { Icon(Symbols.Info, contentDescription = null) }
-        )
-    }
 }
 
 @Composable
@@ -213,6 +192,11 @@ internal fun ConversationSettings(current: AppSettings, viewModel: SettingsViewM
                     R.string.settings_split_long_messages,
                     R.string.settings_split_long_messages_summary, current.splitLongMessages,
                     viewModel::setSplitLongMessages
+                ),
+                SwitchSetting(
+                    R.string.settings_emoji_kitchen,
+                    R.string.settings_emoji_kitchen_summary, current.emojiKitchen,
+                    viewModel::setEmojiKitchen
                 )
             )
         )

@@ -41,6 +41,7 @@ class ListScreenshots {
 
     private val now = System.currentTimeMillis()
     private val rooms = SampleRooms.rooms
+    private val chats = rooms.associateBy { it.id }
 
     @Test
     fun reminders() = compose.shoot("14_rappels") {
@@ -49,7 +50,7 @@ class ListScreenshots {
             Reminder("r2", "!maman", "\$x1", "Maman", "Maman", "Appelle mamie pour dimanche", now + 300 * MINUTE),
             Reminder("r3", "!agence", "\$x2", "Agence Dupont", "Agence", "Signer le bail", now + 1_500 * MINUTE)
         )
-        RemindersLayout(reminders, remember { NoticeHostState() }, {}, { _, _ -> }) {}
+        RemindersLayout(reminders, chats, remember { NoticeHostState() }, {}, { _, _ -> }) {}
     }
 
     @Test
@@ -59,7 +60,7 @@ class ListScreenshots {
             Bookmark("!lea", "\$x3", "Léa Dubois", "Léa", "Code de l'immeuble : 4821B", now - 2 * DAY),
             Bookmark("!grimpe", "\$x4", "Grimpe du jeudi", "Inès", "Salle Climb Up, jeudi 19 h", now - 9 * DAY)
         )
-        BookmarksLayout(bookmarks, failed = false, onBack = {}, onOpenMessage = { _, _ -> }, onRemove = {})
+        BookmarksLayout(bookmarks, chats, failed = false, onBack = {}, onOpenMessage = { _, _ -> }, onRemove = {})
     }
 
     @Test
@@ -112,12 +113,12 @@ class ListScreenshots {
     /** What each of these screens says before it holds anything. */
     @Test
     fun remindersEmpty() = compose.shoot("14_rappels_vide") {
-        RemindersLayout(emptyList(), remember { NoticeHostState() }, {}, { _, _ -> }) {}
+        RemindersLayout(emptyList(), chats, remember { NoticeHostState() }, {}, { _, _ -> }) {}
     }
 
     @Test
     fun bookmarksEmpty() = compose.shoot("15_signets_vide") {
-        BookmarksLayout(emptyList(), failed = false, onBack = {}, onOpenMessage = { _, _ -> }, onRemove = {})
+        BookmarksLayout(emptyList(), chats, failed = false, onBack = {}, onOpenMessage = { _, _ -> }, onRemove = {})
     }
 
     @Test

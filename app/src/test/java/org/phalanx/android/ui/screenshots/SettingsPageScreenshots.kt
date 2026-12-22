@@ -17,9 +17,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.core.prefs.SettingsStore
 import org.phalanx.android.core.schedule.MorningCatchUpScheduler
+import org.phalanx.android.data.model.AppSettings
 import org.phalanx.android.data.model.PushDistributor
 import org.phalanx.android.data.model.PushStatus
 import org.phalanx.android.ui.components.NoticeHostState
+import org.phalanx.android.ui.screens.settings.MediaSettings
 import org.phalanx.android.ui.screens.settings.NotificationSettings
 import org.phalanx.android.ui.screens.settings.NotificationsViewModel
 import org.phalanx.android.ui.screens.settings.SettingsCategory
@@ -46,7 +48,13 @@ class SettingsPageScreenshots {
     fun conversations() = compose.shoot("27_reglages_discussions") { Page(SettingsCategory.Conversations) }
 
     @Test
-    fun media() = compose.shoot("28_medias") { Page(SettingsCategory.Media) }
+    fun media() = compose.shoot("28_medias") {
+        val context = LocalContext.current
+        val viewModel = remember { settingsViewModel(context) }
+        SettingsCategoryFrame(SettingsCategory.Storage, remember { NoticeHostState() }, onBack = {}) {
+            MediaSettings(AppSettings(), viewModel)
+        }
+    }
 
     @Test
     fun notifications() = compose.shoot("29_notifications") {
