@@ -1,5 +1,6 @@
 package org.phalanx.android.ui.screenshots
 
+import android.os.Looper
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -12,6 +13,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Locale
 import org.phalanx.android.ui.theme.PhalanxTheme
+import org.robolectric.Shadows.shadowOf
 
 /**
  * Renders [content] in the app's theme and saves it as `build/outputs/roborazzi/[name].png`. The
@@ -27,7 +29,11 @@ internal fun ComposeContentTestRule.shoot(
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
     setContent { Themed(dark, content) }
-    waitUntil(LOAD_MILLIS, ready)
+    waitUntil(LOAD_MILLIS) {
+        // What a file or a background thread brings back is posted here, and only runs when asked to.
+        shadowOf(Looper.getMainLooper()).idle()
+        ready()
+    }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
 }
 
