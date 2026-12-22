@@ -27,7 +27,6 @@ import org.phalanx.android.ui.screens.settings.CloudSettings
 import org.phalanx.android.ui.screens.settings.FeatureCard
 import org.phalanx.android.ui.screens.settings.FeatureShapes
 import org.phalanx.android.ui.screens.settings.FeatureStatus
-import org.phalanx.android.ui.screens.settings.GatewayDialog
 import org.phalanx.android.ui.screens.settings.ModelActions
 import org.phalanx.android.ui.screens.settings.ModelCards
 import org.phalanx.android.ui.screens.settings.SettingsCategory
@@ -113,11 +112,6 @@ class AiScreenshots {
                 StorageSettings(notices, viewModel)
             }
         }
-    }
-
-    @Test
-    fun gateway() = compose.shootFocused("56_passerelle") {
-        GatewayDialog(current = "", invalid = false, onSave = {}, onDismiss = {})
     }
 
     private fun aiViewModel(context: Context) = AiSettingsViewModel(

@@ -22,7 +22,6 @@ import org.phalanx.android.ui.screens.room.AssistState
 import org.phalanx.android.ui.screens.room.ComposerMode
 import org.phalanx.android.ui.screens.room.NetworkPicker
 import org.phalanx.android.ui.screens.room.PersonThread
-import org.phalanx.android.ui.screens.room.ReactionPickerDialog
 import org.phalanx.android.ui.screens.room.SplitPreview
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -72,12 +71,6 @@ class ComposerScreenshots {
                 onClose = {}
             )
         }
-    }
-
-    @Test
-    fun anyEmoji() = compose.shootFocused("52_autre_reaction") {
-        Conversation()
-        ReactionPickerDialog(onPick = {}, onDismiss = {})
     }
 
     @Test

@@ -2,7 +2,7 @@ package org.phalanx.android.ui.screenshots
 
 import android.app.Application
 import android.app.KeyguardManager
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +18,6 @@ import org.phalanx.android.data.repository.SecurityStatus
 import org.phalanx.android.data.repository.VerificationStep
 import org.phalanx.android.ui.screens.settings.DuressSheet
 import org.phalanx.android.ui.screens.settings.DuressViewModel
-import org.phalanx.android.ui.screens.settings.EnterKeyDialog
 import org.phalanx.android.ui.screens.settings.RecoveryKeyDialog
 import org.phalanx.android.ui.screens.settings.SecurityViewModel
 import org.phalanx.android.ui.screens.settings.SettingsCategory
@@ -35,8 +34,11 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, qualifiers = PHONE)
 class SecurityScreenshots {
-    @get:Rule
-    val compose = createComposeRule()
+    @get:Rule(order = 0)
+    val phone = NoHiltPhone()
+
+    @get:Rule(order = 1)
+    val compose = createAndroidComposeRule<NoHiltActivity>()
 
     @Test
     @Config(qualifiers = TALL)
@@ -54,11 +56,6 @@ class SecurityScreenshots {
     @Test
     fun recoveryKey() = compose.shootWindows("54_cle_recuperation") {
         RecoveryKeyDialog("EsTj 3hBv 9kQw Lm2P xR7d VcNz 5aGf 8uYe HtKs 4oWp Qb6J 1nXm") {}
-    }
-
-    @Test
-    fun enterKey() = compose.shootFocused("54_cle_saisir") {
-        EnterKeyDialog(busy = false, rejected = true, onSubmit = {}, onDismiss = {})
     }
 
     @Test

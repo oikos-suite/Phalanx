@@ -1,7 +1,7 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
@@ -43,8 +43,11 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, qualifiers = PHONE)
 class DetailsScreenshots {
-    @get:Rule
-    val compose = createComposeRule()
+    @get:Rule(order = 0)
+    val phone = NoHiltPhone()
+
+    @get:Rule(order = 1)
+    val compose = createAndroidComposeRule<NoHiltActivity>()
 
     private val context by lazy { RuntimeEnvironment.getApplication() }
     private val background = CoroutineScope(Dispatchers.Unconfined)
