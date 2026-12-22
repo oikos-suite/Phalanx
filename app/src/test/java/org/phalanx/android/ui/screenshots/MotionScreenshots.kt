@@ -176,7 +176,7 @@ private fun Journey(nav: NavHostController) {
                 screen<RoomDetailsRoute> {
                     val room = SampleChat.room
                     Column(Modifier.fillMaxSize().screenGlow(avatarTone(room.name)).padding(horizontal = 16.dp)) {
-                        Details(room, translating = false)
+                        Details(room)
                     }
                 }
             }
