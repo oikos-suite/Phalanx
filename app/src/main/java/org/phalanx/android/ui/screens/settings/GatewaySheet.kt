@@ -24,7 +24,7 @@ internal fun GatewaySheet(current: String, invalid: Boolean, onSave: (String) ->
     AskSheet(
         icon = Symbols.Hub,
         title = stringResource(R.string.push_gateway),
-        body = stringResource(R.string.push_gateway_body, PUBLIC_GATEWAY_HOST),
+        body = stringResource(R.string.push_gateway_body),
         onDismiss = onDismiss,
         confirm = SheetAnswer(stringResource(R.string.save)) { onSave(text) },
         other = if (current.isEmpty()) {
@@ -39,10 +39,14 @@ internal fun GatewaySheet(current: String, invalid: Boolean, onSave: (String) ->
             label = { Text(stringResource(R.string.push_gateway_label)) },
             placeholder = { Text(stringResource(R.string.push_gateway_automatic)) },
             isError = invalid,
-            supportingText = if (invalid) {
-                { Text(stringResource(R.string.push_gateway_invalid)) }
-            } else {
-                null
+            supportingText = {
+                Text(
+                    if (invalid) {
+                        stringResource(R.string.push_gateway_invalid)
+                    } else {
+                        stringResource(R.string.push_gateway_empty, PUBLIC_GATEWAY_HOST)
+                    }
+                )
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),

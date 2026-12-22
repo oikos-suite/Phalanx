@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -77,29 +79,22 @@ private fun AnswerRow(
             .padding(vertical = 4.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Null click handlers: the whole row answers the tap, and reads as one control.
-            if (poll.maxSelections == 1) {
-                RadioButton(
-                    selected = chosen,
-                    onClick = null,
-                    enabled = !poll.ended,
-                    colors = RadioButtonDefaults.colors(selectedColor = ink, unselectedColor = ink.copy(alpha = MUTED))
-                )
-            } else {
-                Checkbox(
-                    checked = chosen,
-                    onCheckedChange = null,
-                    enabled = !poll.ended,
-                    colors = CheckboxDefaults.colors(checkedColor = ink, uncheckedColor = ink.copy(alpha = MUTED))
-                )
-            }
+            // Once it has ended there is nothing left to pick: the vote cast keeps a check, no more.
+            if (!poll.ended) VoteMark(chosen, several = poll.maxSelections > 1, ink)
             Text(
                 text = answer.text,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = 12.dp)
+                    .padding(start = if (poll.ended) 0.dp else 12.dp)
             )
+            if (poll.ended && chosen) {
+                Icon(
+                    Symbols.Check,
+                    contentDescription = stringResource(R.string.poll_my_vote),
+                    modifier = Modifier.padding(end = 8.dp).size(20.dp)
+                )
+            }
             if (poll.showsResults) Text("${answer.votes}", style = MaterialTheme.typography.labelLarge)
         }
         if (poll.showsResults) {
@@ -111,6 +106,18 @@ private fun AnswerRow(
                 fill = ink
             )
         }
+    }
+}
+
+/** Null click handlers: the whole row answers the tap, and reads as one control. */
+@Composable
+private fun VoteMark(chosen: Boolean, several: Boolean, ink: Color) {
+    val idle = ink.copy(alpha = MUTED)
+    if (several) {
+        val colors = CheckboxDefaults.colors(ink, idle, checkmarkColor = inkOn(ink))
+        Checkbox(chosen, onCheckedChange = null, colors = colors)
+    } else {
+        RadioButton(chosen, onClick = null, colors = RadioButtonDefaults.colors(ink, idle))
     }
 }
 

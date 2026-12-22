@@ -1,8 +1,6 @@
 package org.phalanx.android.ui.components
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,8 +15,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonShapes
@@ -26,11 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,32 +44,18 @@ internal data class MenuAction(
 )
 
 /**
- * A long-press menu's choices, most used first: the first [QUICK] as big buttons in one row, where
- * the thumb is, then the rest as a segmented list, and [danger] apart at the foot in the error
- * colour, so nothing destructive sits next to an everyday choice.
+ * A menu's few choices as big buttons in one row, where the thumb is, over its [footer]: where an
+ * [InlineConfirm] goes, so nothing destructive sits next to an everyday choice.
  */
 @Composable
-internal fun MenuActions(
-    actions: List<MenuAction>,
-    danger: List<MenuAction> = emptyList(),
-    /** Rows of the menu's own, shown after the list and before [danger]. */
-    extra: @Composable () -> Unit = {},
-    /** Last of all, below [danger]: where an [InlineConfirm] goes. */
-    footer: @Composable () -> Unit = {}
-) {
+internal fun MenuActions(actions: List<MenuAction>, footer: @Composable () -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        val quick = actions.take(QUICK)
-        if (quick.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                quick.forEachIndexed { index, action -> QuickButton(action, lead = index == 0) }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            actions.forEachIndexed { index, action -> QuickButton(action, lead = index == 0) }
         }
-        MenuList(actions.drop(QUICK), destructive = false)
-        extra()
-        MenuList(danger, destructive = true)
         footer()
     }
 }
@@ -148,29 +127,4 @@ private fun QuickContent(action: MenuAction) {
     }
 }
 
-@Composable
-private fun MenuList(actions: List<MenuAction>, destructive: Boolean) {
-    if (actions.isEmpty()) return
-    val colors = MaterialTheme.colorScheme
-    val container = if (destructive) colors.errorContainer else colors.surfaceContainerHigh
-    val content = if (destructive) colors.onErrorContainer else colors.onSurface
-    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
-        actions.forEachIndexed { index, action ->
-            ListItem(
-                leadingContent = { Icon(action.icon, contentDescription = null) },
-                colors = ListItemDefaults.colors(
-                    containerColor = Color.Transparent,
-                    headlineColor = content,
-                    leadingIconColor = content
-                ),
-                modifier = Modifier
-                    .clip(segmentedShape(index, actions.size))
-                    .background(container)
-                    .clickable(role = Role.Button, onClick = action.onClick)
-            ) { Text(stringResource(action.label)) }
-        }
-    }
-}
-
-private const val QUICK = 4
 private val QUICK_HEIGHT = 84.dp

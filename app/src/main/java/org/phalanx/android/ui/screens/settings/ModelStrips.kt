@@ -131,7 +131,7 @@ internal fun transferStrip(
 private fun TransferProgress(progress: Float, shape: Shape, onCancel: () -> Unit) {
     val shown by animateFloatAsState(progress, MaterialTheme.motionScheme.slowEffectsSpec())
     Row(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()

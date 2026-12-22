@@ -35,8 +35,9 @@ internal fun highlight(text: String, query: String) = buildAnnotatedString {
     append(text.substring(start))
 }
 
-/** "Sender · Conversation", or just the sender when the conversation is unknown. */
-internal fun origin(sender: String, roomName: String?): String = listOfNotNull(sender, roomName).joinToString(" · ")
+/** "Sender · Conversation", or just the sender when the conversation is unknown or is them. */
+internal fun origin(sender: String, roomName: String?): String =
+    listOfNotNull(sender, roomName).distinct().joinToString(" · ")
 
 /** [text] in lower case without its accents, letter for letter, so a place in one is the same place in the other. */
 private fun plain(text: String): String = buildString(text.length) {

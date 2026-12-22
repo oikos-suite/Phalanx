@@ -150,6 +150,7 @@
     <string name="timeline_kind_sticker">Autocollant</string>
     <string name="timeline_kind_poll">Sondage</string>
     <string name="poll_ended">Sondage terminé · %1$s</string>
+    <string name="poll_my_vote">Votre vote</string>
     <string name="poll_hidden_results">Les résultats s’affichent à la fin du sondage</string>
     <string name="poll_pick_several">Jusqu’à %1$d choix · %2$s</string>
     <plurals name="poll_votes">
@@ -245,7 +246,7 @@
     <string name="settings_ai_on_disk">Garder les résultats</string>
     <string name="settings_ai_on_disk_summary">Chiffrés. Désactiver les supprime</string>
     <string name="settings_ai_model_rejected">Ce fichier n’est pas un modèle pris en charge\u00A0; il n’a pas été conservé.</string>
-    <string name="settings_ai_model_checking">Téléchargement et vérification…</string>
+    <string name="settings_ai_model_checking">Préparation du modèle…</string>
     <string name="settings_ai_model_installed">Installé · %1$s</string>
     <string name="settings_ai_download">Télécharger</string>
     <string name="settings_ai_model_cancel">Annuler</string>
@@ -396,11 +397,11 @@
     <string name="details_manage">Gérer</string>
     <string name="details_privacy_alerts">Confidentialité et alertes</string>
     <string name="details_protect_screen">Bloquer les captures d’écran</string>
-    <string name="details_protect_screen_summary">Discussion, détails et médias, sur ce téléphone</string>
+    <string name="details_protect_screen_summary">Dans toute la discussion</string>
     <string name="details_typing_alerts">M’alerter quand quelqu’un écrit</string>
     <string name="details_typing_alerts_summary">Quand Phalanx est ouvert sur un autre écran</string>
-    <string name="details_read_alerts">M’alerter quand mon message est lu</string>
-    <string name="details_read_alerts_summary">Quand Phalanx est ouvert, si l’autre partage ses lectures</string>
+    <string name="details_read_alerts">M’alerter à la lecture</string>
+    <string name="details_read_alerts_summary">Phalanx ouvert, accusés de lecture partagés</string>
     <plurals name="details_members">
         <item quantity="one">%d membre</item>
         <item quantity="many">%d membres</item>
@@ -462,10 +463,10 @@
     <string name="schedule_failed">Échec de l’envoi</string>
     <string name="schedule_send_now">Envoyer maintenant</string>
     <string name="schedule_cancel">Annuler le message programmé</string>
-    <string name="ok">OK</string>
     <string name="settings_profile_summary">Profil, photo et compte</string>
     <string name="settings_security">Sécurité</string>
     <string name="settings_security_summary">Verrouillage, clés et code de contrainte</string>
+    <string name="close">Fermer</string>
     <string name="settings_appearance_summary">Thème, taille du texte, animations</string>
     <string name="settings_conversations_summary">Envoi, mise en forme, emoji</string>
     <string name="settings_privacy_summary">Accusés de lecture, saisie, blocages</string>
@@ -534,8 +535,6 @@
     <string name="push_failed_distributor">Le distributeur n’a pas pu enregistrer Phalanx. Essayez-en un autre.</string>
     <string name="push_permission">Autoriser les notifications</string>
     <string name="push_distributor_section">Distributeur</string>
-    <string name="push_gateway_section">Avancé</string>
-    <string name="push_reactions_section">Réactions</string>
     <string name="push_reactions">Réactions à mes messages</string>
     <string name="push_reactions_summary">Vaut pour toutes vos apps Matrix</string>
     <string name="push_reactions_failed">Le serveur n’a pas accepté le changement. Vérifiez votre connexion et réessayez</string>
@@ -556,8 +555,9 @@
     <string name="activity_read">Lu par %1$s</string>
     <string name="push_gateway">Relais de notifications</string>
     <string name="push_gateway_automatic">Automatique</string>
-    <string name="push_gateway_body">Transmet les notifications de votre serveur d’accueil au distributeur. Il voit seulement quel événement est nouveau, jamais son contenu. En automatique, le serveur de votre distributeur est utilisé s’il en propose un, sinon %1$s.</string>
+    <string name="push_gateway_body">Transmet les notifications de votre serveur à ce téléphone. Il voit qu’un événement est arrivé, jamais son contenu.</string>
     <string name="push_gateway_label">Adresse du relais</string>
+    <string name="push_gateway_empty">Vide\u00A0: celui de votre distributeur, sinon %1$s</string>
     <string name="push_gateway_invalid">Saisissez une adresse https://</string>
     <string name="push_gateway_use_automatic">Utiliser l’automatique</string>
     <string name="save">Enregistrer</string>

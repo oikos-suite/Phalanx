@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
@@ -98,7 +99,8 @@ internal fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
         ) {
             Text(
                 stringResource(R.string.settings_lock_timeout),
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold
             )
             ConnectedToggleGroup(
                 options = LockTimeout.entries,

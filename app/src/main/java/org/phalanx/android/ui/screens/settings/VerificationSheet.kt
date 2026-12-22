@@ -35,7 +35,7 @@ internal fun VerificationSheet(
     onNoMatch: () -> Unit,
     onClose: () -> Unit
 ) {
-    val close = SheetAnswer(stringResource(R.string.ok), onClick = onClose)
+    val close = SheetAnswer(stringResource(R.string.close), onClick = onClose)
     val cancel = SheetAnswer(stringResource(R.string.cancel), onClick = onNoMatch)
     when (step) {
         VerificationStep.Idle -> Unit

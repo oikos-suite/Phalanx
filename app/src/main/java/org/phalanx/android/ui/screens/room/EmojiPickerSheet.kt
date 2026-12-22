@@ -83,7 +83,7 @@ internal fun EmojiPickerSheet(
                 query,
                 { typed -> if (typed.isSingleEmoji()) onPick(typed) else query = typed },
                 R.string.reaction_pick_search,
-                Modifier.padding(horizontal = 16.dp)
+                Modifier.padding(horizontal = 24.dp)
             )
             when {
                 groups == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { LoadingIndicator() }

@@ -78,12 +78,14 @@ internal fun InlineConfirm(
     val ground by animateColorAsState(if (alarmed) colors.errorContainer else colors.surfaceContainer, effects)
     val inset = if (plain) PlainInset else 16.dp
     val iconSize = if (plain) PlainIcon else 24.dp
+    // Beside a list item, its words start where the list item's do.
+    val gap = if (plain) 16.dp else 12.dp
     val motion = MaterialTheme.motionScheme
     val state = stringResource(if (asking) R.string.confirm_expanded else R.string.confirm_collapsed)
     Column(modifier.fillMaxWidth().clip(shape).background(if (plain) Color.Transparent else ground)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(gap),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = if (plain) PlainHeight else 56.dp)
@@ -111,7 +113,7 @@ internal fun InlineConfirm(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (alarmed) ink else colors.onSurfaceVariant,
-                    modifier = Modifier.padding(start = inset + iconSize + 16.dp, end = 16.dp, bottom = 12.dp)
+                    modifier = Modifier.padding(start = inset + iconSize + gap, end = 16.dp, bottom = 12.dp)
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

@@ -18,18 +18,25 @@ import org.robolectric.Shadows.shadowOf
 /**
  * Renders [content] in the app's theme and saves it as `build/outputs/roborazzi/[name].png`. The
  * fallback palette is used, as on a phone with wallpaper colours off, so captures are the same
- * on every machine. [ready] holds the capture back until what the screen loads on its own is there.
+ * on every machine. [ready] holds the capture back until what the screen loads on its own is there,
+ * [photos] until its pictures are done fading in.
  */
 internal fun ComposeContentTestRule.shoot(
     name: String,
     dark: Boolean = true,
     ready: () -> Boolean = { true },
+    photos: Boolean = false,
     content: @Composable () -> Unit
 ) {
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
     setContent { Themed(dark, content) }
     waitFor(ready)
+    if (photos) {
+        // A photo starts fading in on the real clock the first time it is drawn, so it is drawn once for nothing.
+        onRoot().captureRoboImage("$OUTPUT/$name.png")
+        Thread.sleep(FADE_MILLIS)
+    }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
 }
 
@@ -87,3 +94,4 @@ internal const val OUTPUT = "build/outputs/roborazzi"
 
 private const val LOAD_MILLIS = 5_000L
 private const val SETTLE_MILLIS = 1_500L
+private const val FADE_MILLIS = 600L

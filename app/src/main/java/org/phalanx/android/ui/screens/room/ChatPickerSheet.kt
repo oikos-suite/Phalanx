@@ -52,7 +52,7 @@ internal fun ChatPickerSheet(
     val shown = remember(chats, query) { chats?.filter { nameKey(query) in nameKey(it.name) } }
     ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
         SheetTitle(stringResource(title))
-        SearchField(query, { query = it }, R.string.forward_search, Modifier.padding(horizontal = 16.dp))
+        SearchField(query, { query = it }, R.string.forward_search, Modifier.padding(horizontal = 24.dp))
         when {
             shown == null -> Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { LoadingIndicator() }
             shown.isEmpty() -> EmptyState(Symbols.Search, stringResource(R.string.details_link_chat_none))

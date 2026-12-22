@@ -150,6 +150,7 @@
     <string name="timeline_kind_sticker">Sticker</string>
     <string name="timeline_kind_poll">Poll</string>
     <string name="poll_ended">Poll ended · %1$s</string>
+    <string name="poll_my_vote">Your vote</string>
     <string name="poll_hidden_results">Results show when the poll ends</string>
     <string name="poll_pick_several">Pick up to %1$d · %2$s</string>
     <plurals name="poll_votes">
@@ -244,7 +245,7 @@
     <string name="settings_ai_on_disk">Keep results</string>
     <string name="settings_ai_on_disk_summary">Encrypted. Turning off deletes them</string>
     <string name="settings_ai_model_rejected">That file is not a supported model, so it was not kept.</string>
-    <string name="settings_ai_model_checking">Downloading and checking…</string>
+    <string name="settings_ai_model_checking">Getting the model ready…</string>
     <string name="settings_ai_model_installed">Installed · %1$s</string>
     <string name="settings_ai_download">Download</string>
     <string name="settings_ai_model_cancel">Cancel</string>
@@ -394,10 +395,10 @@
     <string name="details_manage">Manage</string>
     <string name="details_privacy_alerts">Privacy and alerts</string>
     <string name="details_protect_screen">Block screenshots</string>
-    <string name="details_protect_screen_summary">Chat, details and media, on this phone</string>
+    <string name="details_protect_screen_summary">In the whole chat</string>
     <string name="details_typing_alerts">Tell me when someone types</string>
     <string name="details_typing_alerts_summary">While Phalanx is open on another screen</string>
-    <string name="details_read_alerts">Tell me when my message is read</string>
+    <string name="details_read_alerts">Tell me when it is read</string>
     <string name="details_read_alerts_summary">While Phalanx is open, if they share receipts</string>
     <plurals name="details_members">
         <item quantity="one">%d member</item>
@@ -459,10 +460,10 @@
     <string name="schedule_failed">Couldn’t send</string>
     <string name="schedule_send_now">Send now</string>
     <string name="schedule_cancel">Cancel scheduled message</string>
-    <string name="ok">OK</string>
     <string name="settings_profile_summary">Profile, photo and account</string>
     <string name="settings_security">Security</string>
     <string name="settings_security_summary">Lock, keys and duress code</string>
+    <string name="close">Close</string>
     <string name="settings_appearance_summary">Theme, text size, motion</string>
     <string name="settings_conversations_summary">Sending, formatting, emoji</string>
     <string name="settings_privacy_summary">Read receipts, typing, blocked users</string>
@@ -530,8 +531,6 @@
     <string name="push_failed_distributor">The distributor couldn’t register Phalanx. Try another one.</string>
     <string name="push_permission">Allow notifications</string>
     <string name="push_distributor_section">Distributor</string>
-    <string name="push_gateway_section">Advanced</string>
-    <string name="push_reactions_section">Reactions</string>
     <string name="push_reactions">Reactions to my messages</string>
     <string name="push_reactions_summary">Applies to all your Matrix apps</string>
     <string name="push_reactions_failed">The server did not accept the change. Check your connection and try again</string>
@@ -552,8 +551,9 @@
     <string name="activity_read">Read by %1$s</string>
     <string name="push_gateway">Push relay</string>
     <string name="push_gateway_automatic">Automatic</string>
-    <string name="push_gateway_body">Relays pushes from your homeserver to the distributor. It only sees which event is new, never its content. Automatic uses your distributor’s server when it runs one, otherwise %1$s.</string>
+    <string name="push_gateway_body">Passes your homeserver’s notifications on to this phone. It sees that an event arrived, never its content.</string>
     <string name="push_gateway_label">Relay URL</string>
+    <string name="push_gateway_empty">Empty: your distributor’s, otherwise %1$s</string>
     <string name="push_gateway_invalid">Enter an https:// address</string>
     <string name="push_gateway_use_automatic">Use automatic</string>
     <string name="save">Save</string>

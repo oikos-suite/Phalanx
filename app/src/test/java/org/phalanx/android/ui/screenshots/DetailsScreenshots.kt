@@ -101,7 +101,7 @@ class DetailsScreenshots {
         val route = SavedStateHandle(mapOf("roomId" to "!lyon", "files" to files))
         val viewModel = GalleryViewModel(route, SampleMedia.gallery, holding())
         val protection = RoomProtectionViewModel(route, prefs)
-        compose.shoot(name, ready = ::loaded) {
+        compose.shoot(name, ready = ::loaded, photos = true) {
             WithModels(viewModel, protection) { GalleryScreen(onBack = {}, onOpenMedia = { _, _ -> }) }
         }
     }
@@ -118,7 +118,7 @@ class DetailsScreenshots {
             RoomTranslateViewModel(route, TranslationModelStore(context, background), prefs),
             RoomProtectionViewModel(route, prefs)
         )
-        compose.shoot(name, ready = ::loaded) {
+        compose.shoot(name, ready = ::loaded, photos = true) {
             WithModels(*models) {
                 RoomDetailsScreen(
                     onBack = {},
@@ -134,12 +134,12 @@ class DetailsScreenshots {
 
     private var readAt = 0L
 
-    /** The room's settings read, and then long enough for its photos to be done fading in, on the real clock. */
+    /** The room's settings read, and then long enough for its photos to be, on the real clock. */
     private fun loaded(): Boolean {
         if (readAt == 0L && prefs.prefs.value != null) readAt = System.nanoTime()
-        return readAt != 0L && System.nanoTime() - readAt > FADE_NANOS
+        return readAt != 0L && System.nanoTime() - readAt > LOAD_NANOS
     }
 }
 
 private const val SETTLE = 1_500L
-private const val FADE_NANOS = 1_000_000_000L
+private const val LOAD_NANOS = 1_000_000_000L
