@@ -109,6 +109,27 @@ class ListScreenshots {
         DeletedMessagesLayout(deleted, onBack = {}, onClear = {})
     }
 
+    /** What each of these screens says before it holds anything. */
+    @Test
+    fun remindersEmpty() = compose.shoot("14_rappels_vide") {
+        RemindersLayout(emptyList(), remember { NoticeHostState() }, {}, { _, _ -> }) {}
+    }
+
+    @Test
+    fun bookmarksEmpty() = compose.shoot("15_signets_vide") {
+        BookmarksLayout(emptyList(), failed = false, onBack = {}, onOpenMessage = { _, _ -> }, onRemove = {})
+    }
+
+    @Test
+    fun peopleEmpty() = compose.shoot("18_personnes_vide") {
+        PeopleLayout(PeopleState(emptyList(), emptyList()), remember { NoticeHostState() }, {}, {}, {}, {}, {})
+    }
+
+    @Test
+    fun deletedEmpty() = compose.shoot("19_supprimes_vide") {
+        DeletedMessagesLayout(emptyList(), onBack = {}, onClear = {})
+    }
+
     private fun gone(id: String, room: String, sender: String, kind: ArchivedKind, text: String, minutesAgo: Long) =
         DeletedMessage(id, room, sender, kind, text, false, now - minutesAgo * MINUTE, now - (minutesAgo - 2) * MINUTE)
 

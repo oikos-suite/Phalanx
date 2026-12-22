@@ -17,6 +17,7 @@ import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.roomlist.AccountButton
+import org.phalanx.android.ui.screens.roomlist.CatchUpSummary
 import org.phalanx.android.ui.screens.roomlist.FocusActions
 import org.phalanx.android.ui.screens.roomlist.HomeToolbar
 import org.phalanx.android.ui.screens.roomlist.NetworkTabs
@@ -24,6 +25,7 @@ import org.phalanx.android.ui.screens.roomlist.RoomList
 import org.phalanx.android.ui.screens.roomlist.RoomListTopBar
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
 import org.phalanx.android.ui.screens.roomlist.RoomSource
+import org.phalanx.android.ui.screens.roomlist.catchUpOf
 import org.phalanx.android.ui.screens.roomlist.glowTint
 import org.phalanx.android.ui.theme.Symbols
 import org.robolectric.RobolectricTestRunner
@@ -56,10 +58,41 @@ class HomeScreenshots {
     fun focus() = compose.shoot("02_focus") {
         Home(all, FocusActions(emptySet(), SampleRooms.peek, onPeek = {}, onRead = {}, onLater = {}))
     }
+
+    /** Several chats unread: the catch-up offers to sum them up. */
+    @Test
+    fun homeCatchUp() = compose.shoot("03_accueil_rattrapage") { Home(all, catchUp = catchUpOf(all.rooms)) }
+
+    @Test
+    fun homeCatchUpLight() = compose.shoot("03_accueil_rattrapage_clair", dark = false) {
+        Home(all, catchUp = catchUpOf(all.rooms))
+    }
+
+    @Test
+    fun homeCatchUpWhatsApp() = compose.shoot("03_whatsapp_rattrapage") {
+        val source = RoomSource.Network(Bridge.WhatsApp)
+        val rooms = all.rooms.filter { it.bridge == source.bridge }
+        Home(all.copy(rooms = rooms, source = source), catchUp = catchUpOf(all.rooms))
+    }
+
+    @Test
+    fun focusCatchUp() = compose.shoot("03_focus_rattrapage") {
+        Home(
+            all,
+            FocusActions(emptySet(), SampleRooms.peek, onPeek = {}, onRead = {}, onLater = {}),
+            catchUp = catchUpOf(all.rooms)
+        )
+    }
 }
 
+/** [catchUp] is what is waiting to be read, for the card that offers to sum it up. */
 @Composable
-internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null, account: String = "K") {
+internal fun Home(
+    state: RoomListUiState.Loaded,
+    focus: FocusActions? = null,
+    account: String = "K",
+    catchUp: CatchUpSummary? = null
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
         modifier = Modifier.screenGlow(state.source.glowTint()).nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -82,7 +115,7 @@ internal fun Home(state: RoomListUiState.Loaded, focus: FocusActions? = null, ac
             state = state,
             drafts = emptyMap(),
             padding = padding,
-            catchUp = null,
+            catchUp = catchUp,
             onFilter = {},
             onOpenCatchUp = {},
             onOpenRoom = {},

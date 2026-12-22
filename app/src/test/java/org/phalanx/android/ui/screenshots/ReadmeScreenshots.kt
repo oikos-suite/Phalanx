@@ -3,27 +3,20 @@ package org.phalanx.android.ui.screenshots
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.phalanx.android.R
 import org.phalanx.android.core.ai.CatchUp
-import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.data.repository.AccountProfile
-import org.phalanx.android.ui.components.LiftOverlay
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.screens.catchup.CardState
 import org.phalanx.android.ui.screens.catchup.CatchUpCard
 import org.phalanx.android.ui.screens.catchup.CatchUpLayout
 import org.phalanx.android.ui.screens.lock.CodeCheck
 import org.phalanx.android.ui.screens.lock.LockLayout
-import org.phalanx.android.ui.screens.room.MessageActionsContent
-import org.phalanx.android.ui.screens.room.MessageLiftStage
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
 import org.phalanx.android.ui.screens.settings.SettingsLayout
 import org.robolectric.RobolectricTestRunner
@@ -108,60 +101,9 @@ class ReadmeScreenshots {
     }
 
     /** Renders [content] in English and captures every window, so a lifted menu is in the image too. */
-    private fun shoot(name: String, content: @Composable () -> Unit) {
-        Locale.setDefault(Locale.US)
-        compose.setContent { Themed(dark = true, content) }
-        compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
-        compose.waitForIdle()
-        captureScreenRoboImage("$OUTPUT/$name.png")
-    }
-}
-
-/** The message's long-press menu as RoomScreen opens it, without the view models behind its choices. */
-@Composable
-private fun MessageMenu(message: TimelineEntry.Message) {
-    LiftOverlay(
-        item = message,
-        onDismiss = {},
-        closeLabel = stringResource(R.string.menu_close),
-        stage = { lifted ->
-            MessageLiftStage(
-                message = lifted,
-                pinned = false,
-                bookmarked = false,
-                found = emptyList(),
-                onReact = {},
-                onMoreReactions = {},
-                onReactWithMix = null,
-                onEntityAction = {},
-                menu = {
-                    MessageActionsContent(
-                        message = lifted,
-                        onReact = {},
-                        emotes = emptyList(),
-                        onReply = {},
-                        onCopy = {},
-                        onTranslate = {},
-                        onSummarize = null,
-                        onCopyLink = {},
-                        onShareLink = {},
-                        onEdit = {},
-                        onShowVersions = null,
-                        onForward = {},
-                        onRemind = {},
-                        pinned = false,
-                        onTogglePin = {},
-                        bookmarked = false,
-                        onToggleBookmark = {},
-                        onDelete = {},
-                        onBlock = {}
-                    )
-                }
-            )
-        }
-    )
+    private fun shoot(name: String, content: @Composable () -> Unit) =
+        compose.shootWindows(name, locale = Locale.US, content = content)
 }
 
 /** A Pixel 7 in English. */
 private const val README_PHONE = "en-rUS-" + RobolectricDeviceQualifiers.Pixel7
-private const val SETTLE_MILLIS = 1_500L

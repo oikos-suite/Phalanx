@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Locale
 import org.phalanx.android.ui.theme.PhalanxTheme
 
@@ -22,6 +23,20 @@ internal fun ComposeContentTestRule.shoot(name: String, dark: Boolean = true, co
     Locale.setDefault(Locale.FRANCE)
     setContent { Themed(dark, content) }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
+}
+
+/** Renders [content] in [locale] and captures every window, so a lifted menu or a sheet is in the image too. */
+internal fun ComposeContentTestRule.shootWindows(
+    name: String,
+    dark: Boolean = true,
+    locale: Locale = Locale.FRANCE,
+    content: @Composable () -> Unit
+) {
+    Locale.setDefault(locale)
+    setContent { Themed(dark, content) }
+    mainClock.advanceTimeBy(SETTLE_MILLIS)
+    waitForIdle()
+    captureScreenRoboImage("$OUTPUT/$name.png")
 }
 
 /** The app's theme on the fallback palette, over the ground PhalanxApp lays under every screen. */
@@ -38,3 +53,5 @@ internal fun Themed(dark: Boolean = true, content: @Composable () -> Unit) {
 internal const val PHONE = "fr-rFR-" + RobolectricDeviceQualifiers.Pixel7
 
 internal const val OUTPUT = "build/outputs/roborazzi"
+
+private const val SETTLE_MILLIS = 1_500L
