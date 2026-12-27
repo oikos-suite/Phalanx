@@ -2,8 +2,8 @@ package org.phalanx.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +15,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.AskSheet
 import org.phalanx.android.ui.components.SheetAnswer
+import org.phalanx.android.ui.components.fieldColors
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** Edits the push gateway; saving an empty field goes back to automatic. */
@@ -33,10 +35,12 @@ internal fun GatewaySheet(current: String, invalid: Boolean, onSave: (String) ->
             SheetAnswer(stringResource(R.string.push_gateway_use_automatic)) { onSave("") }
         }
     ) {
-        OutlinedTextField(
+        TextField(
             value = text,
             onValueChange = { text = it },
             label = { Text(stringResource(R.string.push_gateway_label)) },
+            shape = MediumShape,
+            colors = fieldColors(),
             placeholder = { Text(stringResource(R.string.push_gateway_automatic)) },
             isError = invalid,
             supportingText = {

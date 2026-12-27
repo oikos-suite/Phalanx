@@ -19,6 +19,7 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.screens.roomlist.label
+import org.phalanx.android.ui.theme.raised
 
 /** The person's thread the timeline belongs to; null in any other room. */
 internal val LocalPersonThread = compositionLocalOf<PersonThread?> { null }
@@ -31,7 +32,7 @@ internal fun NetworkTag(chat: RoomSummary, isOwn: Boolean) {
         contentAlignment = if (isOwn) Alignment.CenterEnd else Alignment.CenterStart,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.raised) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,

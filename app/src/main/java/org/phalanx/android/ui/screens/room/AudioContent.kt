@@ -34,10 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +49,7 @@ import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.VoiceSpeed
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.page
 import org.phalanx.android.ui.theme.tabular
 
 private const val PROGRESS_TICK_MILLIS = 100L
@@ -137,15 +138,15 @@ private fun AudioPlayerRow(
     speedChip: (@Composable () -> Unit)?,
     modifier: Modifier
 ) {
-    // The bubble's ink fills the play disc, and the bubble's colour cuts the icon out of it.
-    val ink = LocalContentColor.current
-    val ground = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
+    // The bubble's accent fills the play disc, and the bubble's colour cuts the icon out of it.
+    val accent = LocalBubbleAccent.current.takeOrElse { LocalContentColor.current }
+    val ground = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.page }
     Row(
         modifier = modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(onClick = onToggle, shape = CircleShape, color = ink, contentColor = ground) {
+        Surface(onClick = onToggle, shape = CircleShape, color = accent, contentColor = ground) {
             Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
                 val icon = Modifier.size(18.dp)
                 when {
@@ -160,14 +161,13 @@ private fun AudioPlayerRow(
         val bars = remember(body.waveform) {
             body.waveform?.takeIf { it.isNotEmpty() }?.let { downsample(it, BARS) } ?: List(BARS) { FLAT_LEVEL }
         }
-        Waveform(bars, progress, Modifier.width(140.dp).height(22.dp))
+        Waveform(bars, progress, Modifier.width(140.dp).height(22.dp), played = accent)
         if (speedChip != null) {
             speedChip()
         } else {
             Text(
                 text = body.durationMillis?.let(::formatDuration) ?: stringResource(kindLabel(body)),
-                style = MaterialTheme.typography.labelMedium.tabular(),
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.labelMedium.tabular()
             )
         }
     }
@@ -204,9 +204,13 @@ private fun prepare(
 }
 
 @Composable
-internal fun Waveform(samples: List<Float>, progress: Float, modifier: Modifier = Modifier) {
-    val played = LocalContentColor.current
-    val rest = played.copy(alpha = 0.35f)
+internal fun Waveform(
+    samples: List<Float>,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    played: Color = LocalContentColor.current
+) {
+    val rest = LocalContentColor.current.copy(alpha = 0.35f)
     Canvas(modifier) {
         val gap = 2.dp.toPx()
         val count = samples.size

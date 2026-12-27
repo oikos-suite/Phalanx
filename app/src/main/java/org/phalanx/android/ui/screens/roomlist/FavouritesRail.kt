@@ -1,7 +1,12 @@
 package org.phalanx.android.ui.screens.roomlist
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -9,10 +14,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,15 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,14 +42,15 @@ import org.phalanx.android.ui.components.itemMotion
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.faceShape
+import org.phalanx.android.ui.theme.page
 
 /** The favourites, in the list's own order (latest activity first). */
 internal fun railRooms(rooms: List<RoomSummary>): List<RoomSummary> = rooms.filter { it.isFavourite }
 
 /**
- * The favourite chats as a row of faces above the list, one tap from the top of the screen. A ring
- * in the accent colour says a favourite has something unread; a long press opens the same menu as
- * its row.
+ * The favourite chats as a row of large faces above the list, one tap from the top of the screen. A
+ * dot in the accent colour says a favourite has something unread; a long press opens the same menu
+ * as its row.
  */
 @Composable
 internal fun FavouritesRail(
@@ -66,7 +65,8 @@ internal fun FavouritesRail(
     LazyRow(
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp),
+        // A face is narrower than its place: the first one starts on the title's own edge.
+        contentPadding = PaddingValues(horizontal = 20.dp),
         modifier = modifier.edgeFade(listState).semantics { contentDescription = label }
     ) {
         itemsIndexed(rooms, key = { _, room -> room.id }) { index, room ->
@@ -85,11 +85,6 @@ internal fun FavouritesRail(
 private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val shape = faceShape(room.isDirect)
-    val ring by animateFloatAsState(
-        if (room.hasUnread) 1f else 0f,
-        MaterialTheme.motionScheme.defaultEffectsSpec()
-    )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -104,22 +99,21 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
             )
             .padding(vertical = 4.dp)
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Box(Modifier.matchParentSize().ringBand(shape, colors.primary) { ring })
+        Box {
             MatrixAvatar(
                 name = room.name,
                 media = room.avatar,
                 size = FaceSize,
-                shape = shape,
-                textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(RingWidth + RingGap)
+                shape = faceShape(room.isDirect),
+                textStyle = MaterialTheme.typography.titleLarge
             )
+            RailDot(room.hasUnread, Modifier.align(Alignment.TopEnd))
         }
         Text(
             text = railLabel(room.name),
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (room.hasUnread) FontWeight.Bold else FontWeight.Medium,
-            color = if (room.hasUnread) colors.primary else colors.onSurfaceVariant,
+            fontWeight = if (room.hasUnread) FontWeight.SemiBold else null,
+            color = if (room.hasUnread) colors.onSurface else colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -128,30 +122,31 @@ private fun RailFace(room: RoomSummary, onClick: () -> Unit, onLongClick: () -> 
     }
 }
 
-/**
- * The unread ring: the face's own shape with a smaller copy of itself cut out of its middle. The
- * gap between the band and the face is the screen's ground, so neither a ring nor its absence
- * leaves an outline on the header's glow.
- */
-private fun Modifier.ringBand(shape: Shape, color: Color, alpha: () -> Float): Modifier =
-    graphicsLayer {
-        this.alpha = alpha()
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithCache {
-        val band = RingWidth.toPx()
-        val hole = Size(size.width - band * 2, size.height - band * 2)
-        val outer = shape.createOutline(size, layoutDirection, this)
-        val inner = shape.createOutline(hole, layoutDirection, this)
-        onDrawBehind {
-            drawOutline(outer, color)
-            translate(band, band) { drawOutline(inner, Color.Black, blendMode = BlendMode.Clear) }
-        }
+/** Something unread, as a dot set into the face's edge by a rim of the page's own colour. */
+@Composable
+private fun RailDot(visible: Boolean, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        modifier = modifier
+    ) {
+        Box(
+            Modifier
+                .size(DotSize)
+                .background(colors.page, CircleShape)
+                .padding(DotRim)
+                .background(colors.primary, CircleShape)
+        )
     }
+}
 
-private val FaceSize = 50.dp
-private val FaceWidth = 66.dp
-private val RingWidth = 4.dp
-private val RingGap = 3.dp
+private val FaceSize = 64.dp
+private val FaceWidth = 72.dp
+private val DotSize = 20.dp
+private val DotRim = 4.dp
 
 /**
  * The name under a face: its first word ("Tom", "Weekend"), which fits the face's width where a

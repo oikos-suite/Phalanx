@@ -22,8 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,9 +36,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.theme.MediumShape
+import org.phalanx.android.ui.theme.card
 
 private val FieldShape = MediumShape
 
@@ -71,7 +71,7 @@ internal fun LoginField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         interactionSource = interaction,
-        colors = loginFieldColors(),
+        colors = fieldColors(MaterialTheme.colorScheme.card),
         modifier = Modifier.loginFieldFrame(isError, interaction)
     )
 }
@@ -98,22 +98,8 @@ internal fun LoginSecretField(
         keyboardOptions = keyboardOptions,
         onKeyboardAction = { onKeyboardAction() },
         interactionSource = interaction,
-        colors = loginFieldColors(),
+        colors = fieldColors(MaterialTheme.colorScheme.card),
         modifier = Modifier.loginFieldFrame(isError, interaction)
-    )
-}
-
-/** The fields' container in every state, with no underline. */
-@Composable
-private fun loginFieldColors(): TextFieldColors {
-    val colors = MaterialTheme.colorScheme
-    return TextFieldDefaults.colors(
-        focusedContainerColor = colors.surfaceContainer,
-        unfocusedContainerColor = colors.surfaceContainer,
-        errorContainerColor = colors.surfaceContainer,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        errorIndicatorColor = Color.Transparent
     )
 }
 
@@ -159,7 +145,7 @@ internal fun PillButton(
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(label),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 modifier = if (icon != null) Modifier.padding(start = 8.dp) else Modifier
             )
         }
@@ -174,13 +160,13 @@ internal fun OrDivider(@StringRes text: Int) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(Modifier.weight(1f))
         Text(
             stringResource(text),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(Modifier.weight(1f))
     }
 }
 
@@ -190,7 +176,7 @@ internal fun Welcome() {
     val colors = MaterialTheme.colorScheme
     Text(
         text = stringResource(R.string.login_welcome),
-        style = MaterialTheme.typography.displaySmallEmphasized,
+        style = MaterialTheme.typography.displaySmall,
         color = colors.onSurface,
         modifier = Modifier.riseIn(0L).semantics { heading() }
     )

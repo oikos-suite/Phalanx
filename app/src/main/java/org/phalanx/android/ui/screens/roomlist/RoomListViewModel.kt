@@ -45,7 +45,7 @@ class RoomListViewModel @Inject constructor(
     people: PeopleRepository,
     connection: ConnectionRepository
 ) : ViewModel() {
-    /** How many reminders are still to come, shown in the side panel. */
+    /** How many reminders are still to come, shown in the account sheet. */
     val reminderCount: StateFlow<Int> = reminders.reminders.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
 

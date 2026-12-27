@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import org.phalanx.android.ui.theme.control
 
 /**
  * A thin rounded bar filling to [progress] in the accent colour, on [track]: one accent per view,
@@ -23,7 +24,7 @@ internal fun FillBar(
     progress: Float,
     height: Dp,
     modifier: Modifier = Modifier,
-    track: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    track: Color = MaterialTheme.colorScheme.control,
     fill: Color = MaterialTheme.colorScheme.primary,
     alpha: () -> Float = { 1f }
 ) {

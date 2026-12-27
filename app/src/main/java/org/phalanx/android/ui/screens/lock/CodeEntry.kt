@@ -48,6 +48,8 @@ import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.page
 
 private val KeySize = 72.dp
 private val PressedCorner = 22.dp
@@ -155,7 +157,7 @@ private fun Keypad(onDigit: (String) -> Unit, onErase: () -> Unit, onSubmit: () 
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Key(onClick = onErase, tonal = false) { KeyIcon(Symbols.ArrowBack, R.string.lock_code_erase) }
+            Key(onClick = onErase, tonal = false) { KeyIcon(Symbols.Backspace, R.string.lock_code_erase) }
             Key(onClick = { onDigit("0") }) { KeyText("0") }
             Key(onClick = onSubmit, enabled = canSubmit, accent = true) {
                 KeyIcon(Symbols.Check, R.string.lock_code_submit)
@@ -185,8 +187,8 @@ private fun Key(
         when {
             accent -> colors.primary
             pressed -> colors.primaryContainer
-            tonal -> colors.surfaceContainer
-            else -> colors.surface
+            tonal -> colors.card
+            else -> colors.page
         },
         MaterialTheme.motionScheme.fastEffectsSpec()
     )
@@ -210,7 +212,7 @@ private fun KeyText(digit: String) {
     Text(
         digit,
         style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.SemiBold
+        fontWeight = FontWeight.Medium
     )
 }
 

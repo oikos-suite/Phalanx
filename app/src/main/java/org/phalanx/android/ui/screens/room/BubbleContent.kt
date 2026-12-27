@@ -62,13 +62,12 @@ internal fun BubbleContent(
         BubbleLayout.Padded -> Column(
             Modifier
                 .then(if (hasPicture(message.body)) Modifier.width(MediaWidth + MediaInset * 2) else Modifier)
-                .padding(bottom = 8.dp)
+                .padding(bottom = if (padsItself(message.body)) 0.dp else 8.dp)
         ) {
             message.replyTo?.let {
                 ReplyQuote(
                     reply = it,
-                    // On this account's bubble the theme's accent is the bubble itself; elsewhere it stands out.
-                    accent = if (message.isOwn) LocalContentColor.current else MaterialTheme.colorScheme.primary,
+                    accent = LocalBubbleAccent.current,
                     modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
                     onClick = it.eventId?.let { id -> { actions.onJumpTo(id) } }
                 )
@@ -154,6 +153,10 @@ private fun Caption(
 }
 
 private fun hasPicture(body: MessageBody) = (body is MessageBody.Image && !body.isSticker) || body is MessageBody.Video
+
+/** Rows that answer a tap over the whole bubble bring their own padding, so the press covers all of it. */
+private fun padsItself(body: MessageBody) =
+    body is MessageBody.Audio || body is MessageBody.File || body is MessageBody.Location
 
 private fun Modifier.inset(layout: BubbleLayout) =
     if (layout == BubbleLayout.Padded) padding(MediaInset).clip(InsetMediaShape) else this

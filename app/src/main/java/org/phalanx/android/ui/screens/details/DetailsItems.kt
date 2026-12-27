@@ -39,6 +39,7 @@ import org.phalanx.android.ui.components.rememberFadeIn
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.screens.room.videoPreview
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 
 private const val TILE_PX = 360
 private const val PRESSED_TILE = 0.95f
@@ -74,7 +75,7 @@ internal fun MediaTile(
     Surface(
         onClick = onOpen,
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = MaterialTheme.colorScheme.control,
         interactionSource = interaction,
         modifier = modifier.aspectRatio(1f).pressShrink(interaction, PRESSED_TILE)
     ) {

@@ -20,8 +20,6 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.LocalPageGlass
-import org.phalanx.android.ui.components.glassControlColor
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.theme.Symbols
 
@@ -31,16 +29,18 @@ import org.phalanx.android.ui.theme.Symbols
  * upright inside its place in the bar, so the same button reads as the way out.
  */
 @Composable
-internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val tint = LocalRoomTint.current.takeOrElse { colors.primary }
     val turn by animateFloatAsState(if (open) OPEN_TURN else 0f, motion.defaultSpatialSpec())
     val corner by animateDpAsState(if (open) OpenCorner else Size / 2, motion.defaultSpatialSpec())
-    // At rest a control on the composer: see-through on its glass, the field's pill colour otherwise.
-    val rest = if (LocalPageGlass.current != null) glassControlColor() else colors.surfaceContainerHigh
-    val container by animateColorAsState(if (open) tint else rest, motion.defaultEffectsSpec())
-    val content by animateColorAsState(if (open) inkOn(tint) else colors.onSurface, motion.defaultEffectsSpec())
+    // At rest it is only a mark in the field's pill.
+    val container by animateColorAsState(tint.copy(alpha = if (open) 1f else 0f), motion.defaultEffectsSpec())
+    val content by animateColorAsState(
+        if (open) inkOn(tint) else colors.onSurfaceVariant,
+        motion.defaultEffectsSpec()
+    )
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
@@ -49,7 +49,7 @@ internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit) 
         color = container,
         contentColor = content,
         interactionSource = interaction,
-        modifier = Modifier.size(Size).pressShrink(interaction)
+        modifier = modifier.size(Size).pressShrink(interaction)
     ) {
         Box(contentAlignment = Alignment.Center) {
             val label = if (open) R.string.composer_attach_close else R.string.composer_attach
@@ -62,6 +62,6 @@ internal fun AttachButton(open: Boolean, enabled: Boolean, onClick: () -> Unit) 
     }
 }
 
-private val Size = 52.dp
+private val Size = 48.dp
 private val OpenCorner = 16.dp
 private const val OPEN_TURN = 45f

@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,8 +44,8 @@ import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.components.stagger
-import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * The storage page: the total and its bar, each part with its size and share, and clearing the
@@ -82,7 +81,7 @@ internal fun StorageSettings(snackbar: NoticeHostState, viewModel: StorageViewMo
                     supporting = stringResource(part.summary()),
                     shape = segmentedShape(index, usage.parts.size),
                     modifier = Modifier.riseIn(stagger(index, step = ROW_STAGGER)),
-                    leading = { IconTile(part.icon, part.tone(), AvatarInk) },
+                    leading = { IconTile(part.icon, part.hue.tone) },
                     trailing = { PartSize(bytes, usage) }
                 )
             }
@@ -117,7 +116,7 @@ internal fun StorageSettings(snackbar: NoticeHostState, viewModel: StorageViewMo
 private fun PartSize(bytes: Long, usage: StorageUsage) {
     val share = bytes.toDouble() / usage.total.coerceAtLeast(1)
     Column(horizontalAlignment = Alignment.End) {
-        Text(sizeText(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(sizeText(bytes), style = MaterialTheme.typography.titleSmall)
         val percent = NumberFormat.getPercentInstance()
         Text(
             // A part that is there never reads as nothing.
@@ -135,7 +134,7 @@ private fun Clearing() {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(segmentedShape(0, 1))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.card)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically

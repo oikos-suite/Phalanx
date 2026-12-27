@@ -9,12 +9,14 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.theme.control
 
 /*
  * The app's buttons (oikos): pills that shrink to 0.88 and square off toward 12 dp while held, on
@@ -77,30 +79,25 @@ internal fun PressTonalButton(
     )
 }
 
-/** Outlined, for minor actions. */
+/** On a quiet ground, never an outline: the way out beside the main action, and minor actions. */
 @Composable
-internal fun PressOutlinedButton(
+internal fun PressQuietButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shapes: ButtonShapes = pressShapes(),
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    /** The quiet ground of a card by default; straight on the page, it takes `raised` to be seen. */
+    container: Color = MaterialTheme.colorScheme.control,
     content: @Composable RowScope.() -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    OutlinedButton(
-        onClick = onClick,
-        shapes = shapes,
-        modifier = modifier.pressShrink(interaction),
-        enabled = enabled,
-        colors = colors,
-        border = ButtonDefaults.outlinedButtonBorder(enabled),
-        contentPadding = contentPadding,
-        interactionSource = interaction,
-        content = content
-    )
-}
+) = PressTonalButton(
+    onClick = onClick,
+    modifier = modifier,
+    enabled = enabled,
+    colors = ButtonDefaults.filledTonalButtonColors(
+        containerColor = container,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ),
+    content = content
+)
 
 /** Text only, for dialogs and the least of actions. */
 @Composable

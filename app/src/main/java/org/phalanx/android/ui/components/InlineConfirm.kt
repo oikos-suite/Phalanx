@@ -38,9 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.PressButton
-import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.TileShape
+import org.phalanx.android.ui.theme.card
 
 /**
  * A choice that asks in place instead of in a dialog: the row's label turns into the question and
@@ -75,7 +74,7 @@ internal fun InlineConfirm(
         },
         effects
     )
-    val ground by animateColorAsState(if (alarmed) colors.errorContainer else colors.surfaceContainer, effects)
+    val ground by animateColorAsState(if (alarmed) colors.errorContainer else colors.card, effects)
     val inset = if (plain) PlainInset else 16.dp
     val iconSize = if (plain) PlainIcon else 24.dp
     // Beside a list item, its words start where the list item's do.
@@ -97,7 +96,7 @@ internal fun InlineConfirm(
             Text(
                 text = if (asking) question else label,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

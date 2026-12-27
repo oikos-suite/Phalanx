@@ -22,6 +22,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 
 private const val MAX_LINKS = 3
 private val href = Regex("<a\\b[^>]*\\bhref\\s*=\\s*[\"'](https?://[^\"']+)[\"']", RegexOption.IGNORE_CASE)
@@ -78,6 +79,6 @@ private fun LinkRow(link: String, shape: Shape, onCopy: (String) -> Unit, onShar
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        modifier = Modifier.clip(shape).background(MaterialTheme.colorScheme.control)
     ) { Text(link, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) }
 }

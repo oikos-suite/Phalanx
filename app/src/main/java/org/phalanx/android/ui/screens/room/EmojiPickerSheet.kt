@@ -59,7 +59,6 @@ import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.SearchField
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SheetTitle
-import org.phalanx.android.ui.components.rememberFullSheetState
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -75,7 +74,7 @@ internal fun EmojiPickerSheet(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(groups, query) { groups?.matching(query).orEmpty() }
-    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
+    ModalSheet(onDismissRequest = onDismiss) {
         // One height whatever is found, so the sheet doesn't jump under the finger while typing.
         Column(Modifier.fillMaxHeight(HEIGHT)) {
             SheetTitle(stringResource(R.string.reaction_pick_title))

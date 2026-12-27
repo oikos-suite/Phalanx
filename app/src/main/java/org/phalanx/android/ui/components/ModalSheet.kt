@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
+import org.phalanx.android.ui.theme.sheet
 
 /**
  * A [ModalBottomSheet] that lets go of the screen as soon as it starts to hide. The sheet is its
@@ -26,14 +27,14 @@ import androidx.compose.ui.window.DialogWindowProvider
  * back or a scrim tap would land on the closing sheet instead of what is under it.
  *
  * Drawn as oikos sheets are: surface-container-low with 36 dp top corners, never glass (the scrim
- * already separates it).
+ * already separates it). It opens to its whole height at once, so its last row is never cut in half.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ModalSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(SheetValue.Hidden),
+    sheetState: SheetState = rememberFullSheetState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -41,7 +42,7 @@ internal fun ModalSheet(
         modifier = modifier,
         sheetState = sheetState,
         shape = SheetShape,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = MaterialTheme.colorScheme.sheet
     ) {
         ReleaseTouchesWhileHiding(sheetState)
         content()

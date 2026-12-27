@@ -14,6 +14,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,13 +25,11 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.SavedMessageCard
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.ShortDates
 import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.theme.Symbols
 
 /** Every saved message, newest first: one opens in its room, or is removed. */
@@ -61,8 +60,7 @@ internal fun BookmarksLayout(
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
     GlassScaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.bookmarks_title),
@@ -102,7 +100,6 @@ internal fun BookmarksLayout(
             }
             itemsIndexed(bookmarks, key = { _, bookmark -> bookmark.eventId }) { index, bookmark ->
                 SavedMessageCard(
-                    face = bookmark.roomName.ifBlank { bookmark.senderName },
                     place = bookmark.roomName.ifBlank { stringResource(R.string.bookmarks_title) },
                     text = bookmark.preview.ifBlank { stringResource(R.string.bookmarks_other_device) },
                     chat = chats[bookmark.roomId],

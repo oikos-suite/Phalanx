@@ -28,6 +28,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageVersion
 import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.SheetTitle
+import org.phalanx.android.ui.theme.sheet
 
 /** Every version of an edited message, the original first, each with when it was made. */
 @Composable
@@ -64,7 +65,7 @@ private fun VersionList(versions: List<MessageVersion>) {
                     null
                 },
                 supportingContent = { Text(time) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.sheet)
             ) { Text(summaryOf(version.body)) }
         }
     }

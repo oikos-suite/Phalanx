@@ -41,6 +41,7 @@ import org.phalanx.android.ui.components.rememberBackPreview
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.search.HitRow
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.page
 
 /**
  * Search inside the open conversation, over the whole screen: a field at the top and this
@@ -63,7 +64,7 @@ internal fun RoomSearchOverlay(
         enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { -it / RISE },
         exit = fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / RISE }
     ) {
-        Surface(Modifier.fillMaxSize().backPreview(back), color = MaterialTheme.colorScheme.surface) {
+        Surface(Modifier.fillMaxSize().backPreview(back), color = MaterialTheme.colorScheme.page) {
             Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
                 val query by search.query.collectAsStateWithLifecycle()
                 SearchField(

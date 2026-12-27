@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,6 +41,9 @@ import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.TileShape
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
+import org.phalanx.android.ui.theme.raised
 
 private val QuickReactions = listOf("👍", "❤️", "😂", "😮", "😢", "🙏")
 
@@ -79,7 +80,7 @@ internal fun MessageLiftStage(
         SmartChips(found, onEntityAction)
         Surface(
             shape = TileShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = MaterialTheme.colorScheme.card,
             shadowElevation = Elevation.Lifted,
             modifier = Modifier
                 .width(MenuWidth)
@@ -113,7 +114,7 @@ private fun ReactionPill(
     val size = if (onMix != null) 36.dp else 40.dp
     Surface(
         shape = RoundedCornerShape(26.dp),
-        color = colors.surfaceContainer,
+        color = colors.card,
         shadowElevation = Elevation.Floating,
         modifier = Modifier.riseIn(0L, rise = 10.dp, from = BAR_FROM)
     ) {
@@ -139,7 +140,7 @@ private fun ReactionPill(
             Surface(
                 onClick = onMore,
                 shape = CircleShape,
-                color = colors.surfaceContainerHighest,
+                color = colors.control,
                 modifier = Modifier.size(size)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -153,7 +154,7 @@ private fun ReactionPill(
             onMix?.let { onClick ->
                 Surface(
                     onClick = onClick,
-                    shape = MaterialShapes.Puffy.toShape(),
+                    shape = CircleShape,
                     color = colors.tertiaryContainer,
                     contentColor = colors.onTertiaryContainer,
                     modifier = Modifier.size(size)
@@ -188,7 +189,7 @@ private fun LiftedBubble(message: TimelineEntry.Message, found: List<FoundEntity
     )
     Surface(
         shape = shape,
-        color = if (own) tint else colors.surfaceContainerHigh,
+        color = if (own) tint else colors.raised,
         contentColor = if (own) inkOn(tint) else colors.onSurface,
         shadowElevation = Elevation.Lifted,
         modifier = Modifier

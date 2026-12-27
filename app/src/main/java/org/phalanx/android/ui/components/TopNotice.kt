@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 enum class NoticeKind { Info, Done, Scheduled, Error }
 
@@ -99,10 +98,10 @@ private fun NoticeCard(notice: Notice, onDismiss: () -> Unit) {
 }
 
 /**
- * One notice card: an icon in a cookie of the kind's accent, the sentence, and at most one text
- * action. Solid (a notice inside a page is not glass), error-container for failures, the oikos
- * notice radius; flicked up, it goes. Every notice spans the screen's width, so one never sits
- * half over the bar's buttons.
+ * One notice card: an icon in its circle, the sentence, and at most one text action. Solid (a notice
+ * inside a page is not glass) and quiet, a card over the page whatever it says: only its circle turns
+ * to the error's tones for a failure. Flicked up, it goes. Every notice spans the screen's width, so
+ * one never sits half over the bar's buttons.
  */
 @Composable
 internal fun NoticeSurface(
@@ -113,16 +112,11 @@ internal fun NoticeSurface(
     action: Pair<String, () -> Unit>? = null
 ) {
     val colors = MaterialTheme.colorScheme
-    val (container, content, accent) = when (kind) {
-        NoticeKind.Error -> Triple(colors.errorContainer, colors.onErrorContainer, colors.error)
-        NoticeKind.Scheduled -> Triple(colors.tertiaryContainer, colors.onTertiaryContainer, colors.tertiary)
-        NoticeKind.Done -> Triple(colors.primaryContainer, colors.onPrimaryContainer, colors.primary)
-        NoticeKind.Info -> Triple(colors.inverseSurface, colors.inverseOnSurface, colors.inversePrimary)
-    }
+    val failed = kind == NoticeKind.Error
     Surface(
         shape = NoticeShape,
-        color = container,
-        contentColor = content,
+        color = colors.raised,
+        contentColor = colors.onSurface,
         shadowElevation = Elevation.Floating,
         modifier = Modifier
             .widthIn(max = 560.dp)
@@ -133,7 +127,7 @@ internal fun NoticeSurface(
                 state = rememberDraggableState { delta -> if (delta < DISMISS_DRAG_PX) onDismiss() }
             )
     ) {
-        // A text action is 48 dp tall where the cookie is 40: less padding keeps every notice one height.
+        // A text action is 48 dp tall where the icon's circle is 40: less padding keeps every notice one height.
         Row(
             modifier = Modifier.padding(
                 start = 8.dp,
@@ -144,7 +138,11 @@ internal fun NoticeSurface(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = accent, contentColor = container) {
+            Surface(
+                shape = CircleShape,
+                color = if (failed) colors.errorContainer else colors.primaryContainer,
+                contentColor = if (failed) colors.onErrorContainer else colors.onPrimaryContainer
+            ) {
                 Icon(iconOf(kind), contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp))
             }
             Column(Modifier.weight(1f)) {
@@ -156,21 +154,18 @@ internal fun NoticeSurface(
                     } else {
                         MaterialTheme.typography.bodyMedium
                     },
-                    color = if (dateLine == null) Color.Unspecified else content.copy(alpha = 0.85f)
+                    color = if (dateLine == null) Color.Unspecified else colors.onSurfaceVariant
                 )
             }
             action?.let { (label, onAction) ->
-                PressTextButton(
-                    onClick = onAction,
-                    colors = ButtonDefaults.textButtonColors(contentColor = accent)
-                ) { Text(label) }
+                PressTextButton(onClick = onAction) { Text(label) }
             }
         }
     }
 }
 
-/** oikos radius-md, the notices' corner. */
-private val NoticeShape = RoundedCornerShape(18.dp)
+/** The corner that follows the icon's circle, 8 dp inside it. */
+private val NoticeShape = RoundedCornerShape(28.dp)
 
 @Composable
 private fun iconOf(kind: NoticeKind): ImageVector = when (kind) {

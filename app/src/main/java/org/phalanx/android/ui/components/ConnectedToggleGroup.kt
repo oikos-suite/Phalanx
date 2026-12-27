@@ -24,9 +24,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.theme.raised
 
 /**
  * A single choice as a rounded track with one pill in it: choosing slides the pill over to the
@@ -50,7 +50,7 @@ internal fun <T> ConnectedToggleGroup(
             .fillMaxWidth()
             .height(TrackHeight)
             .clip(CircleShape)
-            .background(colors.surfaceContainerHigh)
+            .background(colors.raised)
             .padding(TrackInset)
             .drawBehind {
                 val width = size.width / options.size
@@ -82,7 +82,6 @@ internal fun <T> ConnectedToggleGroup(
                 Text(
                     label(option),
                     style = style,
-                    fontWeight = FontWeight.Bold,
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

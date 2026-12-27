@@ -32,6 +32,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.Member
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.theme.LocalReducedMotion
+import org.phalanx.android.ui.theme.raised
 
 /**
  * Who is typing, as at the foot of the conversation: their faces, then a bubble of three dots
@@ -54,7 +55,7 @@ internal fun TypingIndicator(typers: List<Member>, isGroupChat: Boolean, modifie
                 MatrixAvatar(typer.name, typer.avatar, 28.dp, Modifier.offset(x = (-10 * i).dp))
             }
         }
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.raised) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)

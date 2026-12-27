@@ -15,8 +15,7 @@ import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MediaRequest
-import org.phalanx.android.ui.theme.AvatarInk
-import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.theme.Hue
 import org.phalanx.android.ui.theme.faceShape
 
 /**
@@ -29,10 +28,10 @@ internal fun MatrixAvatar(
     media: MediaRef?,
     size: Dp,
     modifier: Modifier = Modifier,
-    /** A person's cookie by default; a group passes [faceShape] with its own kind. */
+    /** A person's circle by default; a group passes [faceShape] with its own kind. */
     shape: Shape = faceShape(isDirect = true),
-    container: Color = avatarTone(name),
-    content: Color = AvatarInk,
+    container: Color = Hue.of(name).tone.container,
+    content: Color = Hue.of(name).tone.content,
     textStyle: TextStyle = MaterialTheme.typography.titleSmall
 ) {
     val px = with(LocalDensity.current) { size.roundToPx() }

@@ -5,13 +5,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,11 +16,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -35,9 +29,7 @@ import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.LiftOverlay
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.RoomListPlaceholder
-import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.search.SearchOverlay
-import org.phalanx.android.ui.theme.Symbols
 
 @Composable
 fun RoomListScreen(
@@ -64,6 +56,8 @@ fun RoomListScreen(
     val peek: PeekViewModel = hiltViewModel()
     val peekLines by peek.lines.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
+    var searchFrom by remember { mutableStateOf(Offset.Zero) }
+    var accountOpen by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { NoticeHostState() }
     val failure = stringResource(R.string.timeline_action_failed)
     LaunchedEffect(actionFailed) {
@@ -73,8 +67,7 @@ fun RoomListScreen(
         }
     }
     val resources = LocalResources.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val drawer = rememberDrawerState(DrawerValue.Closed)
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val scope = rememberCoroutineScope()
     val loaded = state as? RoomListUiState.Loaded
 
@@ -89,100 +82,95 @@ fun RoomListScreen(
             }
         }
     }
-    // The archives are a place the side panel opens: going back leaves them, not the app.
-    BackHandler(enabled = loaded?.filter == RoomFilter.Archived) { viewModel.setFilter(RoomFilter.All) }
-    RoomListDrawer(
-        drawerState = drawer,
-        enabled = loaded != null,
-        reminders = reminders,
-        archived = loaded?.archivedCount ?: 0,
-        account = profile,
-        avatar = avatar,
-        onOpenAccount = {
-            scope.launch { drawer.close() }
-            onOpenAccount()
-        },
-        onOpenReminders = {
-            scope.launch { drawer.close() }
-            onOpenReminders()
-        },
-        onOpenBookmarks = {
-            scope.launch { drawer.close() }
-            onOpenBookmarks()
-        },
-        onOpenArchived = {
-            scope.launch { drawer.close() }
-            viewModel.setSource(RoomSource.All)
-            viewModel.setFilter(RoomFilter.Archived)
-        },
-        onOpenPeople = {
-            scope.launch { drawer.close() }
-            onOpenPeople()
-        },
-        onOpenBridges = {
-            scope.launch { drawer.close() }
-            onOpenBridges()
-        },
-        onOpenSettings = {
-            scope.launch { drawer.close() }
-            onOpenSettings()
-        }
-    ) {
-        GlassScaffold(
-            modifier = Modifier
-                .screenGlow((loaded?.source ?: RoomSource.All).glowTint())
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = Color.Transparent,
-            topBar = {
-                RoomListTopBar(
-                    scrollBehavior = scrollBehavior,
-                    navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawer.open() } }, enabled = loaded != null) {
-                            Icon(Symbols.Menu, contentDescription = stringResource(R.string.roomlist_menu_open))
-                        }
-                    },
-                    actions = {
-                        AccountButton(profile?.label.orEmpty(), avatar, onOpenAccount)
-                    },
-                    tabs = { if (loaded != null) NetworkTabs(loaded.sources, loaded.source, viewModel::setSource) }
-                )
-            },
-            notices = snackbar,
-            floatingActionButton = { HomeSearch(onSearch = { searching = true }) },
-            floatingActionButtonPosition = FabPosition.Center
-        ) { padding ->
-            // Keyed on the kind of state, so the skeleton fades into the list once, not on every update.
-            val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-            AnimatedContent(
-                targetState = state,
-                contentKey = { it::class },
-                transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }
-            ) { current ->
-                when (current) {
-                    RoomListUiState.Loading -> RoomListPlaceholder(padding)
-                    is RoomListUiState.Loaded -> RoomList(
-                        current,
-                        drafts,
-                        padding,
-                        catchUp,
-                        viewModel::setFilter,
-                        onOpenCatchUp,
-                        onOpenRoom,
-                        onLongClick = {
-                            menuFor = it
-                            peek.peek(it.id)
-                        },
-                        liftedId = menuFor?.id,
-                        onToggleRead = { viewModel.setUnread(it, !it.hasUnread) },
-                        onToggleArchived = ::toggleArchived
-                    )
+    // Another list starts at its top, so the bar over it comes back, clear.
+    LaunchedEffect(loaded?.filter, loaded?.source) {
+        scrollBehavior.state.heightOffset = 0f
+        scrollBehavior.state.contentOffset = 0f
+    }
+    // A filter is a place the list went to: going back leaves it, not the app.
+    BackHandler(enabled = loaded != null && loaded.filter != RoomFilter.All) { viewModel.setFilter(RoomFilter.All) }
+    GlassScaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            RoomListTopBar(
+                title = loaded?.filter?.takeIf { it != RoomFilter.All }?.label ?: R.string.roomlist_title,
+                scrollBehavior = scrollBehavior,
+                actions = {
+                    if (loaded != null) FilterButton(loaded.filter, loaded.archivedCount, viewModel::setFilter)
+                    AccountButton(profile?.label.orEmpty(), avatar) { accountOpen = true }
                 }
+            )
+        },
+        bottomBar = {
+            loaded?.let {
+                HomeBar(
+                    sources = it.sources,
+                    selected = it.source,
+                    onSource = viewModel::setSource,
+                    onSearch = { searching = true },
+                    onSearchPlaced = { at -> searchFrom = at }
+                )
+            }
+        },
+        notices = snackbar
+    ) { padding ->
+        // Keyed on the kind of state, so the skeleton fades into the list once, not on every update.
+        val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        AnimatedContent(
+            targetState = state,
+            contentKey = { it::class },
+            transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }
+        ) { current ->
+            when (current) {
+                RoomListUiState.Loading -> RoomListPlaceholder(padding)
+                is RoomListUiState.Loaded -> RoomList(
+                    current,
+                    drafts,
+                    padding,
+                    catchUp,
+                    onOpenCatchUp,
+                    onOpenRoom,
+                    onLongClick = {
+                        menuFor = it
+                        peek.peek(it.id)
+                    },
+                    liftedId = menuFor?.id,
+                    onToggleRead = { viewModel.setUnread(it, !it.hasUnread) },
+                    onToggleArchived = ::toggleArchived
+                )
             }
         }
     }
 
-    SearchReveal(searching) {
+    SearchReveal(searching, from = { searchFrom }) {
         SearchOverlay(onClose = { searching = false }, onOpenRoom = onOpenRoom, onOpenMessage = onOpenMessage)
+    }
+
+    if (accountOpen) {
+        // Each place closes the sheet first, so coming back from it finds the chats.
+        fun going(to: () -> Unit): () -> Unit = {
+            accountOpen = false
+            to()
+        }
+        AccountSheet(
+            account = profile,
+            avatar = avatar,
+            reminders = reminders,
+            archived = loaded?.archivedCount ?: 0,
+            onDismiss = { accountOpen = false },
+            places = AccountPlaces(
+                account = going(onOpenAccount),
+                bookmarks = going(onOpenBookmarks),
+                reminders = going(onOpenReminders),
+                archived = going {
+                    viewModel.setSource(RoomSource.All)
+                    viewModel.setFilter(RoomFilter.Archived)
+                },
+                people = going(onOpenPeople),
+                bridges = going(onOpenBridges),
+                settings = going(onOpenSettings)
+            )
+        )
     }
 
     // The menu follows the room as its actions land, so a toggle shows its new state at once.

@@ -23,6 +23,7 @@ import org.phalanx.android.ui.components.SearchField
 import org.phalanx.android.ui.components.TopNoticeHost
 import org.phalanx.android.ui.components.backPreview
 import org.phalanx.android.ui.components.rememberBackPreview
+import org.phalanx.android.ui.theme.page
 
 /**
  * Searches chats by name and messages, photos, videos and files through the on-device index.
@@ -48,7 +49,7 @@ fun SearchOverlay(
     OpenFileEffect(openRequest, viewModel::onOpened, onNoApp = viewModel::onNoApp)
 
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.page,
         modifier = Modifier.fillMaxSize().backPreview(back)
     ) {
         Column(Modifier.statusBarsPadding()) {

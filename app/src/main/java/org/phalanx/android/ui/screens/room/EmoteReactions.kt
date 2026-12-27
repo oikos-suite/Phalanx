@@ -17,6 +17,7 @@ import coil3.compose.AsyncImage
 import org.phalanx.android.data.model.CustomEmote
 import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.TimelineEntry
+import org.phalanx.android.ui.theme.control
 
 /**
  * The room's custom emoji under the quick reactions, scrolling sideways. A reaction with one is
@@ -34,7 +35,7 @@ internal fun EmoteReactions(message: TimelineEntry.Message, emotes: List<CustomE
             Surface(
                 onClick = { onReact(emote.url) },
                 shape = CircleShape,
-                color = if (mine) colors.secondaryContainer else colors.surfaceContainerHigh,
+                color = if (mine) colors.secondaryContainer else colors.control,
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {

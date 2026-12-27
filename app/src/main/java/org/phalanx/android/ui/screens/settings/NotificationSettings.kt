@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.PushFailure
 import org.phalanx.android.data.model.PushStatus
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
@@ -43,6 +45,7 @@ import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /** Whether pushes work, which distributor delivers them, and the gateway that relays them. */
 @Composable
@@ -126,34 +129,32 @@ private fun StatusCard(status: PushStatus, permitted: Boolean, onAllow: () -> Un
     val (title, body) = statusText(status)
     Surface(
         shape = CardShape,
-        color = when {
-            working -> colors.primaryContainer
-            broken -> colors.errorContainer
-            else -> colors.surfaceContainerHigh
-        },
-        contentColor = when {
-            working -> colors.onPrimaryContainer
-            broken -> colors.onErrorContainer
-            else -> colors.onSurface
-        },
+        color = if (broken) colors.errorContainer else colors.card,
+        contentColor = if (broken) colors.onErrorContainer else colors.onSurface,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    when {
-                        working -> Symbols.NotificationsActive
-                        broken -> Symbols.NotificationsOff
-                        else -> Symbols.NotificationsPaused
-                    },
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-                Text(text = title, style = MaterialTheme.typography.titleLarge)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                when {
+                    working -> IconTile(
+                        Symbols.NotificationsActive, colors.primaryContainer, colors.onPrimaryContainer
+                    )
+                    broken -> IconTile(Symbols.NotificationsOff, colors.error, colors.onError)
+                    else -> IconTile(Symbols.NotificationsPaused)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    body?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (broken) colors.onErrorContainer else colors.onSurfaceVariant
+                        )
+                    }
+                }
             }
-            if (body != null) Text(text = body, style = MaterialTheme.typography.bodyMedium)
             if (!permitted) {
-                PressButton(onClick = onAllow, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                PressButton(onClick = onAllow, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                     Text(stringResource(R.string.push_permission))
                 }
             }

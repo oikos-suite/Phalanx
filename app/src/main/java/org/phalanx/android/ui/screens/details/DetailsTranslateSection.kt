@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -22,7 +23,6 @@ import org.phalanx.android.ui.components.tonalFilterChipColors
 import org.phalanx.android.ui.screens.settings.SwitchGroup
 import org.phalanx.android.ui.screens.settings.SwitchSetting
 import org.phalanx.android.ui.screens.settings.labelOf
-import org.phalanx.android.ui.theme.ChipShape
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -56,7 +56,7 @@ internal fun DetailsTranslateSection(viewModel: RoomTranslateViewModel = hiltVie
                         selected = selected,
                         onClick = { viewModel.choose(pair) },
                         label = { Text(labelOf(pair)) },
-                        shape = ChipShape,
+                        shape = CircleShape,
                         colors = tonalFilterChipColors(),
                         border = null,
                         leadingIcon = if (selected) {

@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -34,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -48,10 +46,12 @@ import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressTextButton
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.components.rememberCopyState
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
-import org.phalanx.android.ui.theme.faceShape
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.page
 
 /**
  * The account's face, kept light: the photo, the name, edited where it stands, and the Matrix ID as
@@ -84,11 +84,9 @@ internal fun ProfileHeader(
                     onClick = onPickPhoto
                 )
         ) {
-            // A person's face is a cookie here as everywhere else in the app.
             InitialAvatar(
                 name = profile.label,
                 size = 96.dp,
-                shape = faceShape(isDirect = true),
                 image = avatar,
                 textStyle = MaterialTheme.typography.headlineLarge
             )
@@ -97,7 +95,7 @@ internal fun ProfileHeader(
                 shape = CircleShape,
                 color = colors.primary,
                 contentColor = colors.onPrimary,
-                border = BorderStroke(2.dp, colors.surface),
+                border = BorderStroke(2.dp, colors.page),
                 modifier = Modifier.align(Alignment.BottomEnd).size(32.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -212,12 +210,7 @@ private fun NameEditor(
             textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (draft.isNotBlank()) onSave() }),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                errorIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
-            ),
+            colors = fieldColors(MaterialTheme.colorScheme.card),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(focus)
         )
         if (failed) {

@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.phalanx.android.ui.theme.sheet
 
 /**
  * A long-press menu that lifts what was pressed out of the screen: a scrim dims everything, the
@@ -148,7 +149,7 @@ private fun LiftSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.()
     val settle = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     Surface(
         shape = SheetShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.sheet,
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { translationY = offset.value }

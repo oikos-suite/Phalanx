@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -19,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,16 +28,15 @@ import org.phalanx.android.data.model.DeletedMessage
 import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
-import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressQuietButton
 import org.phalanx.android.ui.components.SavedMessageCard
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.ShortDates
 import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 @Composable
 fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewModel = hiltViewModel()) {
@@ -54,16 +52,16 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
     val motion = MaterialTheme.motionScheme
     val intro = rememberIntro()
     GlassScaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.settings_deleted_messages),
                 onBack = onBack,
                 actions = {
                     if (deleted.isNotEmpty()) {
-                        PressOutlinedButton(
+                        PressQuietButton(
                             onClick = { confirming = true },
+                            container = MaterialTheme.colorScheme.raised,
                             modifier = Modifier.padding(end = 12.dp).height(40.dp)
                         ) { Text(stringResource(R.string.deleted_clear)) }
                     }
@@ -94,7 +92,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                         text = stringResource(R.string.deleted_scope),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
                     )
                 }
             }
@@ -104,14 +102,6 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                     place = "${message.senderName} ${stringResource(R.string.dot_separator)} ${message.roomName}",
                     text = headlineOf(message),
                     meta = timesOf(message),
-                    action = {
-                        Icon(
-                            Symbols.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(end = 8.dp).size(18.dp)
-                        )
-                    },
                     struck = true,
                     modifier = Modifier
                         .animateItem(

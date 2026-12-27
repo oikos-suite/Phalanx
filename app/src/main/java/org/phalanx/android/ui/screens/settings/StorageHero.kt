@@ -15,12 +15,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -32,30 +31,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.StorageUsage
-import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 import org.phalanx.android.ui.theme.tabular
 
 /**
- * The total at the top of the storage page, on a plain card: the number counts up to its size, the bar sweeps in under
- * it, and what clearing would free sits beneath. Null [usage] is the first measure, still running.
+ * The total at the top of the storage page, on a plain card: the number counts up to its size, the
+ * bar sweeps in under it, and what clearing would free sits beneath. Null [usage] is the first measure, still running.
  */
 @Composable
 internal fun StorageHero(usage: StorageUsage?) {
     val colors = MaterialTheme.colorScheme
-    val tone = toneOf(SettingsCategory.Storage)
+    val tone = hueOf(SettingsCategory.Storage).tone
     Column(
-        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(20.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.card).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(52.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(tone),
+                Modifier.size(52.dp).background(tone.container, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Symbols.Database, contentDescription = null, tint = AvatarInk)
+                Icon(Symbols.Database, contentDescription = null, tint = tone.content)
             }
             Column(Modifier.weight(1f)) {
                 if (usage == null) {

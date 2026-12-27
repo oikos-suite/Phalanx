@@ -47,8 +47,9 @@ class EntryScreenshots {
         LockLayout(offersCode = true, check = CodeCheck.Idle, onUnlock = {}, onSubmit = {}, onEdited = {})
     }
 
+    /** Without a code of its own: the phone's lock alone opens the app. */
     @Test
-    fun lockLight() = compose.shoot("32_verrouillage_clair", dark = false) {
+    fun lockWithoutCode() = compose.shoot("32_verrouillage_sans_code") {
         LockLayout(offersCode = false, check = CodeCheck.Idle, onUnlock = {}, onSubmit = {}, onEdited = {})
     }
 }

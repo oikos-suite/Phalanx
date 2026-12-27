@@ -12,29 +12,21 @@ import androidx.compose.ui.unit.sp
 import org.phalanx.android.R
 
 /*
- * One bundled variable font (Google Sans Flex, OFL) serves both families. It is bundled rather than
- * fetched through Google's downloadable-fonts provider: that provider is a Play services
- * dependency, which this app does not have, and it cannot dial the roundness axis per style.
+ * One bundled variable font (Google Sans Flex, OFL) for everything, told apart by size before
+ * weight: titles are medium, never heavy, and only what is unread or selected goes a step up. It is
+ * bundled rather than fetched through Google's downloadable-fonts provider, a Play services
+ * dependency this app does not have.
  */
 
-/** How far up the font's 0–100 `ROND` axis titles sit; full roundness on bold weights eats letterforms. */
-private const val TITLE_ROUNDNESS = 65f
-
-private fun flexFont(weight: FontWeight, roundness: Float) = Font(
+private fun flexFont(weight: FontWeight) = Font(
     resId = R.font.google_sans_flex,
     weight = weight,
-    variationSettings = FontVariation.Settings(
-        FontVariation.weight(weight.weight),
-        FontVariation.Setting("ROND", roundness)
-    )
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
 )
 
-private val weights =
-    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold)
-
-internal val PhalanxBodyFontFamily = FontFamily(weights.map { flexFont(it, roundness = 0f) })
-
-internal val PhalanxRoundedFontFamily = FontFamily(weights.map { flexFont(it, TITLE_ROUNDNESS) })
+internal val PhalanxFontFamily = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map(::flexFont)
+)
 
 /**
  * Compose trims the line box to the requested `lineHeight` by default, and Material's `Tab`
@@ -46,17 +38,8 @@ private val FullLineHeight = LineHeightStyle(
     trim = LineHeightStyle.Trim.None
 )
 
-private fun title(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
-    fontFamily = PhalanxRoundedFontFamily,
-    lineHeightStyle = FullLineHeight,
-    fontWeight = weight,
-    fontSize = size,
-    lineHeight = line,
-    letterSpacing = spacing
-)
-
-private fun body(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
-    fontFamily = PhalanxBodyFontFamily,
+private fun style(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
+    fontFamily = PhalanxFontFamily,
     lineHeightStyle = FullLineHeight,
     fontWeight = weight,
     fontSize = size,
@@ -74,26 +57,26 @@ internal fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 /** One weight step up: the Expressive "emphasized" twin of a style, for a selected or key element. */
 private fun TextStyle.emphasized(): TextStyle {
     val current = fontWeight?.weight ?: FontWeight.Normal.weight
-    return copy(fontWeight = FontWeight((current + EMPHASIS_STEP).coerceAtMost(FontWeight.Black.weight)))
+    return copy(fontWeight = FontWeight(current + EMPHASIS_STEP))
 }
 
-private const val EMPHASIS_STEP = 200
+private const val EMPHASIS_STEP = 100
 
-private val DisplayLarge = title(FontWeight.ExtraBold, 54.sp, 60.sp, (-1).sp)
-private val DisplayMedium = title(FontWeight.ExtraBold, 45.sp, 52.sp, (-0.75).sp)
-private val DisplaySmall = title(FontWeight.Bold, 36.sp, 44.sp, (-0.5).sp)
-private val HeadlineLarge = title(FontWeight.Bold, 32.sp, 40.sp, (-0.5).sp)
-private val HeadlineMedium = title(FontWeight.Bold, 26.sp, 34.sp, (-0.2).sp)
-private val HeadlineSmall = title(FontWeight.Bold, 22.sp, 28.sp)
-private val TitleLarge = title(FontWeight.SemiBold, 20.sp, 26.sp)
-private val TitleMedium = title(FontWeight.SemiBold, 16.sp, 22.sp, 0.1.sp)
-private val TitleSmall = title(FontWeight.Medium, 14.sp, 20.sp, 0.1.sp)
-private val BodyLarge = body(FontWeight.Normal, 16.sp, 24.sp, 0.3.sp)
-private val BodyMedium = body(FontWeight.Normal, 14.sp, 20.sp, 0.2.sp)
-private val BodySmall = body(FontWeight.Normal, 12.sp, 16.sp)
-private val LabelLarge = body(FontWeight.SemiBold, 14.sp, 20.sp, 0.1.sp)
-private val LabelMedium = body(FontWeight.Medium, 12.sp, 16.sp, 0.4.sp)
-private val LabelSmall = body(FontWeight.SemiBold, 10.sp, 14.sp, 0.5.sp)
+private val DisplayLarge = style(FontWeight.Medium, 54.sp, 60.sp, (-1).sp)
+private val DisplayMedium = style(FontWeight.Medium, 45.sp, 52.sp, (-0.75).sp)
+private val DisplaySmall = style(FontWeight.Medium, 36.sp, 44.sp, (-0.5).sp)
+private val HeadlineLarge = style(FontWeight.Medium, 32.sp, 40.sp, (-0.4).sp)
+private val HeadlineMedium = style(FontWeight.Medium, 28.sp, 36.sp, (-0.3).sp)
+private val HeadlineSmall = style(FontWeight.Medium, 22.sp, 28.sp, (-0.1).sp)
+private val TitleLarge = style(FontWeight.Medium, 20.sp, 26.sp)
+private val TitleMedium = style(FontWeight.Medium, 16.sp, 22.sp)
+private val TitleSmall = style(FontWeight.Medium, 14.sp, 20.sp)
+private val BodyLarge = style(FontWeight.Normal, 16.sp, 24.sp)
+private val BodyMedium = style(FontWeight.Normal, 14.sp, 20.sp)
+private val BodySmall = style(FontWeight.Normal, 12.sp, 16.sp)
+private val LabelLarge = style(FontWeight.Medium, 14.sp, 20.sp)
+private val LabelMedium = style(FontWeight.Medium, 12.sp, 16.sp)
+private val LabelSmall = style(FontWeight.SemiBold, 11.sp, 14.sp)
 
 /**
  * Every style of the scale, the emphasized ones included. A style left out falls back to Material's

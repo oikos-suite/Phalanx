@@ -30,7 +30,6 @@ import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.SearchField
 import org.phalanx.android.ui.components.SheetRow
 import org.phalanx.android.ui.components.SheetTitle
-import org.phalanx.android.ui.components.rememberFullSheetState
 import org.phalanx.android.ui.screens.roomlist.RoomSource
 import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.theme.Symbols
@@ -50,7 +49,7 @@ internal fun ChatPickerSheet(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(chats, query) { chats?.filter { nameKey(query) in nameKey(it.name) } }
-    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
+    ModalSheet(onDismissRequest = onDismiss) {
         SheetTitle(stringResource(title))
         SearchField(query, { query = it }, R.string.forward_search, Modifier.padding(horizontal = 24.dp))
         when {

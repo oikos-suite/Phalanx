@@ -29,6 +29,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.OutgoingMedia
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 
 private val TileSize = 76.dp
 private val StripTileShape = MediumShape
@@ -62,7 +63,7 @@ internal fun AttachmentStrip(
                         onClick = { onEdit(attachment.id) },
                         modifier = Modifier.align(Alignment.BottomStart).padding(2.dp).size(24.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                            containerColor = MaterialTheme.colorScheme.control
                         )
                     ) {
                         Icon(
@@ -76,7 +77,7 @@ internal fun AttachmentStrip(
                     onClick = { onRemove(attachment.id) },
                     modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(24.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        containerColor = MaterialTheme.colorScheme.control
                     )
                 ) {
                     Icon(
@@ -94,7 +95,7 @@ internal fun AttachmentStrip(
 private fun Tile(media: OutgoingMedia?) {
     Surface(
         shape = StripTileShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = MaterialTheme.colorScheme.control,
         modifier = Modifier.size(TileSize)
     ) {
         when (media) {

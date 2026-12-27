@@ -1,9 +1,6 @@
 package org.phalanx.android.ui.screens.room
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
@@ -13,7 +10,7 @@ import org.phalanx.android.R
 
 /**
  * A look picked for one chat, as Instagram's chat themes: the user's bubbles run from [from] to
- * [to], and the blend of the two colours the header, the wash behind the chat and its buttons.
+ * [to], and the blend of the two colours the chat around them ([ChatColours]).
  * [key] is what is stored, so entries can be renamed or reordered without losing a choice.
  */
 enum class ChatTheme(val key: String, @StringRes val label: Int, val from: Color, val to: Color) {
@@ -37,13 +34,6 @@ enum class ChatTheme(val key: String, @StringRes val label: Int, val from: Color
     companion object {
         fun of(key: String?): ChatTheme? = entries.firstOrNull { it.key == key }
     }
-}
-
-/** The chat's colour: its theme's when it has one, else its avatar's; a change of theme fades. */
-@Composable
-internal fun chatTint(avatarTint: Color, theme: ChatTheme?): Color {
-    val tint by animateColorAsState(theme?.tint ?: avatarTint, MaterialTheme.motionScheme.slowEffectsSpec())
-    return tint
 }
 
 /** The open chat's theme, or null when it wears its avatar's colour. */

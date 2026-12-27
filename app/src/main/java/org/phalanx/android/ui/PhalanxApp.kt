@@ -26,12 +26,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.data.model.SessionState
 import org.phalanx.android.ui.navigation.PhalanxNavHost
 import org.phalanx.android.ui.screens.login.LoginScreen
+import org.phalanx.android.ui.theme.page
 
 /** [openRoute]: a screen a tapped notification asked for; [onRouteOpened] once it is shown. */
 @Composable
 fun PhalanxApp(openRoute: Any?, onRouteOpened: () -> Unit, viewModel: AppViewModel = hiltViewModel()) {
     val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.page) {
         Crossfade(
             targetState = sessionState,
             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -57,26 +57,26 @@ internal fun AskSheet(
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
         ) {
             Surface(
-                shape = MarkShape,
+                shape = CircleShape,
                 color = if (danger) colors.errorContainer else colors.primaryContainer,
                 contentColor = if (danger) colors.onErrorContainer else colors.onPrimaryContainer
             ) {
-                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null) }
+                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null) }
             }
             Text(
                 title,
-                style = MaterialTheme.typography.headlineSmallEmphasized,
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() }
             )
             body?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant) }
             fields()
             confirm?.let { ConfirmButton(it, danger) }
             other?.let {
-                PressTonalButton(
+                // Words alone: a second grey bar under a field and a disabled button would read as a third field.
+                PressTextButton(
                     onClick = it.onClick,
                     enabled = it.enabled,
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.surfaceContainerHighest),
-                    modifier = Modifier.fillMaxWidth().height(AnswerHeight)
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) { Text(it.label) }
             }
         }
@@ -104,4 +104,3 @@ private fun ConfirmButton(answer: SheetAnswer, danger: Boolean) {
 }
 
 private val AnswerHeight = 56.dp
-private val MarkShape = RoundedCornerShape(18.dp)

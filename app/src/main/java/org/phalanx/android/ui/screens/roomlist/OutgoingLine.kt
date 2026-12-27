@@ -44,7 +44,7 @@ internal fun OutgoingLine(state: OutgoingState, preview: String) {
         Text(
             text = stringResource(R.string.roomlist_outgoing_line, label, preview),
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (state == OutgoingState.Failed) FontWeight.SemiBold else null,
+            fontWeight = if (state == OutgoingState.Failed) FontWeight.Medium else null,
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

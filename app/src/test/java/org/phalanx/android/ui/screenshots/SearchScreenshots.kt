@@ -55,8 +55,9 @@ class SearchScreenshots {
 
     @Test
     fun forward() = compose.shootWindows("52_transferer") {
-        Conversation()
-        ChatPickerSheet(R.string.forward_title, SampleRooms.rooms, onPick = {}, onDismiss = {})
+        Conversation {
+            ChatPickerSheet(R.string.forward_title, SampleRooms.rooms, onPick = {}, onDismiss = {})
+        }
     }
 
     @Test

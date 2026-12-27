@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope.SharedContentState
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,10 +44,14 @@ import org.phalanx.android.ui.components.icon
 import org.phalanx.android.ui.navigation.faceTravelling
 import org.phalanx.android.ui.navigation.rememberFace
 import org.phalanx.android.ui.navigation.sharedFace
+import org.phalanx.android.ui.theme.card
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.tabular
 
-/** One chat. Unread ones stand out in weight and colour; a long press opens its menu. */
+/**
+ * One chat. An unread one stands out by the weight of its name and last message and by its count,
+ * never by its ground, so the list stays one calm card; a long press opens its menu.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RoomRow(
@@ -63,19 +66,12 @@ internal fun RoomRow(
     lifted: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val context = LocalContext.current
-    val unread = room.hasUnread
     val interaction = remember { MutableInteractionSource() }
-    val container by animateColorAsState(
-        // A strip of the list's card; an unread chat sits one tone higher.
-        if (unread) colors.surfaceContainerHigh else colors.surfaceContainer,
-        MaterialTheme.motionScheme.defaultEffectsSpec()
-    )
     val presence by animateFloatAsState(if (lifted) 0f else 1f, MaterialTheme.motionScheme.fastEffectsSpec())
     Surface(
         modifier = modifier.pressSink(interaction).graphicsLayer { alpha = presence },
         shape = shape,
-        color = container
+        color = colors.card
     ) {
         Row(
             modifier = Modifier
@@ -94,58 +90,80 @@ internal fun RoomRow(
                 RoomAvatar(room, face)
                 FootBadges(
                     networks,
-                    ring = container,
+                    ring = colors.card,
                     shown = !faceTravelling(face),
                     modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp)
                 )
             }
+            // Two lines, each whole: who and when, then what and how many. The time keeps the name's
+            // line whether or not a count sits under it, so times run down one straight edge.
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                NameLine(room)
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = room.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    NameMarks(room)
-                }
-                RowPreview(room, draft, unread)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                room.lastActivityMillis?.let { millis ->
-                    val stamp = remember(millis) { formatActivity(context, millis) }
-                    val style = MaterialTheme.typography.labelMedium
-                    Text(
-                        text = stamp,
-                        // Tabular for a clock time only: the feature would widen the space of a date.
-                        style = if (stamp.any(Char::isWhitespace)) style else style.tabular(),
-                        color = if (unread) colors.primary else colors.onSurfaceVariant
-                    )
-                }
-                val motion = MaterialTheme.motionScheme
-                AnimatedVisibility(
-                    visible = room.unreadCount > 0 || room.isMarkedUnread,
-                    enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-                    exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
-                ) {
-                    if (room.unreadCount > 0) {
-                        // A mention stands out unless the room is muted outright, where none reaches the user.
-                        UnreadBadge(
-                            room.unreadCount,
-                            mention = room.highlightCount > 0 && !room.isMuted,
-                            muted = room.isQuiet
-                        )
-                    } else {
-                        UnreadDot()
-                    }
+                    Box(Modifier.weight(1f)) { RowPreview(room, draft, room.hasUnread) }
+                    WaitingMark(room)
                 }
             }
+        }
+    }
+}
+
+/** The chat's name with its small mark, and at the line's end when something was last said. */
+@Composable
+private fun NameLine(room: RoomSummary) {
+    val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                text = room.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (room.hasUnread) FontWeight.SemiBold else FontWeight.Medium,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            NameMarks(room)
+        }
+        room.lastActivityMillis?.let { millis ->
+            val stamp = remember(millis) { formatActivity(context, millis) }
+            val style = MaterialTheme.typography.labelMedium
+            Text(
+                text = stamp,
+                // Tabular for a clock time only: the feature would widen the space of a date.
+                style = if (stamp.any(Char::isWhitespace)) style else style.tabular(),
+                color = colors.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** How many messages wait, or a dot for a chat only marked unread. */
+@Composable
+private fun WaitingMark(room: RoomSummary) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = room.unreadCount > 0 || room.isMarkedUnread,
+        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
+    ) {
+        if (room.unreadCount > 0) {
+            // A mention stands out unless the room is muted outright, where none reaches the user.
+            UnreadBadge(
+                room.unreadCount,
+                mention = room.highlightCount > 0 && !room.isMuted,
+                muted = room.isQuiet
+            )
+        } else {
+            UnreadDot()
         }
     }
 }

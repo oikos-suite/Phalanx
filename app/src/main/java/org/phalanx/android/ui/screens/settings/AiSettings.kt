@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,10 +23,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.data.model.AppSettings
+import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * The AI, one group per feature: what it does with its switch, and the models it runs on. Keeping
@@ -85,22 +86,16 @@ private fun SummariesFeature(current: AppSettings, viewModel: SettingsViewModel,
     )
 }
 
-/** Where the AI runs, on a plain card under its sparkle. */
+/** Where the AI runs, on a plain card beside its sparkle. */
 @Composable
 private fun AiHero(@StringRes text: Int) {
     val colors = MaterialTheme.colorScheme
-    val tone = toneOf(SettingsCategory.Ai)
     Row(
-        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.surfaceContainer).padding(16.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).background(colors.card).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            ImageVector.vectorResource(SettingsCategory.Ai.icon),
-            contentDescription = null,
-            tint = tone,
-            modifier = Modifier.size(32.dp)
-        )
+        IconTile(ImageVector.vectorResource(SettingsCategory.Ai.icon), hueOf(SettingsCategory.Ai).tone)
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
     }
 }

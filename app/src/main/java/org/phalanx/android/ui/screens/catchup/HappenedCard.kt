@@ -30,10 +30,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.components.CardHead
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
@@ -41,6 +40,7 @@ import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * One room in "What happened": who, where and how much is unread, then the model's points once it
@@ -57,11 +57,17 @@ internal fun HappenedCard(
     val motion = MaterialTheme.motionScheme
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
-            Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            // The buttons at the foot bring their own room under them.
+            Modifier.padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp,
+                bottom = if (card.state is CardState.Done) 4.dp else 16.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Header(card)
@@ -95,39 +101,31 @@ internal fun HappenedCard(
 private fun Header(card: CatchUpCard) {
     val colors = MaterialTheme.colorScheme
     val room = card.room
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                room.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            val unread = room.unreadCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            Text(
-                stringResource(
-                    R.string.catch_up_card_meta,
-                    stringResource(sourceOf(room).label),
-                    pluralStringResource(R.plurals.catch_up_unread, unread, unread)
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant
-            )
-        }
-        when (card.state) {
-            CardState.Reading -> {
-                val reading = stringResource(R.string.catch_up_reading)
-                LoadingIndicator(Modifier.size(24.dp).semantics { contentDescription = reading })
+    val unread = room.unreadCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    CardHead(
+        name = room.name,
+        avatar = room.avatar,
+        person = room.isDirect,
+        meta = stringResource(
+            R.string.catch_up_card_meta,
+            stringResource(sourceOf(room).label),
+            pluralStringResource(R.plurals.catch_up_unread, unread, unread)
+        ),
+        trailing = {
+            when (card.state) {
+                CardState.Reading -> {
+                    val reading = stringResource(R.string.catch_up_reading)
+                    LoadingIndicator(Modifier.size(24.dp).semantics { contentDescription = reading })
+                }
+                CardState.Waiting -> Text(
+                    stringResource(R.string.catch_up_waiting),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant
+                )
+                else -> Unit
             }
-            CardState.Waiting -> Text(
-                stringResource(R.string.catch_up_waiting),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant
-            )
-            else -> Unit
         }
-    }
+    )
 }
 
 /** Two grey lines where the points will be, while the model reads. */
@@ -149,14 +147,14 @@ private fun Skeleton() {
 private fun Done(state: CardState.Done, markedRead: Boolean, onOpen: () -> Unit, onMarkRead: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
             state.catchUp.points.forEachIndexed { index, point ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.riseIn(stagger(index, first = POINTS_FIRST, step = POINTS_STEP))
                 ) {
-                    Box(Modifier.padding(top = 8.dp).size(6.dp).background(colors.primary, CircleShape))
-                    Text(point, style = MaterialTheme.typography.bodyMedium)
+                    Box(Modifier.padding(top = 8.dp).size(8.dp).background(colors.primary, CircleShape))
+                    Text(point, style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

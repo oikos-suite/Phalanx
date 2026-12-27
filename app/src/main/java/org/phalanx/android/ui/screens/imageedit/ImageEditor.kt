@@ -44,6 +44,7 @@ import org.phalanx.android.core.media.withEdits
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.TileShape
+import org.phalanx.android.ui.theme.page
 
 // Editing a scaled copy keeps every stroke instant; the full picture is edited once, on Done.
 private const val PREVIEW_SIDE = 1280
@@ -62,7 +63,7 @@ internal fun ImageEditor(file: File, onDone: (ImageEdits) -> Unit, onFailed: () 
             }
             if (value == null) onFailed()
         }
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.page)) {
             val source = preview
             if (source == null) {
                 LoadingIndicator(Modifier.align(Alignment.Center))

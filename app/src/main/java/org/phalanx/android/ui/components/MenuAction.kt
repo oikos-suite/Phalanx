@@ -27,8 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.phalanx.android.ui.components.PressTonalButton
-import org.phalanx.android.ui.components.withToggleHaptic
+import org.phalanx.android.ui.theme.raised
 
 /** One choice of a long-press menu. [checked] is set for an on/off one, drawn as a toggle up front. */
 @Immutable
@@ -78,7 +77,7 @@ internal fun RowScope.QuickButton(action: MenuAction, lead: Boolean, height: Dp 
                 containerColor = when {
                     action.primary -> colors.primary
                     lead -> colors.primaryContainer
-                    else -> colors.surfaceContainerHighest
+                    else -> colors.raised
                 },
                 contentColor = when {
                     action.primary -> colors.onPrimary
@@ -99,7 +98,7 @@ internal fun RowScope.QuickButton(action: MenuAction, lead: Boolean, height: Dp 
                 checkedShape = MaterialTheme.shapes.large
             ),
             colors = FilledTonalToggleButtonDefaults.colors(
-                containerColor = colors.surfaceContainerHighest,
+                containerColor = colors.raised,
                 contentColor = colors.onSurface,
                 checkedContainerColor = colors.secondaryContainer,
                 checkedContentColor = colors.onSecondaryContainer

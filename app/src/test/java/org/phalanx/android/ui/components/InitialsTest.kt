@@ -2,7 +2,7 @@ package org.phalanx.android.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.theme.Hue
 
 class InitialsTest {
     @Test
@@ -29,7 +29,7 @@ class InitialsTest {
     }
 
     @Test
-    fun `a name keeps its tone`() {
-        assertEquals(avatarTone("Léa Dubois"), avatarTone("Léa Dubois"))
+    fun `a name keeps its hue`() {
+        assertEquals(Hue.of("Léa Dubois"), Hue.of("Léa Dubois"))
     }
 }

@@ -35,6 +35,7 @@ import coil3.compose.AsyncImage
 import org.phalanx.android.R
 import org.phalanx.android.data.model.KitchenMix
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * One mix on a tonal tile: its image once fetched, the two emoji if it can't be. Loaded only as
@@ -51,7 +52,7 @@ internal fun MixTile(
 ) {
     val state by produceState<Any?>(Loading, mix) { value = viewModel.image(mix) }
     val shape = MaterialTheme.shapes.large
-    Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.aspectRatio(1f)) {
+    Surface(shape = shape, color = MaterialTheme.colorScheme.card, modifier = modifier.aspectRatio(1f)) {
         Box(
             Modifier.clip(shape).combinedClickable(
                 onClickLabel = stringResource(R.string.composer_kitchen_send),

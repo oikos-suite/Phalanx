@@ -31,6 +31,7 @@ import org.phalanx.android.data.model.ConnectionState
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 /**
  * Says the server can't be reached while it can't, so a message that doesn't go out is no
@@ -49,7 +50,7 @@ internal fun OfflineBanner(modifier: Modifier = Modifier, viewModel: ConnectionV
         val colors = MaterialTheme.colorScheme
         Surface(
             shape = MediumShape,
-            color = colors.surfaceContainerHigh,
+            color = colors.raised,
             contentColor = colors.onSurface,
             modifier = Modifier
                 .padding(horizontal = 16.dp)

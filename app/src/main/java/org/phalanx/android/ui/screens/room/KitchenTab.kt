@@ -17,11 +17,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +37,8 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.KitchenMix
 import org.phalanx.android.data.model.emojiOf
 import org.phalanx.android.ui.components.SearchField
+import org.phalanx.android.ui.theme.raised
+import org.phalanx.android.ui.theme.sheet
 
 private const val PICKED_SCALE = 1.12f
 private val PickSize = 64.dp
@@ -46,7 +46,7 @@ private val PickSize = 64.dp
 /**
  * Starred and recent mixes first, then an emoji picked in the strip (searchable by name) and its
  * mixes in the grid; a tap sends, a long press stars. Strip and grid sit on tonal containers,
- * grouped as Expressive button groups are, the picked emoji on a cookie shape.
+ * grouped as Expressive button groups are, the picked emoji raised and tinted.
  */
 @Composable
 internal fun KitchenTab(viewModel: KitchenViewModel, onPick: (KitchenMix) -> Unit, onStarFailed: () -> Unit) {
@@ -69,7 +69,7 @@ internal fun KitchenTab(viewModel: KitchenViewModel, onPick: (KitchenMix) -> Uni
         SearchField(query, { query = it }, R.string.kitchen_search, Modifier.padding(horizontal = 16.dp))
         Surface(
             shape = CircleShape,
-            color = colors.surfaceContainerHigh,
+            color = colors.raised,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         ) {
             LazyRow(
@@ -83,7 +83,7 @@ internal fun KitchenTab(viewModel: KitchenViewModel, onPick: (KitchenMix) -> Uni
         }
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            color = colors.surfaceContainerLow,
+            color = colors.sheet,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         ) {
             LazyVerticalGrid(
@@ -129,13 +129,13 @@ private fun BaseButton(codepoints: String, picked: Boolean, onClick: () -> Unit)
     val motion = MaterialTheme.motionScheme
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
-        if (picked) colors.primaryContainer else colors.surfaceContainerHigh,
+        if (picked) colors.primaryContainer else colors.raised,
         motion.defaultEffectsSpec()
     )
     val scale by animateFloatAsState(if (picked) PICKED_SCALE else 1f, motion.fastSpatialSpec())
     Surface(
         onClick = onClick,
-        shape = if (picked) MaterialShapes.Cookie9Sided.toShape() else CircleShape,
+        shape = CircleShape,
         color = container,
         modifier = Modifier.size(48.dp).graphicsLayer {
             scaleX = scale

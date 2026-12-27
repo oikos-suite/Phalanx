@@ -9,7 +9,7 @@ import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +29,9 @@ import org.phalanx.android.ui.components.AskSheet
 import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SheetAnswer
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.components.rememberMirroredFieldState
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 /** The duress code's row, under app lock, which it needs; its sheet sets, changes or removes the code. */
@@ -130,9 +132,11 @@ internal fun DuressSheet(
 
 @Composable
 private fun CodeField(value: String, @StringRes label: Int, isError: Boolean = false, onChange: (String) -> Unit) {
-    OutlinedSecureTextField(
+    SecureTextField(
         state = rememberMirroredFieldState(value, onChange),
         label = { Text(stringResource(label)) },
+        shape = MediumShape,
+        colors = fieldColors(),
         isError = isError,
         inputTransformation = DigitsOnly,
         modifier = Modifier.fillMaxWidth(),

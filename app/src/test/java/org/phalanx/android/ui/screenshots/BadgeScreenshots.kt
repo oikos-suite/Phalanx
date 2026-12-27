@@ -25,6 +25,7 @@ import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.screens.roomlist.NetworkBadges
 import org.phalanx.android.ui.screens.roomlist.label
+import org.phalanx.android.ui.theme.page
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -39,9 +40,6 @@ class BadgeScreenshots {
 
     @Test
     fun badges() = compose.shoot("24_badges_reseaux") { Sheet() }
-
-    @Test
-    fun badgesLight() = compose.shoot("24_badges_reseaux_clair", dark = false) { Sheet() }
 
     @Composable
     private fun Sheet() {
@@ -64,7 +62,7 @@ class BadgeScreenshots {
                 InitialAvatar(name = name, size = 52.dp, textStyle = MaterialTheme.typography.titleMedium)
                 NetworkBadges(
                     networks,
-                    ring = MaterialTheme.colorScheme.surface,
+                    ring = MaterialTheme.colorScheme.page,
                     modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp)
                 )
             }

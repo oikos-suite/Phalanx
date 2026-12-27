@@ -29,10 +29,11 @@ import org.phalanx.android.data.model.LinkSuggestion
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.PressButton
-import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressQuietButton
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * Two chats that may be one person: the two faces, each over its network, lean towards each other
@@ -54,7 +55,7 @@ internal fun SuggestionCard(
     val lean = with(LocalDensity.current) { LEAN.toPx() }
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -100,7 +101,7 @@ internal fun SuggestionCard(
                     Icon(Symbols.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.people_link), modifier = Modifier.padding(start = 8.dp))
                 }
-                PressOutlinedButton(onClick = onDismiss, modifier = Modifier.height(40.dp)) {
+                PressQuietButton(onClick = onDismiss, modifier = Modifier.height(40.dp)) {
                     Text(stringResource(R.string.people_not_same))
                 }
             }

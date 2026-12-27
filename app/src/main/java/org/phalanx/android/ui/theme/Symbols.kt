@@ -209,6 +209,8 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_dns)
     val Settings: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_settings)
-    val Menu: ImageVector
-        @Composable get() = ImageVector.vectorResource(R.drawable.sym_menu)
+    val FilterList: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_filter_list)
+    val Backspace: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_backspace)
 }

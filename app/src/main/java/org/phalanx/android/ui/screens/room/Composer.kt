@@ -8,7 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,18 +37,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.data.model.ReplyPreview
 import org.phalanx.android.data.model.ScheduledMessage
-import org.phalanx.android.ui.components.LocalPageGlass
-import org.phalanx.android.ui.components.glass
-import org.phalanx.android.ui.components.glassEdgeColor
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.page
+import org.phalanx.android.ui.theme.raised
 
 /** Sits in the Scaffold's bottom bar, so it owns the keyboard and navigation-bar insets itself. */
 @Composable
@@ -133,21 +132,24 @@ internal fun Composer(
 }
 
 /**
- * The composer's ground. With glass on, a frosted panel the messages scroll under, its edge a light
- * hairline. Otherwise the chat's own background, until the "+" opens it ([attaching]) into a panel.
+ * The composer's ground: none of its own, only the page rising out of the messages behind it, so
+ * the field floats at the foot of the chat. The "+" ([attaching]) lifts it into a card that holds
+ * the tray.
  */
 @Composable
 internal fun ComposerPanel(attaching: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val glass = LocalPageGlass.current
-    val ground by animateColorAsState(
-        if (attaching && glass == null) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+    val colors = MaterialTheme.colorScheme
+    val page = colors.page
+    val fade = remember(page) { Brush.verticalGradient(0f to page.copy(alpha = 0f), FADE_FULL to page) }
+    val panel by animateColorAsState(
+        colors.card.copy(alpha = if (attaching) 1f else 0f),
         MaterialTheme.motionScheme.defaultEffectsSpec()
     )
     Surface(
-        color = ground,
+        color = panel,
+        contentColor = colors.onSurface,
         shape = PanelShape,
-        border = glass?.let { BorderStroke(1.dp, glassEdgeColor()) },
-        modifier = modifier.clip(PanelShape).glass(glass, MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = modifier.background(fade),
         content = content
     )
 }
@@ -156,7 +158,7 @@ internal fun ComposerPanel(attaching: Boolean, modifier: Modifier = Modifier, co
 @Composable
 private fun DictatingRow() {
     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.raised) {
             Row(
                 modifier = Modifier.height(32.dp).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -194,10 +196,10 @@ private fun ModeBanner(mode: ComposerMode, onCancel: () -> Unit) {
                 target.message.body
             ) to R.string.composer_edit_cancel
         }
-        // A card of its own over the chat's background, as the composer has none.
+        // A card of its own over the chat, as the composer has none.
         Surface(
             shape = MediumShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = MaterialTheme.colorScheme.card,
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)
         ) {
             Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -210,4 +212,7 @@ private fun ModeBanner(mode: ComposerMode, onCancel: () -> Unit) {
     }
 }
 
-private val PanelShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+private val PanelShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+
+// The messages are gone behind the lower two thirds, where the field is.
+private const val FADE_FULL = 0.35f

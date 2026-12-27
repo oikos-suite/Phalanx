@@ -47,8 +47,7 @@ class ReadmeScreenshots {
     /** A long press on one of the user's messages: reactions over it, its actions under it. */
     @Test
     fun messageMenu() = shoot("readme_message_menu") {
-        Conversation(room = ReadmeSamples.lyon, entries = ReadmeSamples.chat)
-        MessageMenu(ReadmeSamples.plan)
+        Conversation(room = ReadmeSamples.lyon, entries = ReadmeSamples.chat) { MessageMenu(ReadmeSamples.plan) }
     }
 
     @Test

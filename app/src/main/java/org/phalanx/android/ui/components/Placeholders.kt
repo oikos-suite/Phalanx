@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +24,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
+import org.phalanx.android.ui.theme.raised
 
 /*
  * Static skeletons shown only before the very first data arrives. No shimmer: an endless animation
@@ -54,7 +55,7 @@ internal fun RoomListPlaceholder(padding: PaddingValues) {
 
 @Composable
 private fun RoomRowPlaceholder(index: Int, count: Int) {
-    Surface(shape = segmentedShape(index, count), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = segmentedShape(index, count), color = MaterialTheme.colorScheme.card) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -62,9 +63,9 @@ private fun RoomRowPlaceholder(index: Int, count: Int) {
         ) {
             Box(
                 Modifier
-                    .size(48.dp)
-                    .clip(MaterialShapes.Cookie4Sided.toShape())
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.control)
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Bar(fraction = 0.45f, height = 14.dp)
@@ -94,7 +95,7 @@ internal fun TimelinePlaceholder(padding: PaddingValues) {
                         .fillMaxWidth(fraction)
                         .height(40.dp)
                         .clip(CircleShape)
-                        .background(if (own) colors.primaryContainer else colors.surfaceContainerHigh)
+                        .background(if (own) colors.primaryContainer else colors.raised)
                 )
             }
         }
@@ -108,6 +109,6 @@ private fun Bar(fraction: Float, height: Dp) {
             .fillMaxWidth(fraction)
             .height(height)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(MaterialTheme.colorScheme.control)
     )
 }

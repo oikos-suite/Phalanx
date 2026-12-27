@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +41,7 @@ import org.phalanx.android.R
 import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.components.withHaptic
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.tabular
@@ -51,8 +51,8 @@ private const val MILLIS_PER_SAMPLE = 100L
 private const val VISIBLE_BARS = 40
 private const val DOT_MILLIS = 500
 private const val DOT_DIM = 0.3f
-private val PillHeight = 52.dp
-private val PillShape = RoundedCornerShape(26.dp)
+private const val DISC = 0.16f
+private val PillHeight = 56.dp
 
 /**
  * While a voice message is recorded the mic grows leftwards into a bar of the chat's colour, over
@@ -73,7 +73,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
         contentAlignment = Alignment.CenterEnd
     ) {
         Surface(
-            shape = PillShape,
+            shape = CardShape,
             color = tint,
             contentColor = ink,
             modifier = Modifier
@@ -99,14 +99,13 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         Symbols.Delete,
                         R.string.composer_record_cancel,
                         ink,
-                        tint,
                         withHaptic(HapticFeedbackType.Reject, onCancel)
                     )
                     RecordingDot()
                     Text(
                         formatDuration(levels.size * MILLIS_PER_SAMPLE),
                         style = MaterialTheme.typography.labelLarge.tabular(),
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.Medium
                     )
                     // The newest samples on the right; older ones scroll off the left as it grows.
                     Waveform(
@@ -115,7 +114,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         modifier = Modifier.weight(1f).height(26.dp)
                     )
                     onDictate?.let {
-                        RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, tint, it)
+                        RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, it)
                     }
                 }
                 val sounds = LocalUiSounds.current
@@ -133,18 +132,23 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
     }
 }
 
-/** A dark disc on the bar, its icon in the bar's colour. */
+/** A soft disc on the bar, a shade of its own [ink]: the send button at the end stays the main way out. */
 @Composable
 private fun RoundAction(
     icon: ImageVector,
     @StringRes label: Int,
     ink: Color,
-    tint: Color,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, shape = CircleShape, color = ink, contentColor = tint, modifier = Modifier.size(36.dp)) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = ink.copy(alpha = DISC),
+        contentColor = ink,
+        modifier = Modifier.size(40.dp)
+    ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(20.dp))
         }
     }
 }

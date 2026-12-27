@@ -19,8 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import org.phalanx.android.ui.theme.AvatarInk
-import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.theme.Hue
 import org.phalanx.android.ui.theme.faceShape
 
 /** [image] cut to [shape] when there is one; otherwise the name's initials on the name's own tone. */
@@ -28,10 +27,10 @@ import org.phalanx.android.ui.theme.faceShape
 internal fun InitialAvatar(
     name: String,
     size: Dp,
-    /** A person's cookie by default; a group passes [faceShape] with its own kind. */
+    /** A person's circle by default; a group passes [faceShape] with its own kind. */
     shape: Shape = faceShape(isDirect = true),
-    container: Color = avatarTone(name),
-    content: Color = AvatarInk,
+    container: Color = Hue.of(name).tone.container,
+    content: Color = Hue.of(name).tone.content,
     modifier: Modifier = Modifier,
     image: ImageBitmap? = null,
     textStyle: TextStyle = MaterialTheme.typography.titleLarge
@@ -47,7 +46,7 @@ internal fun InitialAvatar(
             )
         } else {
             Box(contentAlignment = Alignment.Center) {
-                Text(text = initialsOf(name), style = textStyle, fontWeight = FontWeight.ExtraBold)
+                Text(text = initialsOf(name), style = textStyle, fontWeight = FontWeight.Medium)
             }
         }
     }

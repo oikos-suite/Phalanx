@@ -28,6 +28,7 @@ import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.lock.canLockApp
+import org.phalanx.android.ui.theme.card
 
 /**
  * What guards the app on this phone, as one card: app lock, with its delay and duress code unfolding
@@ -92,7 +93,7 @@ private const val ROWS = 3
 @Composable
 internal fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = segmentedShape(1, ROWS), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = segmentedShape(1, ROWS), color = colors.card, modifier = Modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)
@@ -100,7 +101,7 @@ internal fun LockDelay(selected: LockTimeout, onSelect: (LockTimeout) -> Unit) {
             Text(
                 stringResource(R.string.settings_lock_timeout),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium
             )
             ConnectedToggleGroup(
                 options = LockTimeout.entries,

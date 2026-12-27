@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,8 +71,8 @@ private fun AnswerRow(
     onLongPress: () -> Unit
 ) {
     val chosen = answer.id in poll.myAnswers
-    // Drawn in the bubble's ink: the accent would vanish on the user's own bubbles, which wear it.
     val ink = LocalContentColor.current
+    val accent = LocalBubbleAccent.current.takeOrElse { ink }
     Column(
         Modifier
             .fillMaxWidth()
@@ -80,7 +81,7 @@ private fun AnswerRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Once it has ended there is nothing left to pick: the vote cast keeps a check, no more.
-            if (!poll.ended) VoteMark(chosen, several = poll.maxSelections > 1, ink)
+            if (!poll.ended) VoteMark(chosen, several = poll.maxSelections > 1, accent)
             Text(
                 text = answer.text,
                 style = MaterialTheme.typography.bodyLarge,
@@ -103,7 +104,7 @@ private fun AnswerRow(
                 height = 6.dp,
                 modifier = Modifier.padding(top = 4.dp),
                 track = ink.copy(alpha = TRACK),
-                fill = ink
+                fill = accent
             )
         }
     }
@@ -111,13 +112,13 @@ private fun AnswerRow(
 
 /** Null click handlers: the whole row answers the tap, and reads as one control. */
 @Composable
-private fun VoteMark(chosen: Boolean, several: Boolean, ink: Color) {
-    val idle = ink.copy(alpha = MUTED)
+private fun VoteMark(chosen: Boolean, several: Boolean, accent: Color) {
+    val idle = LocalContentColor.current.copy(alpha = MUTED)
     if (several) {
-        val colors = CheckboxDefaults.colors(ink, idle, checkmarkColor = inkOn(ink))
+        val colors = CheckboxDefaults.colors(accent, idle, checkmarkColor = inkOn(accent))
         Checkbox(chosen, onCheckedChange = null, colors = colors)
     } else {
-        RadioButton(chosen, onClick = null, colors = RadioButtonDefaults.colors(ink, idle))
+        RadioButton(chosen, onClick = null, colors = RadioButtonDefaults.colors(accent, idle))
     }
 }
 

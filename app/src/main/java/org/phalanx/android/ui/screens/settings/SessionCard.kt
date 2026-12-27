@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -25,12 +26,13 @@ import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.PressTextButton
-import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 
 /**
- * Whether this session is verified: calm on the primary container when it is; on the error
+ * Whether this session is verified: a plain card with its shield when it is; on the error
  * container when it isn't, saying why it matters and offering both ways to fix it. Until the SDK
  * has answered it is neither, so it stays neutral rather than raise a false alarm.
  */
@@ -41,7 +43,7 @@ internal fun SessionCard(verified: Boolean?, onVerify: () -> Unit, onEnterKey: (
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = AvatarShape,
+                    shape = CircleShape,
                     color = look.mark,
                     contentColor = look.onMark,
                     modifier = Modifier.size(52.dp)
@@ -102,11 +104,11 @@ private fun lookOf(verified: Boolean?): Look {
     val colors = MaterialTheme.colorScheme
     return when (verified) {
         null -> Look(
-            colors.surfaceContainer, colors.onSurface, colors.surfaceContainerHighest, colors.onSurfaceVariant,
+            colors.card, colors.onSurface, colors.control, colors.onSurfaceVariant,
             Symbols.Shield, R.string.loading
         )
         true -> Look(
-            colors.primaryContainer, colors.onPrimaryContainer, colors.primary, colors.onPrimary,
+            colors.card, colors.onSurface, colors.primaryContainer, colors.onPrimaryContainer,
             Symbols.VerifiedUser, R.string.security_verified, R.string.security_verified_summary
         )
         false -> Look(

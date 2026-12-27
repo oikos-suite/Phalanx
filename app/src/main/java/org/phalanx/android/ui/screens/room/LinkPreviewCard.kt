@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,11 +50,12 @@ internal fun LinkPreviewCard(body: MessageBody.Text, modifier: Modifier = Modifi
 private fun Card(preview: LinkPreview, modifier: Modifier) {
     val uriHandler = LocalUriHandler.current
     val content = LocalContentColor.current
+    val ground = LocalBubbleAccent.current.takeOrElse { content }.copy(alpha = CARD_ALPHA)
     Column(
         modifier
-            .width(MediaWidth)
+            .fillMaxWidth()
             .clip(CardShape)
-            .background(content.copy(alpha = CARD_ALPHA))
+            .background(ground)
             .clickable { uriHandler.openUri(preview.url) }
     ) {
         preview.image?.let { image ->

@@ -2,12 +2,8 @@ package org.phalanx.android.ui.screenshots
 
 import android.app.Application
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -18,14 +14,15 @@ import org.junit.runner.RunWith
 import org.phalanx.android.core.ai.CatchUp
 import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
+import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
-import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.screens.catchup.CardState
 import org.phalanx.android.ui.screens.catchup.CatchUpCard
 import org.phalanx.android.ui.screens.catchup.CatchUpLayout
 import org.phalanx.android.ui.screens.details.DetailsHeader
 import org.phalanx.android.ui.screens.details.DetailsNotifySection
-import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.screens.room.ChatColours
+import org.phalanx.android.ui.theme.Hue
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -78,29 +75,21 @@ class CatchUpScreenshots {
     }
 
     @Test
-    fun details() = compose.shoot("09_details") {
-        val room = rooms[1].copy(memberCount = 4)
-        Column(Modifier.fillMaxSize().screenGlow(avatarTone(room.name)).padding(horizontal = 16.dp)) {
-            Details(room)
-        }
-    }
+    fun details() = compose.shoot("09_details") { Details(rooms[1].copy(memberCount = 4)) }
 
     @Test
-    fun detailsPerson() = compose.shoot("09_details_personne", dark = false) {
-        val room = rooms[0]
-        Column(
-            Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary).padding(horizontal = 16.dp)
-        ) {
-            Details(room)
-        }
-    }
+    fun detailsPerson() = compose.shoot("09_details_personne", dark = false) { Details(rooms[0]) }
 }
 
-/** The details' face and first section, in the content colour the screen's Scaffold gives them. */
+/** The details' face and first section, on the ground and in the colours their screen gives them. */
 @Composable
 internal fun Details(room: RoomSummary) {
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        DetailsHeader(room, null, {}, {})
-        DetailsNotifySection(NotifyMode.All) {}
+    ChatColours(Hue.of(room.name).seed, theme = null) {
+        GlassScaffold { padding ->
+            Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
+                DetailsHeader(room, null, {}, {})
+                DetailsNotifySection(NotifyMode.All) {}
+            }
+        }
     }
 }

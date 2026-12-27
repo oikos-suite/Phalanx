@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,6 +42,8 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.SendState
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.theme.page
+import org.phalanx.android.ui.theme.raised
 import org.phalanx.android.ui.theme.senderColor
 
 private val LargeRadius = 20.dp
@@ -111,7 +114,7 @@ internal fun MessageBubble(
                     Text(
                         text = message.senderName,
                         style = MaterialTheme.typography.labelLarge,
-                        color = senderColor(message.senderId),
+                        color = senderColor(message.senderName),
                         maxLines = 1,
                         modifier = Modifier
                             .clickable(role = Role.Button) { actions.onOpenProfile(message.senderId) }
@@ -182,7 +185,7 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
     val container = when {
         layout == BubbleLayout.Bare || layout == BubbleLayout.Media -> Color.Transparent
         own -> tint
-        else -> colors.surfaceContainerHigh
+        else -> colors.raised
     }
     // A chat theme paints the user's bubbles with its gradient instead of one colour.
     val gradient = LocalChatTheme.current?.bubble?.takeIf { own && container != Color.Transparent }
@@ -211,8 +214,11 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
             )
     ) {
         // A bare bubble shows the timeline through it.
-        val ground = if (container == Color.Transparent) colors.surface else container
-        CompositionLocalProvider(LocalBubbleColor provides ground) {
+        val ground = if (container == Color.Transparent) colors.page else container
+        CompositionLocalProvider(
+            LocalBubbleColor provides ground,
+            LocalBubbleAccent provides if (own) LocalContentColor.current else colors.primary
+        ) {
             BubbleContent(message, layout, actions, onLongPress)
         }
     }

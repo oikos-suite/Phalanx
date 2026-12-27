@@ -10,18 +10,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,9 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -45,9 +40,12 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.CheckSwitch
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.SegmentGap
+import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SheetTitle
-import org.phalanx.android.ui.theme.MediumShape
+import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 /**
  * A time in the future: a few one-tap choices, or any date and time. When to send the message
@@ -74,62 +72,62 @@ internal fun ScheduleSheet(
     }
     ModalSheet(onDismissRequest = onDismiss) {
         SheetTitle(stringResource(title))
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
-            preview?.let {
-                Text(
-                    stringResource(R.string.transcript_quoted, it),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TimePreset.available(now).forEach { preset ->
-                    Choice(Symbols.Schedule, stringResource(preset.label), selected = preset == chosen) {
-                        if (chosen == null) chosen = preset
-                    }
-                }
-                Choice(Symbols.EditCalendar, stringResource(R.string.schedule_pick), selected = false) {
-                    picking = true
-                }
-            }
-            ExactTimingRow(exact)
+        preview?.let {
+            Text(
+                stringResource(R.string.transcript_quoted, it),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
+            )
         }
+        val presets = TimePreset.available(now)
+        val choices = presets.size + 1
+        Column(
+            verticalArrangement = Arrangement.spacedBy(SegmentGap),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            presets.forEachIndexed { index, preset ->
+                Choice(
+                    Symbols.Schedule,
+                    stringResource(preset.label),
+                    selected = preset == chosen,
+                    shape = segmentedShape(index, choices)
+                ) { if (chosen == null) chosen = preset }
+            }
+            Choice(
+                Symbols.EditCalendar,
+                stringResource(R.string.schedule_pick),
+                selected = false,
+                shape = segmentedShape(choices - 1, choices)
+            ) { picking = true }
+        }
+        ExactTimingRow(exact, Modifier.padding(16.dp))
     }
     if (picking) DateTimeDialog(onDismiss = { picking = false }, onPick = onPick)
 }
 
-/** A 48dp outlined choice; picked, it fills with the primary container and a tick slides in. */
+/** One time to pick; picked, it fills with the primary container and its icon turns into a tick. */
 @Composable
-private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun Choice(icon: ImageVector, label: String, selected: Boolean, shape: Shape, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val container by animateColorAsState(
-        if (selected) colors.primaryContainer else Color.Transparent,
+        if (selected) colors.primaryContainer else colors.raised,
         motion.defaultEffectsSpec()
     )
     val ink by animateColorAsState(
         if (selected) colors.onPrimaryContainer else colors.onSurface,
         motion.defaultEffectsSpec()
     )
-    val edge by animateColorAsState(
-        if (selected) colors.primaryContainer else colors.outlineVariant,
-        motion.defaultEffectsSpec()
-    )
-    Surface(
-        onClick = onClick,
-        shape = MediumShape,
-        color = container,
-        contentColor = ink,
-        border = BorderStroke(1.dp, edge),
-        modifier = Modifier.fillMaxWidth().height(48.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
+    SegmentedRow(
+        headline = label,
+        shape = shape,
+        headlineColor = ink,
+        container = container,
+        interaction = Modifier.clickable(role = Role.Button, onClick = onClick),
+        leading = {
             AnimatedContent(
                 targetState = selected,
                 transitionSpec = {
@@ -140,13 +138,11 @@ private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick:
                 Icon(
                     if (ticked) Symbols.Check else icon,
                     contentDescription = null,
-                    tint = if (ticked) ink else colors.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
+                    tint = if (ticked) ink else colors.onSurfaceVariant
                 )
             }
-            Text(label, style = MaterialTheme.typography.bodyLarge)
         }
-    }
+    )
 }
 
 /**
@@ -154,7 +150,7 @@ private fun Choice(icon: ImageVector, label: String, selected: Boolean, onClick:
  * its own settings, so the switch opens that page; before Android 12 they are always allowed.
  */
 @Composable
-private fun ExactTimingRow(exact: Boolean) {
+private fun ExactTimingRow(exact: Boolean, modifier: Modifier) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val context = LocalContext.current
     fun open() {
@@ -162,28 +158,15 @@ private fun ExactTimingRow(exact: Boolean) {
             Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())
         )
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp)
-            .toggleable(value = exact, role = Role.Switch, onValueChange = { open() })
-    ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(
-                stringResource(R.string.schedule_exact),
-                style = MaterialTheme.typography.bodyLarge
-            )
-            if (!exact) {
-                Text(
-                    stringResource(R.string.schedule_exact_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        CheckSwitch(exact)
-    }
+    SegmentedRow(
+        headline = stringResource(R.string.schedule_exact),
+        supporting = if (exact) null else stringResource(R.string.schedule_exact_summary),
+        shape = segmentedShape(0, 1),
+        container = MaterialTheme.colorScheme.raised,
+        modifier = modifier,
+        interaction = Modifier.toggleable(value = exact, role = Role.Switch, onValueChange = { open() }),
+        trailing = { CheckSwitch(exact) }
+    )
 }
 
 // Long enough to see the choice light up and tick before the sheet goes.
