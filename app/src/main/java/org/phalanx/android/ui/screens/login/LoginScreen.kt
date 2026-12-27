@@ -50,6 +50,7 @@ import org.phalanx.android.ui.components.PressQuietButton
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.page
+import org.phalanx.android.ui.theme.raised
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
@@ -175,6 +176,7 @@ private fun BrowserSignIn(state: LoginUiState, actions: LoginActions) {
         PressQuietButton(
             onClick = actions.cancelBrowser,
             enabled = !state.busy,
+            container = MaterialTheme.colorScheme.raised,
             modifier = Modifier.fillMaxWidth().height(56.dp)
         ) {
             if (state.busy) {

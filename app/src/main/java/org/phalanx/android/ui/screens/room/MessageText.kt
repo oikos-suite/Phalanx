@@ -42,7 +42,8 @@ internal fun MessageText(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val links = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+    val accent = LocalBubbleAccent.current
+    val links = TextLinkStyles(SpanStyle(color = accent, textDecoration = TextDecoration.Underline))
     // "(edited)" trails the last line, small and faint, instead of taking a line of its own.
     val editedLabel = stringResource(R.string.timeline_edited)
     val editedStyle = SpanStyle(
@@ -52,7 +53,7 @@ internal fun MessageText(
     val contentColor = LocalContentColor.current
     val background = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.page }
     var revealed by remember(body) { mutableStateOf(false) }
-    val content = remember(body, contentColor, background, revealed, onMention) {
+    val content = remember(body, contentColor, background, accent, revealed, onMention) {
         body.html
             ?.let { AnnotatedString.fromHtml(it, links).trimEnd().withBareLinks(links).withInlineEmotes(body.emotes) }
             ?.withMarks(contentColor, background, revealed, onMention) { revealed = true }
@@ -64,7 +65,8 @@ internal fun MessageText(
     val text = remember(content, entities, senderName, edited, editedStyle) {
         buildAnnotatedString {
             if (body.style == MessageBody.TextStyle.Emote) append("* $senderName ")
-            append(content.withEntityLinks(entities, links) { tapped = it })
+            // Found by the app rather than sent as links: only underlined, so they don't shout.
+            append(content.withEntityLinks(entities, EntityStyle) { tapped = it })
             if (edited) withStyle(editedStyle) { append("  ($editedLabel)") }
         }
     }
@@ -90,6 +92,7 @@ internal fun messageTextStyle(): TextStyle {
     return style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
 }
 
+private val EntityStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
 private const val NOTICE_ALPHA = 0.72f
 private const val EDITED_ALPHA = 0.6f
 

@@ -36,6 +36,7 @@ import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 @Composable
 fun DeletedMessagesScreen(onBack: () -> Unit, viewModel: DeletedMessagesViewModel = hiltViewModel()) {
@@ -60,6 +61,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                     if (deleted.isNotEmpty()) {
                         PressQuietButton(
                             onClick = { confirming = true },
+                            container = MaterialTheme.colorScheme.raised,
                             modifier = Modifier.padding(end = 12.dp).height(40.dp)
                         ) { Text(stringResource(R.string.deleted_clear)) }
                     }
@@ -90,7 +92,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                         text = stringResource(R.string.deleted_scope),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
                     )
                 }
             }

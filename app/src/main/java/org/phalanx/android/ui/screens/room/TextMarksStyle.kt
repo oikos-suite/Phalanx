@@ -15,6 +15,12 @@ import org.phalanx.android.data.model.TextMarks
 internal val LocalBubbleColor = staticCompositionLocalOf { Color.Unspecified }
 
 /**
+ * What stands out inside a message: quotes, links, play buttons, votes. The chat's accent, except on
+ * the user's own bubbles, which already wear it and use their ink instead.
+ */
+internal val LocalBubbleAccent = staticCompositionLocalOf { Color.Unspecified }
+
+/**
  * Styles the [TextMarks] spans of a message: mentions as pills that call [onMention] with the user
  * tapped, code on a faint ground, spoilers covered in [contentColor] until [revealed]; tapping one
  * calls [onReveal]. Sender colours too faint on [background] (Discord's uncoloured roles are black)

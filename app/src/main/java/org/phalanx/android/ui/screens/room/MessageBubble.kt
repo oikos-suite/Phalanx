@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -214,7 +215,10 @@ private fun Bubble(message: TimelineEntry.Message, startsRun: Boolean, actions: 
     ) {
         // A bare bubble shows the timeline through it.
         val ground = if (container == Color.Transparent) colors.page else container
-        CompositionLocalProvider(LocalBubbleColor provides ground) {
+        CompositionLocalProvider(
+            LocalBubbleColor provides ground,
+            LocalBubbleAccent provides if (own) LocalContentColor.current else colors.primary
+        ) {
             BubbleContent(message, layout, actions, onLongPress)
         }
     }

@@ -67,8 +67,7 @@ internal fun BubbleContent(
             message.replyTo?.let {
                 ReplyQuote(
                     reply = it,
-                    // On this account's bubble the theme's accent is the bubble itself; elsewhere it stands out.
-                    accent = if (message.isOwn) LocalContentColor.current else MaterialTheme.colorScheme.primary,
+                    accent = LocalBubbleAccent.current,
                     modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
                     onClick = it.eventId?.let { id -> { actions.onJumpTo(id) } }
                 )

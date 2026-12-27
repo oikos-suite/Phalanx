@@ -12,6 +12,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.Member
 import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.ModalSheet
+import org.phalanx.android.ui.components.rememberFullSheetState
 
 /** The profile of [userId], opened from a mention or a sender. */
 @Composable
@@ -29,7 +30,7 @@ internal fun ProfileMenu(
         val member by produceState(Member(userId, userId, null), userId) { value = profiles.member(userId) }
         val trust by produceState<UserTrust?>(null, userId) { value = profiles.trustOf(userId) }
         val alsoOn by remember(userId) { profiles.alsoOn(userId) }.collectAsStateWithLifecycle(emptyList())
-        ModalSheet(onDismissRequest = onDismiss) {
+        ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
             QuickProfile(
                 member = member,
                 trust = trust,

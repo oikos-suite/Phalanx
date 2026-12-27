@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.ui.theme.control
 
@@ -84,13 +85,15 @@ internal fun PressQuietButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** The quiet ground of a card by default; straight on the page, it takes `raised` to be seen. */
+    container: Color = MaterialTheme.colorScheme.control,
     content: @Composable RowScope.() -> Unit
 ) = PressTonalButton(
     onClick = onClick,
     modifier = modifier,
     enabled = enabled,
     colors = ButtonDefaults.filledTonalButtonColors(
-        containerColor = MaterialTheme.colorScheme.control,
+        containerColor = container,
         contentColor = MaterialTheme.colorScheme.onSurface
     ),
     content = content

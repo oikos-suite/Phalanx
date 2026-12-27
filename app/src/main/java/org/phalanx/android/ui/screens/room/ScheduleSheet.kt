@@ -43,6 +43,7 @@ import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SheetTitle
+import org.phalanx.android.ui.components.rememberFullSheetState
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.raised
@@ -70,7 +71,7 @@ internal fun ScheduleSheet(
             onPick(it.at(now))
         }
     }
-    ModalSheet(onDismissRequest = onDismiss) {
+    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
         SheetTitle(stringResource(title))
         preview?.let {
             Text(

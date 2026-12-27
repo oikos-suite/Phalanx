@@ -160,13 +160,13 @@ internal fun OrDivider(@StringRes text: Int) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(Modifier.weight(1f))
         Text(
             stringResource(text),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(Modifier.weight(1f))
     }
 }
 
