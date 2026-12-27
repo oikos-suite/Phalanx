@@ -30,6 +30,7 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.components.withToggleHaptic
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /** The two marks a conversation wears in the list, set under its face as one Expressive button group. */
 @Composable
@@ -70,7 +71,7 @@ private fun ButtonGroupScope.quickToggle(
             modifier = Modifier.weight(1f).height(QuickHeight).animateWidth(interaction),
             // On is a state, not the screen's main action: tonal, so the face above stays what is seen first.
             colors = FilledTonalToggleButtonDefaults.colors(
-                containerColor = colors.surfaceContainer,
+                containerColor = colors.card,
                 contentColor = colors.onSurfaceVariant,
                 checkedContainerColor = colors.secondaryContainer,
                 checkedContentColor = colors.onSecondaryContainer
@@ -98,7 +99,7 @@ private fun QuickFace(icon: ImageVector, @StringRes label: Int) {
         Text(
             stringResource(label),
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

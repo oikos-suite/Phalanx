@@ -24,14 +24,13 @@ import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
-/** The loaded rooms under their filter row, each sliding into place as the list changes. */
+/** The loaded rooms under the favourites, each sliding into place as the list changes. */
 @Composable
 internal fun RoomList(
     state: RoomListUiState.Loaded,
     drafts: Map<String, String>,
     padding: PaddingValues,
     catchUp: CatchUpSummary?,
-    onFilter: (RoomFilter) -> Unit,
     onOpenCatchUp: () -> Unit,
     onOpenRoom: (String) -> Unit,
     onLongClick: (RoomSummary) -> Unit,
@@ -39,14 +38,13 @@ internal fun RoomList(
     onToggleRead: (RoomSummary) -> Unit = {},
     onToggleArchived: (RoomSummary) -> Unit = {}
 ) {
-    // A new tab or chip is a new list: it starts at the top and its rows rise in again, in order.
+    // Another network or filter is a new list: it starts at the top and its rows rise in again, in order.
     key(state.filter, state.source) {
         RoomListBody(
             state,
             drafts,
             padding,
             catchUp,
-            onFilter,
             onOpenCatchUp,
             onOpenRoom,
             onLongClick,
@@ -63,7 +61,6 @@ private fun RoomListBody(
     drafts: Map<String, String>,
     padding: PaddingValues,
     catchUp: CatchUpSummary?,
-    onFilter: (RoomFilter) -> Unit,
     onOpenCatchUp: () -> Unit,
     onOpenRoom: (String) -> Unit,
     onLongClick: (RoomSummary) -> Unit,
@@ -71,35 +68,20 @@ private fun RoomListBody(
     onToggleRead: (RoomSummary) -> Unit,
     onToggleArchived: (RoomSummary) -> Unit
 ) {
-    val motion = MaterialTheme.motionScheme
     val rooms = state.rooms
     val rail = remember(rooms) { railRooms(rooms) }
     // Rows composed in the list's first moments get the staggered entrance; later ones don't.
     val intro = rememberIntro()
-    LazyColumn(
-        // The last chat scrolls clear of the floating search.
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            top = padding.calculateTopPadding() + 4.dp,
-            bottom = padding.calculateBottomPadding() + HomeSearchClearance + 8.dp
-        ),
-    ) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
         if (state.filter == RoomFilter.All && rail.isNotEmpty()) {
             item(key = RAIL_KEY, contentType = RAIL_KEY) {
                 FavouritesRail(
                     rail,
                     onOpenRoom,
                     onLongClick,
-                    Modifier.padding(bottom = 8.dp).animateItem(
-                        fadeInSpec = motion.defaultEffectsSpec(),
-                        placementSpec = motion.defaultSpatialSpec(),
-                        fadeOutSpec = motion.defaultEffectsSpec()
-                    )
+                    itemMotion().padding(top = 4.dp, bottom = 16.dp)
                 )
             }
-        }
-        item(key = FILTERS_KEY, contentType = FILTERS_KEY) {
-            RoomFilterRow(state.filter, state.archivedCount, onFilter, Modifier.padding(bottom = 8.dp))
         }
         // Over the whole list only: it counts every network.
         if (catchUp != null && state.isWhole) {
@@ -132,15 +114,10 @@ private fun RoomListBody(
                 end = archiveSwipe(room, onToggleArchived),
                 // A room that gets a new message slides to the top instead of jumping there, and
                 // switching filters fades rooms out and in while the rest slide into place.
-                modifier = Modifier
-                    .animateItem(
-                        fadeInSpec = motion.defaultEffectsSpec(),
-                        placementSpec = motion.defaultSpatialSpec(),
-                        fadeOutSpec = motion.defaultEffectsSpec()
-                    )
+                modifier = itemMotion()
                     .listEntrance(index, intro)
                     .padding(start = 16.dp, end = 16.dp, bottom = SegmentGap)
-                    .clip(segmentedShape(index, rooms.size, RowOuterCorner, RowInnerCorner))
+                    .clip(segmentedShape(index, rooms.size))
             ) {
                 RoomRow(
                     room,
@@ -162,11 +139,6 @@ private fun RoomListBody(
 }
 
 private const val ROOM_ROW = 0
-
-// The chats are one card cut into strips, as M3 Expressive groups a list.
-private val RowOuterCorner = 28.dp
-private val RowInnerCorner = 8.dp
-private const val FILTERS_KEY = "filters"
 private const val RAIL_KEY = "favourites_rail"
 private const val CATCH_UP_KEY = "catch_up"
 private const val EMPTY_KEY = "empty"
@@ -193,8 +165,8 @@ private fun archiveSwipe(room: RoomSummary, onToggleArchived: (RoomSummary) -> U
     return SwipeAction(
         icon = if (archived) Symbols.Unarchive else Symbols.Archive,
         label = if (archived) R.string.roomlist_swipe_unarchive else R.string.roomlist_swipe_archive,
-        container = colors.tertiaryContainer,
-        content = colors.onTertiaryContainer,
+        container = colors.secondaryContainer,
+        content = colors.onSecondaryContainer,
         perform = { onToggleArchived(room) }
     )
 }

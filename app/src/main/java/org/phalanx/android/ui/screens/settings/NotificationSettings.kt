@@ -43,6 +43,7 @@ import org.phalanx.android.ui.components.hapticSelectable
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 
 /** Whether pushes work, which distributor delivers them, and the gateway that relays them. */
 @Composable
@@ -129,7 +130,7 @@ private fun StatusCard(status: PushStatus, permitted: Boolean, onAllow: () -> Un
         color = when {
             working -> colors.primaryContainer
             broken -> colors.errorContainer
-            else -> colors.surfaceContainerHigh
+            else -> colors.control
         },
         contentColor = when {
             working -> colors.onPrimaryContainer

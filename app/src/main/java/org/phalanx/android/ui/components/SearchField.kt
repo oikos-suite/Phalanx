@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import org.phalanx.android.R
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 /**
  * The one field that finds something, on every screen and sheet: a filled pill whose cross empties
@@ -46,7 +47,7 @@ internal fun SearchField(
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     if (onBack != null) LaunchedEffect(Unit) { focus.requestFocus() }
-    val container = MaterialTheme.colorScheme.surfaceContainerHigh
+    val container = MaterialTheme.colorScheme.raised
     TextField(
         value = query,
         onValueChange = onQueryChange,

@@ -8,7 +8,7 @@ import org.phalanx.android.data.model.RoomSummary
 internal const val AUTO_ARCHIVE_MILLIS = 30L * 24 * 60 * 60 * 1000
 
 /**
- * What the list is narrowed to: the chips above it, and [Archived] from the side panel. Every filter
+ * What the list is narrowed to, from the menu over it ([FilterButton]). Every filter
  * but [Archived] leaves archived rooms out.
  */
 enum class RoomFilter(@StringRes val label: Int) {

@@ -23,7 +23,7 @@ internal fun RowPreview(room: RoomSummary, draft: String?, unread: Boolean) {
             text = stringResource(R.string.roomlist_draft_prefix, draft),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.primary,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     } else {
@@ -42,7 +42,8 @@ internal fun RowPreview(room: RoomSummary, draft: String?, unread: Boolean) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (unread) FontWeight.Medium else null,
                 color = if (unread) colors.onSurface else colors.onSurfaceVariant,
-                maxLines = 2,
+                // Only what is new earns a second line; the rest keeps one height, and more chats in view.
+                maxLines = if (unread) 2 else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }

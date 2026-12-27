@@ -36,6 +36,8 @@ import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 
 /**
  * The profile's group, rows like every other group on the page: how a chat shows you to others,
@@ -97,7 +99,7 @@ internal fun ProfileSection(
 @Composable
 private fun Preview(name: String, avatar: ImageBitmap?, shape: Shape) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = shape, color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = shape, color = colors.card, modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(16.dp)) {
             InitialAvatar(name = name, size = 32.dp, image = avatar, textStyle = MaterialTheme.typography.labelLarge)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -108,7 +110,7 @@ private fun Preview(name: String, avatar: ImageBitmap?, shape: Shape) {
                 )
                 Surface(
                     shape = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp),
-                    color = colors.surfaceContainerHigh
+                    color = colors.control
                 ) {
                     Text(
                         stringResource(R.string.account_preview_bubble),

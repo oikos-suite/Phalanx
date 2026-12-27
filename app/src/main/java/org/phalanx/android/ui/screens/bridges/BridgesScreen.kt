@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -40,16 +42,13 @@ import org.phalanx.android.data.model.BridgeHealth
 import org.phalanx.android.data.model.BridgeNetwork
 import org.phalanx.android.data.model.BridgeStatus
 import org.phalanx.android.ui.components.GlassScaffold
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.rememberIntro
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
-import org.phalanx.android.ui.theme.AvatarShape
 
 /**
  * Connect other chat networks, one row each: the bridges the homeserver runs can be connected,
@@ -78,8 +77,7 @@ internal fun BridgesLayout(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.bridges_title),
@@ -200,7 +198,7 @@ private fun BridgeRow(
 /** The network's own logo in white on its own colour, so each reads at a glance. */
 @Composable
 private fun LogoTile(@DrawableRes logo: Int, tone: Color) {
-    Surface(shape = AvatarShape, color = tone, contentColor = Color.White) {
+    Surface(shape = CircleShape, color = tone, contentColor = Color.White) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
             Icon(ImageVector.vectorResource(logo), contentDescription = null, modifier = Modifier.size(22.dp))
         }

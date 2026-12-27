@@ -33,6 +33,8 @@ import org.phalanx.android.core.ai.ModelTransfer
 import org.phalanx.android.ui.components.FillBar
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 
 /**
  * The models one feature accepts, a strip each, then the transfer under way or, for a phone
@@ -136,7 +138,7 @@ private fun TransferProgress(progress: Float, shape: Shape, onCancel: () -> Unit
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.card)
             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
     ) {
         StripMark(Symbols.Download)
@@ -144,9 +146,9 @@ private fun TransferProgress(progress: Float, shape: Shape, onCancel: () -> Unit
             Text(
                 stringResource(R.string.settings_ai_model_checking),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium
             )
-            FillBar(shown, 6.dp, track = MaterialTheme.colorScheme.surfaceContainerHighest)
+            FillBar(shown, 6.dp, track = MaterialTheme.colorScheme.control)
         }
         IconButton(onClick = onCancel) {
             Icon(Symbols.Close, contentDescription = stringResource(R.string.settings_ai_model_cancel))

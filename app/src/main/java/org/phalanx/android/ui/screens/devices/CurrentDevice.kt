@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -16,18 +17,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.data.model.Device
-import org.phalanx.android.ui.theme.AvatarShape
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
-/** The phone in hand, on the accent colour so it reads apart from the sessions that can be ended. */
+/** The phone in hand, its icon in the accent so it reads apart from the sessions that can be ended. */
 @Composable
 internal fun CurrentDevice(device: Device, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = CardShape,
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
+        color = colors.card,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -35,7 +35,7 @@ internal fun CurrentDevice(device: Device, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = AvatarShape, color = colors.primary, contentColor = colors.onPrimary) {
+            Surface(shape = CircleShape, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
                 Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
                     Icon(Symbols.PhonelinkLock, contentDescription = null, modifier = Modifier.size(26.dp))
                 }
@@ -48,11 +48,9 @@ internal fun CurrentDevice(device: Device, modifier: Modifier) {
                 Text(
                     deviceSummary(device),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onPrimaryContainer.copy(alpha = SOFT)
+                    color = colors.onSurfaceVariant
                 )
             }
         }
     }
 }
-
-private const val SOFT = 0.85f

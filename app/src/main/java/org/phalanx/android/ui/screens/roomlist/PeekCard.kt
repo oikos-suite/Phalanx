@@ -25,6 +25,8 @@ import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Elevation
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.senderColor
 
@@ -36,7 +38,7 @@ import org.phalanx.android.ui.theme.senderColor
 internal fun PeekCard(room: RoomSummary, lines: List<PeekLine>) {
     Surface(
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.card,
         shadowElevation = Elevation.Lifted,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -50,7 +52,7 @@ internal fun PeekCard(room: RoomSummary, lines: List<PeekLine>) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         room.name,
-                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -74,7 +76,7 @@ private fun PeekBubble(line: PeekLine, showSender: Boolean, modifier: Modifier) 
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = colors.surfaceContainerHigh,
+        color = colors.control,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -83,7 +85,7 @@ private fun PeekBubble(line: PeekLine, showSender: Boolean, modifier: Modifier) 
                 Text(
                     sender ?: stringResource(R.string.peek_you),
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = if (sender == null) colors.primary else senderColor(sender)
                 )
             }

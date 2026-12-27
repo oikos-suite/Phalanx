@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.roomlist
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope.SharedContentState
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,10 +44,14 @@ import org.phalanx.android.ui.components.icon
 import org.phalanx.android.ui.navigation.faceTravelling
 import org.phalanx.android.ui.navigation.rememberFace
 import org.phalanx.android.ui.navigation.sharedFace
+import org.phalanx.android.ui.theme.card
 import org.phalanx.android.ui.theme.faceShape
 import org.phalanx.android.ui.theme.tabular
 
-/** One chat. Unread ones stand out in weight and colour; a long press opens its menu. */
+/**
+ * One chat. An unread one stands out by the weight of its name and last message and by its count,
+ * never by its ground, so the list stays one calm card; a long press opens its menu.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RoomRow(
@@ -66,16 +69,11 @@ internal fun RoomRow(
     val context = LocalContext.current
     val unread = room.hasUnread
     val interaction = remember { MutableInteractionSource() }
-    val container by animateColorAsState(
-        // A strip of the list's card; an unread chat sits one tone higher.
-        if (unread) colors.surfaceContainerHigh else colors.surfaceContainer,
-        MaterialTheme.motionScheme.defaultEffectsSpec()
-    )
     val presence by animateFloatAsState(if (lifted) 0f else 1f, MaterialTheme.motionScheme.fastEffectsSpec())
     Surface(
         modifier = modifier.pressSink(interaction).graphicsLayer { alpha = presence },
         shape = shape,
-        color = container
+        color = colors.card
     ) {
         Row(
             modifier = Modifier
@@ -94,7 +92,7 @@ internal fun RoomRow(
                 RoomAvatar(room, face)
                 FootBadges(
                     networks,
-                    ring = container,
+                    ring = colors.card,
                     shown = !faceTravelling(face),
                     modifier = Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp)
                 )
@@ -107,7 +105,7 @@ internal fun RoomRow(
                     Text(
                         text = room.name,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Medium,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -125,7 +123,7 @@ internal fun RoomRow(
                         text = stamp,
                         // Tabular for a clock time only: the feature would widen the space of a date.
                         style = if (stamp.any(Char::isWhitespace)) style else style.tabular(),
-                        color = if (unread) colors.primary else colors.onSurfaceVariant
+                        color = colors.onSurfaceVariant
                     )
                 }
                 val motion = MaterialTheme.motionScheme

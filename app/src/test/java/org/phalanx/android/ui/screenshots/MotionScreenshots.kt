@@ -9,21 +9,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,7 +31,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.LiftOverlay
-import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.navigation.LocalSharedTransitionScope
 import org.phalanx.android.ui.navigation.LocalTopEntry
 import org.phalanx.android.ui.navigation.RoomDetailsRoute
@@ -47,7 +41,6 @@ import org.phalanx.android.ui.screens.room.ComposerState
 import org.phalanx.android.ui.screens.roomlist.PeekCard
 import org.phalanx.android.ui.screens.roomlist.RoomActions
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
-import org.phalanx.android.ui.theme.avatarTone
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -173,12 +166,7 @@ private fun Journey(nav: NavHostController) {
             ) {
                 screen<RoomListRoute> { Home(home) }
                 screen<RoomRoute> { Conversation() }
-                screen<RoomDetailsRoute> {
-                    val room = SampleChat.room
-                    Column(Modifier.fillMaxSize().screenGlow(avatarTone(room.name)).padding(horizontal = 16.dp)) {
-                        Details(room)
-                    }
-                }
+                screen<RoomDetailsRoute> { Details(SampleChat.room) }
             }
         }
     }

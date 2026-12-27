@@ -41,6 +41,7 @@ import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * One room in "What happened": who, where and how much is unread, then the model's points once it
@@ -57,7 +58,7 @@ internal fun HappenedCard(
     val motion = MaterialTheme.motionScheme
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -100,7 +101,7 @@ private fun Header(card: CatchUpCard) {
             Text(
                 room.name,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -23,6 +23,7 @@ import org.phalanx.android.ui.components.ShortDates
 import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /** This room's messages waiting to be sent, above the composer, each with "send now" and cancel. */
 @Composable
@@ -45,7 +46,7 @@ private fun ScheduledRow(message: ScheduledMessage, onSendNow: (String) -> Unit,
     val failed = message.failed
     Surface(
         shape = MediumShape,
-        color = if (failed) colors.errorContainer else colors.surfaceContainer,
+        color = if (failed) colors.errorContainer else colors.card,
         contentColor = if (failed) colors.onErrorContainer else colors.onSurface,
         modifier = Modifier.fillMaxWidth()
     ) {

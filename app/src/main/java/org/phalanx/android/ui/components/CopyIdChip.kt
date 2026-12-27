@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * A Matrix ID on a pill that copies itself when tapped: the pill warms to the primary container and
@@ -38,18 +38,13 @@ import org.phalanx.android.ui.theme.Symbols
 internal fun CopyIdChip(
     id: String,
     copyLabel: String,
-    modifier: Modifier = Modifier,
-    outlined: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     val state = rememberCopyState()
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val ground by animateColorAsState(
-        when {
-            state.copied -> colors.primaryContainer
-            outlined -> colors.surface
-            else -> colors.surfaceContainer
-        },
+        if (state.copied) colors.primaryContainer else colors.card,
         motion.defaultEffectsSpec()
     )
     val copiedText = stringResource(R.string.copied)
@@ -57,7 +52,6 @@ internal fun CopyIdChip(
         onClick = { state.copy(copyLabel, id) },
         shape = CircleShape,
         color = ground,
-        border = if (outlined) BorderStroke(1.dp, colors.outlineVariant) else null,
         modifier = modifier
             .heightIn(min = 36.dp)
             .semantics { if (state.copied) stateDescription = copiedText }

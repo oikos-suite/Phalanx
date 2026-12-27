@@ -24,9 +24,11 @@ import androidx.compose.ui.unit.isSpecified
 import org.phalanx.android.R
 import org.phalanx.android.data.model.TextSize
 import org.phalanx.android.ui.components.InitialAvatar
-import org.phalanx.android.ui.theme.AvatarInk
 import org.phalanx.android.ui.theme.CardShape
-import org.phalanx.android.ui.theme.avatarTone
+import org.phalanx.android.ui.theme.Hue
+import org.phalanx.android.ui.theme.bubbleOf
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 
 /**
  * Two messages drawn with the theme as it stands, so a change of theme, colours or text size shows
@@ -44,7 +46,7 @@ internal fun ThemePreview(textSize: TextSize, modifier: Modifier = Modifier) {
     val chat = stringResource(R.string.settings_preview_chat)
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = modifier.fillMaxWidth().semantics { contentDescription = description }
     ) {
         Column(
@@ -57,7 +59,8 @@ internal fun ThemePreview(textSize: TextSize, modifier: Modifier = Modifier) {
             }
             Bubble(stringResource(R.string.settings_preview_incoming), style, tone = null)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Bubble(stringResource(R.string.settings_preview_outgoing), style, tone = avatarTone(chat))
+                val tone = colors.bubbleOf(Hue.of(chat).seed)
+                Bubble(stringResource(R.string.settings_preview_outgoing), style, tone)
             }
         }
     }
@@ -75,8 +78,8 @@ private fun Bubble(text: String, style: TextStyle, tone: Color?) {
             bottomStart = if (own) 20.dp else 6.dp,
             bottomEnd = if (own) 6.dp else 20.dp
         ),
-        color = tone ?: colors.surfaceContainerHigh,
-        contentColor = if (own) AvatarInk else colors.onSurface,
+        color = tone ?: colors.control,
+        contentColor = if (own) Color.White else colors.onSurface,
         modifier = Modifier.widthIn(max = 240.dp)
     ) {
         Text(text, style = style, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

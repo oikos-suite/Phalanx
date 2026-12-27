@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.theme.control
 
 /**
  * One shape for everything the app asks (oikos: a sheet, never a centred dialog): the subject's
@@ -65,7 +66,7 @@ internal fun AskSheet(
             }
             Text(
                 title,
-                style = MaterialTheme.typography.headlineSmallEmphasized,
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() }
             )
             body?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant) }
@@ -75,7 +76,7 @@ internal fun AskSheet(
                 PressTonalButton(
                     onClick = it.onClick,
                     enabled = it.enabled,
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.surfaceContainerHighest),
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.control),
                     modifier = Modifier.fillMaxWidth().height(AnswerHeight)
                 ) { Text(it.label) }
             }

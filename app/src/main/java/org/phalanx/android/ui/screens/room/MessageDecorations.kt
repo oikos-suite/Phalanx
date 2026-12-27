@@ -48,6 +48,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.ReactionSummary
 import org.phalanx.android.data.model.ReplyPreview
 import org.phalanx.android.ui.theme.SmallShape
+import org.phalanx.android.ui.theme.control
 
 private val QuoteShape = RoundedCornerShape(18.dp)
 private const val QUOTE_ALPHA = 0.16f
@@ -146,7 +147,7 @@ internal fun ReactionRow(
             // and the chat's own ground shows between them, whatever its wash or theme.
             Surface(
                 shape = CircleShape,
-                color = if (reaction.byMe) colors.secondaryContainer else colors.surfaceContainerHighest,
+                color = if (reaction.byMe) colors.secondaryContainer else colors.control,
                 contentColor = if (reaction.byMe) colors.onSecondaryContainer else colors.onSurface,
                 modifier = Modifier
                     .cutOut()

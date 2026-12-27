@@ -44,6 +44,7 @@ import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.screens.room.TimePreset
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 import org.phalanx.android.ui.theme.faceShape
 
 /**
@@ -73,7 +74,7 @@ internal fun NeedCard(
     }
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
@@ -87,7 +88,7 @@ internal fun NeedCard(
             Text(
                 stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = if (waiting) colors.primary else colors.onSurfaceVariant
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -101,7 +102,7 @@ internal fun NeedCard(
                     Text(
                         need.card.room.name,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(need.text, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }

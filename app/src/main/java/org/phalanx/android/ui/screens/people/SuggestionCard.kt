@@ -33,6 +33,7 @@ import org.phalanx.android.ui.components.PressOutlinedButton
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 /**
  * Two chats that may be one person: the two faces, each over its network, lean towards each other
@@ -54,7 +55,7 @@ internal fun SuggestionCard(
     val lean = with(LocalDensity.current) { LEAN.toPx() }
     Surface(
         shape = CardShape,
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(

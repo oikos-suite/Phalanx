@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.details
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,22 +32,18 @@ import org.phalanx.android.R
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.BackButton
-import org.phalanx.android.ui.components.BarEdge
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.InlineConfirm
-import org.phalanx.android.ui.components.LocalPageGlass
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.OpenFileEffect
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentedSection
 import org.phalanx.android.ui.components.barGround
-import org.phalanx.android.ui.components.screenGlow
-import org.phalanx.android.ui.components.scrolledPastTop
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.screens.room.ChatColours
 import org.phalanx.android.ui.screens.room.ChatThemeViewModel
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
-import org.phalanx.android.ui.screens.room.chatTint
-import org.phalanx.android.ui.screens.room.rememberRoomTint
+import org.phalanx.android.ui.screens.room.rememberRoomSeed
 import org.phalanx.android.ui.theme.Symbols
 
 /**
@@ -101,74 +96,70 @@ fun RoomDetailsScreen(
     val list = rememberLazyListState()
     val translator: RoomTranslateViewModel = hiltViewModel()
     val translation by translator.state.collectAsStateWithLifecycle()
-    // The chat's own colour washes down from the top, as it does in the chat itself.
-    val avatarTint = rememberRoomTint(room?.avatar, room?.name.orEmpty())
+    val seed = rememberRoomSeed(room?.avatar, room?.name.orEmpty())
     val chatTheme by hiltViewModel<ChatThemeViewModel>().theme.collectAsStateWithLifecycle()
-    val tint = chatTint(avatarTint, chatTheme)
-    GlassScaffold(
-        modifier = Modifier.screenGlow(tint),
-        containerColor = Color.Transparent,
-        topBar = {
-            // Once the face has scrolled away, the bar turns to glass (solid with glass off) and
-            // takes the name.
-            val away = list.headerScrolledAway()
-            val glass = LocalPageGlass.current
-            Column(Modifier.barGround(glass, away)) {
+    ChatColours(seed, chatTheme) {
+        GlassScaffold(
+            topBar = {
+                // Once the face has scrolled away, the bar takes a ground and the name.
+                val away = list.headerScrolledAway()
                 TopAppBar(
                     title = { room?.let { CollapsedTitle(it, away) } },
                     navigationIcon = { BackButton(onBack) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    modifier = Modifier.barGround(away)
                 )
-                BarEdge(glass != null, list.scrolledPastTop())
-            }
-        },
-        notices = snackbar
-    ) { padding ->
-        val current = room ?: return@GlassScaffold
-        LazyColumn(
-            state = list,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp
-            )
-        ) {
-            item {
-                // The face lifts, shrinks and fades as it scrolls under the bar.
-                Box(
-                    Modifier.graphicsLayer {
-                        val gone = if (list.firstVisibleItemIndex > 0) {
-                            1f
-                        } else {
-                            (list.firstVisibleItemScrollOffset / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
+            },
+            notices = snackbar
+        ) { padding ->
+            val current = room ?: return@GlassScaffold
+            LazyColumn(
+                state = list,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding() + 24.dp
+                )
+            ) {
+                item {
+                    // The face lifts, shrinks and fades as it scrolls under the bar.
+                    Box(
+                        Modifier.graphicsLayer {
+                            val gone = if (list.firstVisibleItemIndex > 0) {
+                                1f
+                            } else {
+                                (list.firstVisibleItemScrollOffset / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                            }
+                            transformOrigin = TransformOrigin(CENTRE, 0f)
+                            scaleX = 1f - gone * HEADER_SHRINK
+                            scaleY = 1f - gone * HEADER_SHRINK
+                            alpha = 1f - gone
                         }
-                        transformOrigin = TransformOrigin(CENTRE, 0f)
-                        scaleX = 1f - gone * HEADER_SHRINK
-                        scaleY = 1f - gone * HEADER_SHRINK
-                        alpha = 1f - gone
+                    ) {
+                        DetailsHeader(
+                            current,
+                            trust,
+                            onFavourite = viewModel::setFavourite,
+                            onUnread = viewModel::setUnread
+                        )
                     }
-                ) {
-                    DetailsHeader(
-                        current,
-                        trust,
-                        onFavourite = viewModel::setFavourite,
-                        onUnread = viewModel::setUnread
-                    )
                 }
+                // What the chat holds, then how it behaves, then leaving it.
+                item { AlsoOnSection(onOpenRoom) }
+                pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
+                mediaSections(media, hasMore, onShowAll = { files ->
+                    onShowAll(viewModel.roomId, files)
+                }, onOpen = open)
+                if (!current.isDirect) membersSection(members, showAllMembers) { showAllMembers = true }
+                item { DetailsNotifySection(current.notifyMode, viewModel::setNotifyMode) }
+                item { ChatThemeSection(seed) }
+                // Without a language pair on the phone there is nothing to switch on: AI settings offers them.
+                if (translation.installed.isNotEmpty()) item { DetailsTranslateSection(translator) }
+                item { DetailsPrivacySection(prefs, viewModel) }
+                item { ManageSection(current.name, current.dmUserId, viewModel::block, viewModel::leave) }
             }
-            // What the chat holds, then how it behaves, then leaving it.
-            item { AlsoOnSection(onOpenRoom) }
-            pinnedSection(pinned) { eventId -> onJumpTo(viewModel.roomId, eventId) }
-            mediaSections(media, hasMore, onShowAll = { files -> onShowAll(viewModel.roomId, files) }, onOpen = open)
-            if (!current.isDirect) membersSection(members, showAllMembers) { showAllMembers = true }
-            item { DetailsNotifySection(current.notifyMode, viewModel::setNotifyMode) }
-            item { ChatThemeSection(avatarTint) }
-            // Without a language pair on the phone there is nothing to switch on: AI settings offers them.
-            if (translation.installed.isNotEmpty()) item { DetailsTranslateSection(translator) }
-            item { DetailsPrivacySection(prefs, viewModel) }
-            item { ManageSection(current.name, current.dmUserId, viewModel::block, viewModel::leave) }
         }
     }
 }

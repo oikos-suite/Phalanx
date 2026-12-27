@@ -37,6 +37,9 @@ import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
+import org.phalanx.android.ui.theme.raised
 
 /**
  * How the draft will go out: [parts] as the network will receive them, each at most [budget] long.
@@ -60,7 +63,7 @@ internal fun SplitMeter(parts: List<MessageSplitter.Part>, budget: Int, length: 
     Surface(
         onClick = onToggle,
         shape = MediumShape,
-        color = if (split) colors.primaryContainer else colors.surfaceContainerHigh,
+        color = if (split) colors.primaryContainer else colors.raised,
         contentColor = if (split) colors.onPrimaryContainer else colors.onSurface,
         modifier = Modifier
             .heightIn(min = 32.dp)
@@ -72,7 +75,7 @@ internal fun SplitMeter(parts: List<MessageSplitter.Part>, budget: Int, length: 
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             if (split) ShareBars(parts, budget)
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -116,7 +119,7 @@ internal fun SplitPreview(
     val count = NumberFormat.getIntegerInstance()
     Surface(
         shape = RoundedCornerShape(26.dp),
-        color = colors.surfaceContainer,
+        color = colors.card,
         modifier = Modifier.padding(bottom = 4.dp)
     ) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
@@ -157,12 +160,12 @@ private fun PartRow(number: Int, text: String, length: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surfaceContainerHighest, MediumShape)
+            .background(colors.control, MediumShape)
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                Text(number.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text(number.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             }
         }
         Column(Modifier.weight(1f)) {
@@ -198,7 +201,7 @@ private fun CutRail(cut: MessageSplitter.Cut) {
         Text(
             stringResource(cut.label),
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             color = colors.onSurfaceVariant
         )
     }

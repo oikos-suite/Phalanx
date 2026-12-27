@@ -1,33 +1,29 @@
 package org.phalanx.android.ui.screenshots
 
 import android.app.Application
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.phalanx.android.R
 import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.ui.components.GlassScaffold
-import org.phalanx.android.ui.components.screenGlow
+import org.phalanx.android.ui.components.RoomListPlaceholder
 import org.phalanx.android.ui.screens.roomlist.AccountButton
 import org.phalanx.android.ui.screens.roomlist.CatchUpSummary
-import org.phalanx.android.ui.screens.roomlist.HomeSearch
-import org.phalanx.android.ui.screens.roomlist.NetworkTabs
+import org.phalanx.android.ui.screens.roomlist.FilterButton
+import org.phalanx.android.ui.screens.roomlist.HomeBar
 import org.phalanx.android.ui.screens.roomlist.RoomFilter
 import org.phalanx.android.ui.screens.roomlist.RoomList
 import org.phalanx.android.ui.screens.roomlist.RoomListTopBar
 import org.phalanx.android.ui.screens.roomlist.RoomListUiState
 import org.phalanx.android.ui.screens.roomlist.RoomSource
+import org.phalanx.android.ui.screens.roomlist.SourceCount
 import org.phalanx.android.ui.screens.roomlist.catchUpOf
-import org.phalanx.android.ui.screens.roomlist.glowTint
-import org.phalanx.android.ui.theme.Symbols
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -70,7 +66,28 @@ class HomeScreenshots {
         Home(all.copy(rooms = rooms, source = source), catchUp = catchUpOf(all.rooms))
     }
 
-    /** The archives, opened from the side panel: their chip alone, as the way back. */
+    /** Every network at once: the bar at the foot scrolls to the one picked. */
+    @Test
+    fun homeManyNetworks() = compose.shoot("02_accueil_reseaux") {
+        val sources = SampleRooms.sources + listOf(Bridge.Telegram, Bridge.Discord, Bridge.Instagram, Bridge.Messenger)
+            .map { SourceCount(RoomSource.Network(it), 1, unread = if (it == Bridge.Discord) 3 else 0) }
+        Home(all.copy(sources = sources, source = RoomSource.Network(Bridge.Discord)))
+    }
+
+    /** No bridge at all: the search stands alone. */
+    @Test
+    fun homeMatrixOnly() = compose.shoot("02_accueil_matrix", dark = false) {
+        val sources = listOf(RoomSource.All, RoomSource.Matrix).map { SourceCount(it, all.rooms.size) }
+        Home(all.copy(rooms = all.rooms.map { it.copy(bridge = null) }, sources = sources))
+    }
+
+    /** The very first moments, before the list has arrived. */
+    @Test
+    fun homeLoading() = compose.shoot("02_accueil_chargement") {
+        GlassScaffold { RoomListPlaceholder(it) }
+    }
+
+    /** The archives, opened from the account sheet: the title says so, the filter button is filled in. */
     @Test
     fun archived() = compose.shoot("03_archivees") {
         Home(all.copy(rooms = all.rooms.takeLast(2), filter = RoomFilter.Archived, archivedCount = 2))
@@ -83,37 +100,34 @@ class HomeScreenshots {
     }
 }
 
-/** [catchUp] is what is waiting to be read, for the card that offers to sum it up. */
+/** The home screen as RoomListScreen lays it out. [catchUp] is what is waiting to be read, for its row. */
 @Composable
 internal fun Home(
     state: RoomListUiState.Loaded,
     account: String = "K",
     catchUp: CatchUpSummary? = null
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     GlassScaffold(
-        modifier = Modifier.screenGlow(state.source.glowTint()).nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             RoomListTopBar(
+                title = state.filter.takeIf { it != RoomFilter.All }?.label ?: R.string.roomlist_title,
                 scrollBehavior = scrollBehavior,
-                navigationIcon = { IconButton(onClick = {}) { Icon(Symbols.Menu, contentDescription = null) } },
                 actions = {
+                    FilterButton(state.filter, state.archivedCount) {}
                     AccountButton(account, null) {}
                 },
-                tabs = { NetworkTabs(state.sources, state.source) {} },
                 status = {}
             )
         },
-        floatingActionButton = { HomeSearch(onSearch = {}) },
-        floatingActionButtonPosition = FabPosition.Center
+        bottomBar = { HomeBar(state.sources, state.source, onSource = {}, onSearch = {}) }
     ) { padding ->
         RoomList(
             state = state,
             drafts = emptyMap(),
             padding = padding,
             catchUp = catchUp,
-            onFilter = {},
             onOpenCatchUp = {},
             onOpenRoom = {},
             onLongClick = {}

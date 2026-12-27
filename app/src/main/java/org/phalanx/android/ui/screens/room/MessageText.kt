@@ -30,6 +30,7 @@ import org.phalanx.android.R
 import org.phalanx.android.core.format.EntitySpan
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.TextMarks
+import org.phalanx.android.ui.theme.page
 
 /** Rich text when the sender sent HTML (most clients and bridges do), linkified plain text otherwise. */
 @Composable
@@ -49,7 +50,7 @@ internal fun MessageText(
         color = LocalContentColor.current.copy(alpha = EDITED_ALPHA)
     )
     val contentColor = LocalContentColor.current
-    val background = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
+    val background = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.page }
     var revealed by remember(body) { mutableStateOf(false) }
     val content = remember(body, contentColor, background, revealed, onMention) {
         body.html

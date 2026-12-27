@@ -71,11 +71,11 @@ class OikosScreenshots {
         compose.setContent { Themed(dark, content) }
     }
 
-    /** The list scrolled up: the bar has collapsed and chats run under it. */
+    /** The list scrolled up: the title has left with it and the chats run up to the clock. */
     @Test
     fun homeScrolled() {
         start { Home(long) }
-        // From the middle of the screen, so the list scrolls, not the network row above it.
+        // From the middle of the screen, over the list.
         compose.onRoot().performTouchInput { swipeUp() }
         compose.onRoot().captureRoboImage("$OUTPUT/35_accueil_defile.png")
     }

@@ -10,16 +10,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.R
 import org.phalanx.android.ui.components.InitialAvatar
 import org.phalanx.android.ui.theme.Symbols
 
 /** The network's logo, in the theme's colour like any icon; its initial for one without a logo. */
 @Composable
 internal fun SourceIcon(source: RoomSource, size: Dp = 24.dp) {
-    val logo = (source as? RoomSource.Network)?.bridge?.logo
+    val logo = when (source) {
+        RoomSource.Matrix -> R.drawable.brand_matrix
+        is RoomSource.Network -> source.bridge.logo
+        RoomSource.All -> null
+    }
     when {
         source == RoomSource.All -> Icon(Symbols.Chat, contentDescription = null, Modifier.size(size))
-        source == RoomSource.Matrix -> Icon(Symbols.Hub, contentDescription = null, Modifier.size(size))
         logo != null -> Icon(painterResource(logo), contentDescription = null, Modifier.size(size))
         else -> {
             val name = stringResource(source.label)

@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
@@ -21,6 +20,8 @@ import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
+import org.phalanx.android.ui.theme.isDark
+import org.phalanx.android.ui.theme.page
 
 /**
  * Frosted glass (oikos): chrome floating over scrolling content (the top bars, the notices) lets
@@ -56,7 +57,7 @@ fun rememberPageGlass(): HazeState? {
 fun Modifier.glassSource(state: HazeState?): Modifier = if (state == null) this else hazeSource(state)
 
 /** How much of the glass's own colour covers the blur: enough to keep the text on it legible. */
-private const val GLASS_FILL_ALPHA = 0.6f
+private const val GLASS_FILL_ALPHA = 0.7f
 
 /** How much the content is blurred: a touch over Haze's default, so text behind can't be read. */
 private val GlassBlurRadius = 24.dp
@@ -70,7 +71,7 @@ private val GlassBlurRadius = 24.dp
 @Composable
 fun Modifier.glass(state: HazeState?, fill: Color, alpha: () -> Float = { 1f }): Modifier {
     if (state == null) return this
-    val background = MaterialTheme.colorScheme.background
+    val background = MaterialTheme.colorScheme.page
     val style = remember(background, fill, alpha) {
         HazeBlurStyle {
             blurRadius(GlassBlurRadius)
@@ -84,16 +85,7 @@ fun Modifier.glass(state: HazeState?, fill: Color, alpha: () -> Float = { 1f }):
 
 /** The hairline that draws a glass edge now that it has no shadow: white 60% light, 8% dark. */
 @Composable
-fun glassEdgeColor(): Color {
-    val dark = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
-    return Color.White.copy(alpha = if (dark) 0.08f else 0.6f)
-}
-
-private const val DARK_LUMINANCE = 0.5f
-
-/** A control sitting on glass (a field, a chip): surface-container-lowest at 55%, glass showing. */
-@Composable
-fun glassControlColor(): Color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.55f)
+fun glassEdgeColor(): Color = Color.White.copy(alpha = if (MaterialTheme.colorScheme.isDark) 0.08f else 0.6f)
 
 /**
  * A [Surface] that turns to glass over [state]'s source: its [color] tints the blur, and its

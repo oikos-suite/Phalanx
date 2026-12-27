@@ -43,6 +43,8 @@ import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.SmallShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.page
+import org.phalanx.android.ui.theme.raised
 
 /**
  * Which network the next message goes through, above the composer of a person's thread. A reply or
@@ -70,7 +72,7 @@ internal fun NetworkPicker(
             onClick = { open = true },
             enabled = replyingIn == null,
             shape = MediumShape,
-            color = colors.surface,
+            color = colors.page,
             border = BorderStroke(1.dp, colors.outlineVariant),
             modifier = Modifier.heightIn(min = 32.dp)
         ) {
@@ -112,7 +114,7 @@ internal fun NetworkPicker(
             expanded = open,
             onDismissRequest = { open = false },
             shape = MediumShape,
-            containerColor = colors.surfaceContainerHigh,
+            containerColor = colors.raised,
             modifier = Modifier.width(284.dp)
         ) {
             thread.chats.forEach { chat ->

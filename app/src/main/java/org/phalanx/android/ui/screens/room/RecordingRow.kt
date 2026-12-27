@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +41,7 @@ import org.phalanx.android.R
 import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.UiSound
 import org.phalanx.android.ui.components.withHaptic
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.tabular
@@ -51,8 +51,7 @@ private const val MILLIS_PER_SAMPLE = 100L
 private const val VISIBLE_BARS = 40
 private const val DOT_MILLIS = 500
 private const val DOT_DIM = 0.3f
-private val PillHeight = 52.dp
-private val PillShape = RoundedCornerShape(26.dp)
+private val PillHeight = 56.dp
 
 /**
  * While a voice message is recorded the mic grows leftwards into a bar of the chat's colour, over
@@ -73,7 +72,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
         contentAlignment = Alignment.CenterEnd
     ) {
         Surface(
-            shape = PillShape,
+            shape = CardShape,
             color = tint,
             contentColor = ink,
             modifier = Modifier
@@ -106,7 +105,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                     Text(
                         formatDuration(levels.size * MILLIS_PER_SAMPLE),
                         style = MaterialTheme.typography.labelLarge.tabular(),
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.Medium
                     )
                     // The newest samples on the right; older ones scroll off the left as it grows.
                     Waveform(

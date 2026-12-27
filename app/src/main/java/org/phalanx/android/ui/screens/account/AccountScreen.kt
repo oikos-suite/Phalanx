@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -26,11 +27,9 @@ import org.phalanx.android.data.repository.AccountPage
 import org.phalanx.android.data.repository.AccountProfile
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.IconTile
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.SegmentedSection
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -87,8 +86,7 @@ internal fun AccountLayout(
     val scroll = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ScreenTopBar(stringResource(R.string.account_title), onBack, scrollBehavior)
         }

@@ -114,7 +114,7 @@ private fun ToolButton(icon: ImageVector, @StringRes label: Int, selected: Boole
         ) {
             Icon(icon, contentDescription = null, tint = if (picked) colors.onPrimaryContainer else colors.onSurface)
         }
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
     }
 }
 

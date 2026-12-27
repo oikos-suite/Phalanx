@@ -41,6 +41,7 @@ import org.phalanx.android.ui.components.PressButton
 import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.theme.MediumShape
+import org.phalanx.android.ui.theme.card
 
 private val FieldShape = MediumShape
 
@@ -108,9 +109,9 @@ internal fun LoginSecretField(
 private fun loginFieldColors(): TextFieldColors {
     val colors = MaterialTheme.colorScheme
     return TextFieldDefaults.colors(
-        focusedContainerColor = colors.surfaceContainer,
-        unfocusedContainerColor = colors.surfaceContainer,
-        errorContainerColor = colors.surfaceContainer,
+        focusedContainerColor = colors.card,
+        unfocusedContainerColor = colors.card,
+        errorContainerColor = colors.card,
         focusedIndicatorColor = Color.Transparent,
         unfocusedIndicatorColor = Color.Transparent,
         errorIndicatorColor = Color.Transparent
@@ -159,7 +160,7 @@ internal fun PillButton(
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(label),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 modifier = if (icon != null) Modifier.padding(start = 8.dp) else Modifier
             )
         }
@@ -190,7 +191,7 @@ internal fun Welcome() {
     val colors = MaterialTheme.colorScheme
     Text(
         text = stringResource(R.string.login_welcome),
-        style = MaterialTheme.typography.displaySmallEmphasized,
+        style = MaterialTheme.typography.displaySmall,
         color = colors.onSurface,
         modifier = Modifier.riseIn(0L).semantics { heading() }
     )

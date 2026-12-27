@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,10 +37,8 @@ import org.phalanx.android.data.model.TimelineEntry
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.OpenFileEffect
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.screens.room.ProtectedRoomScreen
 
@@ -86,8 +85,7 @@ fun GalleryScreen(
     val title = if (viewModel.files) R.string.details_files else R.string.details_media
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = { ScreenTopBar(stringResource(title), onBack, scrollBehavior) },
         notices = snackbar
     ) { padding ->

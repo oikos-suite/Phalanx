@@ -6,18 +6,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.phalanx.android.ui.theme.control
 
 /** A list that holds nothing yet: what would be here, then in [hint] how it gets here. */
 @Composable
@@ -29,9 +29,9 @@ internal fun EmptyState(icon: ImageVector, title: String, modifier: Modifier = M
         modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 64.dp)
     ) {
         Surface(
-            shape = MaterialShapes.Cookie9Sided.toShape(),
-            color = colors.secondaryContainer,
-            contentColor = colors.onSecondaryContainer,
+            shape = CircleShape,
+            color = colors.control,
+            contentColor = colors.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 12.dp)
         ) {
             Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) {

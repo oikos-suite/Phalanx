@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,6 @@ import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.IconTile
 import org.phalanx.android.ui.components.PressTextButton
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.SegmentGap
@@ -44,7 +44,6 @@ import org.phalanx.android.ui.components.dateLocale
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.rememberMirroredFieldState
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 
@@ -62,8 +61,7 @@ fun DevicesScreen(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewMode
 internal fun DevicesLayout(state: DevicesUiState, onBack: () -> Unit, onRemove: (Device) -> Unit, onRetry: () -> Unit) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.account_devices),

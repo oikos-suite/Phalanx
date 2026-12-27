@@ -18,7 +18,7 @@ internal fun highlight(text: String, query: String) = buildAnnotatedString {
         return@buildAnnotatedString
     }
     val mark = SpanStyle(
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         background = MaterialTheme.colorScheme.primaryContainer
     )

@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 internal fun SheetTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.headlineSmallEmphasized,
+        style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp).semantics { heading() }
     )
 }
@@ -46,7 +46,7 @@ internal fun SheetRow(
             Text(
                 headline,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -33,6 +33,7 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.LocalReducedMotion
+import org.phalanx.android.ui.theme.card
 import org.phalanx.android.ui.theme.faceShape
 
 private const val MAX_TEXT_LINES = 6
@@ -60,7 +61,7 @@ internal fun SavedMessageCard(
     onClick: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
-    val placeStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+    val placeStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
     val shape = faceShape(chat?.isDirect != false)
     val body: @Composable () -> Unit = {
         Column(
@@ -102,11 +103,11 @@ internal fun SavedMessageCard(
         Surface(
             onClick = onClick,
             shape = CardShape,
-            color = colors.surfaceContainer,
+            color = colors.card,
             modifier = modifier.fillMaxWidth()
         ) { body() }
     } else {
-        Surface(shape = CardShape, color = colors.surfaceContainer, modifier = modifier.fillMaxWidth()) { body() }
+        Surface(shape = CardShape, color = colors.card, modifier = modifier.fillMaxWidth()) { body() }
     }
 }
 

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -25,7 +27,6 @@ import org.phalanx.android.data.model.Member
 import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.data.model.UserTrust
 import org.phalanx.android.ui.components.CopyIdChip
-import org.phalanx.android.ui.components.HaloAvatar
 import org.phalanx.android.ui.components.InlineConfirm
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.components.MenuAction
@@ -33,10 +34,9 @@ import org.phalanx.android.ui.components.MenuActions
 import org.phalanx.android.ui.components.TrustLabel
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.screens.details.AlsoOnChips
-import org.phalanx.android.ui.theme.AvatarInk
+import org.phalanx.android.ui.theme.Hue
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
-import org.phalanx.android.ui.theme.avatarTone
 
 /**
  * Someone's profile from the conversation: a warning first if their identity changed, then who
@@ -64,25 +64,21 @@ internal fun QuickProfile(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
     ) {
         if (changed) IdentityChanged()
-        HaloAvatar(
-            haloSize = 124.dp,
-            halo = if (changed) colors.errorContainer else colors.surfaceContainerHighest,
-            modifier = Modifier.clickable(
+        val tone = Hue.of(member.name).tone
+        MatrixAvatar(
+            name = member.name,
+            media = member.avatar,
+            size = 96.dp,
+            container = if (changed) colors.error else tone.container,
+            content = if (changed) colors.onError else tone.content,
+            textStyle = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.clip(CircleShape).clickable(
                 enabled = member.avatar != null,
                 onClickLabel = stringResource(R.string.profile_photo),
                 role = Role.Image,
                 onClick = onViewAvatar
             )
-        ) {
-            MatrixAvatar(
-                name = member.name,
-                media = member.avatar,
-                size = 88.dp,
-                container = if (changed) colors.error else avatarTone(member.name),
-                content = if (changed) colors.onError else AvatarInk,
-                textStyle = MaterialTheme.typography.headlineMedium
-            )
-        }
+        )
         Text(
             member.name,
             style = MaterialTheme.typography.headlineSmall,

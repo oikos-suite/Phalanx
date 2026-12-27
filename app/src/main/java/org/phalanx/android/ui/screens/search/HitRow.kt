@@ -20,6 +20,7 @@ import org.phalanx.android.data.repository.MessageHit
 import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.screens.room.summaryOf
 import org.phalanx.android.ui.screens.roomlist.formatActivity
+import org.phalanx.android.ui.theme.card
 
 /**
  * One message found, in either search: who said it, in [roomName] when the search covers more than
@@ -36,7 +37,7 @@ internal fun HitRow(
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    Surface(onClick = onClick, shape = shape, color = colors.surfaceContainer, modifier = modifier.fillMaxWidth()) {
+    Surface(onClick = onClick, shape = shape, color = colors.card, modifier = modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)

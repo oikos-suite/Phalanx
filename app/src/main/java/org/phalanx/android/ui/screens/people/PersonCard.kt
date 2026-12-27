@@ -31,6 +31,8 @@ import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.screens.roomlist.formatActivity
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.CardShape
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 
 internal fun sourceOf(chat: RoomSummary): RoomSource = chat.bridge?.let(RoomSource::Network) ?: RoomSource.Matrix
 
@@ -49,7 +51,7 @@ internal fun PersonCard(
     val latest = person.chats.maxBy { it.lastActivityMillis ?: 0L }
     Surface(
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.card,
         modifier = modifier.fillMaxWidth()
     ) {
         // The tags are buttons, each with its own touch height: on a row of their own under the name,
@@ -66,7 +68,7 @@ internal fun PersonCard(
                     size = 52.dp
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(person.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(person.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     latest.lastActivityMillis?.let { millis ->
                         Text(
                             text = stringResource(
@@ -106,13 +108,13 @@ internal fun NetworkTag(chat: RoomSummary, onClick: (() -> Unit)? = null) {
             Text(
                 stringResource(source.label),
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium
             )
         }
     }
     if (onClick != null) {
-        Surface(onClick = onClick, shape = CircleShape, color = colors.surfaceContainerHigh) { content() }
+        Surface(onClick = onClick, shape = CircleShape, color = colors.control) { content() }
     } else {
-        Surface(shape = CircleShape, color = colors.surfaceContainerHigh) { content() }
+        Surface(shape = CircleShape, color = colors.control) { content() }
     }
 }

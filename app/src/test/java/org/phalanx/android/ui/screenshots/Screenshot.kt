@@ -13,6 +13,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Locale
 import org.phalanx.android.ui.theme.PhalanxTheme
+import org.phalanx.android.ui.theme.page
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -89,7 +90,7 @@ internal fun Themed(dark: Boolean = true, content: @Composable () -> Unit) {
     // Glass on, as on a phone running Android 12 or later outside battery saver.
     PhalanxTheme(dynamicColor = false, darkTheme = dark, glass = true) {
         // The same ground PhalanxApp lays under every screen, which also sets their content colour.
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.page, content = content)
     }
 }
 

@@ -12,12 +12,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -119,10 +118,9 @@ private fun MergeStage(mix: KitchenMix, file: File) {
         pop.animateTo(1f, motion.fastSpatialSpec())
     }
     val spread = with(LocalDensity.current) { Spread.toPx() }
-    val burstShape = MaterialShapes.SoftBurst.toShape()
     Box(Modifier.size(StageSize), contentAlignment = Alignment.Center) {
         Surface(
-            shape = burstShape,
+            shape = CircleShape,
             color = MaterialTheme.colorScheme.tertiaryContainer,
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 scaleX = pop.value

@@ -40,6 +40,7 @@ import kotlinx.coroutines.delay
 import org.phalanx.android.R
 import org.phalanx.android.ui.screens.room.formatDuration
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 import org.phalanx.android.ui.theme.tabular
 
 private const val TICK_MILLIS = 250L
@@ -121,7 +122,7 @@ internal fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
                     )
                 }
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.card.copy(alpha = 0.85f),
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 ) {
                     Row(

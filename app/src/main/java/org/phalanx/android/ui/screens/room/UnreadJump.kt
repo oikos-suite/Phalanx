@@ -41,6 +41,7 @@ import org.phalanx.android.ui.components.glass
 import org.phalanx.android.ui.components.glassEdgeColor
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 // The down arrow turned to point up, towards older messages.
 private const val UPWARD_DEGREES = 180f
@@ -73,13 +74,13 @@ internal fun UnreadJump(
         Surface(
             onClick = onJump,
             shape = CircleShape,
-            color = if (glass == null) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
+            color = if (glass == null) MaterialTheme.colorScheme.raised else Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = if (glass == null) Elevation.Floating else 0.dp,
             border = glass?.let { BorderStroke(1.dp, glassEdgeColor()) },
             modifier = Modifier.semantics { contentDescription = label }
                 .clip(CircleShape)
-                .glass(glass, MaterialTheme.colorScheme.surfaceContainerHigh)
+                .glass(glass, MaterialTheme.colorScheme.raised)
         ) {
             Row(
                 modifier = Modifier.padding(start = 16.dp),

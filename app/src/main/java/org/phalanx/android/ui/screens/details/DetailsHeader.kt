@@ -29,6 +29,7 @@ import org.phalanx.android.ui.components.MatrixAvatar
 import org.phalanx.android.ui.navigation.sharedFace
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.faceShape
+import org.phalanx.android.ui.theme.raised
 
 /**
  * The conversation's face: its avatar large, the name, who is in it and whether it is encrypted on
@@ -58,7 +59,7 @@ internal fun DetailsHeader(
         )
         Text(
             text = room.name,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp, start = 24.dp, end = 24.dp)
         )
@@ -86,7 +87,7 @@ internal fun DetailsHeader(
             }
         }
         trust?.let { TrustChip(it) }
-        room.dmUserId?.let { CopyIdChip(it, stringResource(R.string.profile_copy_their_id), outlined = true) }
+        room.dmUserId?.let { CopyIdChip(it, stringResource(R.string.profile_copy_their_id)) }
         room.topic?.let {
             Text(
                 text = it,
@@ -128,7 +129,7 @@ private fun TrustChip(trust: UserTrust) {
 private fun InfoChip(
     icon: ImageVector,
     label: String,
-    container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    container: Color = MaterialTheme.colorScheme.raised,
     content: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Surface(shape = CircleShape, color = container, contentColor = content, modifier = Modifier.heightIn(min = 28.dp)) {

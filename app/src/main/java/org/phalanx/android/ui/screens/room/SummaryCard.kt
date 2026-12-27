@@ -45,6 +45,8 @@ import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Elevation
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
 
 /**
  * The summary, in the conversation rather than over it: a card at the top of the timeline that
@@ -72,7 +74,7 @@ internal fun SummaryCard(summary: SummaryViewModel, room: RoomViewModel, modifie
     ) {
         Surface(
             shape = CardShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = MaterialTheme.colorScheme.card,
             shadowElevation = Elevation.Resting,
             modifier = Modifier
                 .padding(horizontal = 12.dp)
@@ -103,7 +105,7 @@ private fun CardHeader(state: SummaryState, expanded: Boolean, onToggle: () -> U
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.summary_title),
-                style = MaterialTheme.typography.titleMediumEmphasized
+                style = MaterialTheme.typography.titleMedium
             )
             val line = when (state) {
                 is SummaryState.Done -> stringResource(scopeText(state.scope), state.count)
@@ -203,7 +205,7 @@ private fun Point(point: SummaryPoint, onJump: (String) -> Unit) {
         }
     }
     val shape = MediumShape
-    val color = MaterialTheme.colorScheme.surfaceContainerHighest
+    val color = MaterialTheme.colorScheme.control
     if (eventId == null) {
         Surface(shape = shape, color = color, modifier = Modifier.fillMaxWidth(), content = content)
     } else {

@@ -26,6 +26,7 @@ import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
 
 private const val MUTED = 0.7f
 
@@ -61,7 +62,7 @@ internal fun AudioTranscript(key: String, body: MessageBody.Audio) {
         }
         is TranscriptState.Done -> Surface(
             shape = MediumShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = MaterialTheme.colorScheme.card,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp).widthIn(max = 260.dp)
         ) {

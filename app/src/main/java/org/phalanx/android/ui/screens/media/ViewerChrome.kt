@@ -115,7 +115,7 @@ internal fun ViewerChrome(
                 Text(
                     entry.senderName,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = Color.White,
                     maxLines = 1
                 )

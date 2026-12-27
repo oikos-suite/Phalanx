@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -32,7 +31,6 @@ import org.phalanx.android.ui.components.TimelinePlaceholder
 import org.phalanx.android.ui.components.TopNoticeHost
 import org.phalanx.android.ui.components.glassSource
 import org.phalanx.android.ui.components.rememberPageGlass
-import org.phalanx.android.ui.components.screenGlow
 
 @Composable
 fun RoomScreen(
@@ -128,156 +126,156 @@ fun RoomScreen(
     val ready = state as? RoomUiState.Ready
     val prefs = settings?.timelinePrefs() ?: TimelinePrefs()
     val chatTheme by hiltViewModel<ChatThemeViewModel>().theme.collectAsStateWithLifecycle()
-    val tint = chatTint(rememberRoomTint(header?.avatar, header?.name ?: ready?.title.orEmpty()), chatTheme)
-    CompositionLocalProvider(
-        LocalRoomTint provides tint,
-        LocalChatTheme provides chatTheme,
-        LocalComposerAnchor provides remember { ComposerAnchor() }
-    ) {
-        GlassScaffold(
-            modifier = Modifier.screenGlow(tint),
-            containerColor = Color.Transparent,
-            topBar = {
-                RoomTopBar(
-                    header, ready?.title, onBack,
-                    onOpenDetails = { onOpenDetails(viewModel.roomId) },
-                    onSummarize = if (settings?.aiSummaries == true) summary::start else null,
-                    onSearch = { searching = true },
-                    thread = thread,
-                    typing = ready?.typing?.takeIf { it.isNotEmpty() }?.let { typingText(it, !ready.isDirect) }
-                )
-            },
-            bottomBar = {
-                if (ready != null) {
-                    ComposerBar(
-                        draft = composerState.draft,
-                        mode = composerState.mode,
-                        settings = settings,
-                        room = header,
+    val seed = rememberRoomSeed(header?.avatar, header?.name ?: ready?.title.orEmpty())
+    ChatColours(seed, chatTheme) {
+        CompositionLocalProvider(LocalComposerAnchor provides remember { ComposerAnchor() }) {
+            GlassScaffold(
+                topBar = {
+                    RoomTopBar(
+                        header, ready?.title, onBack,
+                        onOpenDetails = { onOpenDetails(viewModel.roomId) },
+                        onSummarize = if (settings?.aiSummaries == true) summary::start else null,
+                        onSearch = { searching = true },
                         thread = thread,
-                        roomOf = { id -> viewModel.originOf(id).first },
-                        onChooseNetwork = viewModel::chooseNetwork,
-                        onDraftChange = composerActions.onDraftChange
-                    ) { parts ->
-                        Composer(
-                            composerState,
-                            composerActions,
-                            enterToSend = settings?.enterToSend == true,
-                            scheduled = scheduled,
-                            canDictate = canDictate,
-                            dictating = dictating,
-                            parts = parts,
-                            attaching = attaching
-                        ) {
-                            // Each choice leaves the tray for a picker, the scheduler or the stickers.
-                            fun pick(open: () -> Unit): () -> Unit = {
-                                attaching = false
-                                open()
+                        typing = ready?.typing?.takeIf { it.isNotEmpty() }?.let { typingText(it, !ready.isDirect) }
+                    )
+                },
+                bottomBar = {
+                    if (ready != null) {
+                        ComposerBar(
+                            draft = composerState.draft,
+                            mode = composerState.mode,
+                            settings = settings,
+                            room = header,
+                            thread = thread,
+                            roomOf = { id -> viewModel.originOf(id).first },
+                            onChooseNetwork = viewModel::chooseNetwork,
+                            onDraftChange = composerActions.onDraftChange
+                        ) { parts ->
+                            Composer(
+                                composerState,
+                                composerActions,
+                                enterToSend = settings?.enterToSend == true,
+                                scheduled = scheduled,
+                                canDictate = canDictate,
+                                dictating = dictating,
+                                parts = parts,
+                                attaching = attaching
+                            ) {
+                                // Each choice leaves the tray for a picker, the scheduler or the stickers.
+                                fun pick(open: () -> Unit): () -> Unit = {
+                                    attaching = false
+                                    open()
+                                }
+                                AttachTray(
+                                    visible = attaching,
+                                    choices = attachChoices(
+                                        photo = pick(launchers.photo),
+                                        video = pick(launchers.video),
+                                        gallery = pick(launchers.gallery),
+                                        // Emoji Kitchen is the only sticker source, so it shows only once on.
+                                        sticker = pick { stickering = true }.takeIf { settings?.emojiKitchen == true },
+                                        file = pick(launchers.file),
+                                        later = pick { scheduling = true }
+                                    ),
+                                    onDismiss = { attaching = false }
+                                )
                             }
-                            AttachTray(
-                                visible = attaching,
-                                choices = attachChoices(
-                                    photo = pick(launchers.photo),
-                                    video = pick(launchers.video),
-                                    gallery = pick(launchers.gallery),
-                                    // Emoji Kitchen is the only sticker source, so it shows only once on.
-                                    sticker = pick { stickering = true }.takeIf { settings?.emojiKitchen == true },
-                                    file = pick(launchers.file),
-                                    later = pick { scheduling = true }
-                                ),
-                                onDismiss = { attaching = false }
-                            )
                         }
                     }
                 }
-            }
-        ) { padding ->
-            val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-            AnimatedContent(
-                targetState = state,
-                contentKey = { it::class },
-                transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }
-            ) { current ->
-                when (current) {
-                    RoomUiState.Loading -> TimelinePlaceholder(padding)
-                    RoomUiState.Unavailable -> Centered(padding) {
-                        Text(
-                            text = stringResource(R.string.room_unavailable),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    is RoomUiState.Ready -> CompositionLocalProvider(
-                        LocalTimelinePrefs provides prefs,
-                        LocalTranscripts provides transcripts,
-                        LocalLinkPreviews provides linkPreviews,
-                        LocalAutoTranslations provides autoTranslations,
-                        LocalPersonThread provides thread,
-                        LocalLiftedMessage provides selected?.id
-                    ) {
-                        Box(Modifier.fillMaxSize()) {
-                            val checkpoints by summary.marks.collectAsStateWithLifecycle()
-                            val marks = remember(checkpoints) { SummaryMarks(checkpoints, summary::show) }
-                            // The timeline alone is what the floating pill below frosts.
-                            val listGlass = rememberPageGlass()
-                            Box(Modifier.fillMaxSize().glassSource(listGlass)) {
-                                TimelineList(
-                                    current, padding, actions, marks, viewModel::loadOlder, focus, viewModel::onFocused
+            ) { padding ->
+                val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                AnimatedContent(
+                    targetState = state,
+                    contentKey = { it::class },
+                    transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }
+                ) { current ->
+                    when (current) {
+                        RoomUiState.Loading -> TimelinePlaceholder(padding)
+                        RoomUiState.Unavailable -> Centered(padding) {
+                            Text(
+                                text = stringResource(R.string.room_unavailable),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        is RoomUiState.Ready -> CompositionLocalProvider(
+                            LocalTimelinePrefs provides prefs,
+                            LocalTranscripts provides transcripts,
+                            LocalLinkPreviews provides linkPreviews,
+                            LocalAutoTranslations provides autoTranslations,
+                            LocalPersonThread provides thread,
+                            LocalLiftedMessage provides selected?.id
+                        ) {
+                            Box(Modifier.fillMaxSize()) {
+                                val checkpoints by summary.marks.collectAsStateWithLifecycle()
+                                val marks = remember(checkpoints) { SummaryMarks(checkpoints, summary::show) }
+                                // The timeline alone is what the floating pill below frosts.
+                                val listGlass = rememberPageGlass()
+                                Box(Modifier.fillMaxSize().glassSource(listGlass)) {
+                                    TimelineList(
+                                        current,
+                                        padding,
+                                        actions,
+                                        marks,
+                                        viewModel::loadOlder,
+                                        focus,
+                                        viewModel::onFocused
+                                    )
+                                }
+                                TimelineBanners(
+                                    top = padding.calculateTopPadding(),
+                                    bridge = header?.bridge,
+                                    onOpenRoom = onOpenRoom,
+                                    summary = summary,
+                                    canSummarize = settings?.aiSummaries == true,
+                                    viewModel = viewModel,
+                                    unread = unread,
+                                    glass = listGlass
                                 )
                             }
-                            TimelineBanners(
-                                top = padding.calculateTopPadding(),
-                                bridge = header?.bridge,
-                                onOpenRoom = onOpenRoom,
-                                summary = summary,
-                                canSummarize = settings?.aiSummaries == true,
-                                viewModel = viewModel,
-                                unread = unread,
-                                glass = listGlass
-                            )
                         }
                     }
                 }
             }
         }
-    }
-    TopNoticeHost(notice, onDismiss = viewModel::dismissNotice)
+        TopNoticeHost(notice, onDismiss = viewModel::dismissNotice)
 
-    CompositionLocalProvider(LocalRoomTint provides tint) {
         MessageMenu(selected, onDismiss = { selected = null }, viewModel)
-    }
-    ProfileMenu(profileOf, onDismiss = { profileOf = null }, onOpenRoom, viewModel)
-    val reactors by reactorsModel.reactors.collectAsStateWithLifecycle()
-    reactors?.let { ReactorsSheet(it, onDismiss = reactorsModel::dismiss) }
-    editingImage?.let { id -> AttachmentEditor(id, composerState, viewModel) { editingImage = null } }
-    RoomSearchOverlay(
-        visible = searching,
-        roomIds = thread?.chats?.map { it.id }?.toSet() ?: setOf(viewModel.roomId),
-        search = roomSearch,
-        onPick = viewModel::jumpTo,
-        onClose = { searching = false }
-    )
-    if (scheduling) {
-        ScheduleSheet(
-            exact = viewModel.canScheduleExactly(),
-            preview = composerState.draft.takeIf { it.isNotBlank() },
-            onDismiss = { scheduling = false },
-            onPick = { at ->
-                scheduling = false
-                viewModel.scheduleDraft(at)
-            }
+        ProfileMenu(profileOf, onDismiss = { profileOf = null }, onOpenRoom, viewModel)
+        val reactors by reactorsModel.reactors.collectAsStateWithLifecycle()
+        reactors?.let { ReactorsSheet(it, onDismiss = reactorsModel::dismiss) }
+        editingImage?.let { id -> AttachmentEditor(id, composerState, viewModel) { editingImage = null } }
+        RoomSearchOverlay(
+            visible = searching,
+            roomIds = thread?.chats?.map { it.id }?.toSet() ?: setOf(viewModel.roomId),
+            search = roomSearch,
+            onPick = viewModel::jumpTo,
+            onClose = { searching = false }
         )
-    }
-    if (stickering) {
-        KitchenSheet(
-            onDismiss = { stickering = false },
-            onPick = { mix ->
-                stickering = false
-                kitchen.send(mix) { viewModel.notify(R.string.composer_send_failed) }
-            },
-            onStarFailed = { viewModel.notify(R.string.kitchen_star_failed) },
-            kitchen = kitchen
-        )
+        if (scheduling) {
+            ScheduleSheet(
+                exact = viewModel.canScheduleExactly(),
+                preview = composerState.draft.takeIf { it.isNotBlank() },
+                onDismiss = { scheduling = false },
+                onPick = { at ->
+                    scheduling = false
+                    viewModel.scheduleDraft(at)
+                }
+            )
+        }
+        if (stickering) {
+            KitchenSheet(
+                onDismiss = { stickering = false },
+                onPick = { mix ->
+                    stickering = false
+                    kitchen.send(mix) { viewModel.notify(R.string.composer_send_failed) }
+                },
+                onStarFailed = { viewModel.notify(R.string.kitchen_star_failed) },
+                kitchen = kitchen
+            )
+        }
     }
 }
 

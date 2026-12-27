@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,8 +38,9 @@ import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.components.rememberBlurhash
 import org.phalanx.android.ui.components.rememberFadeIn
-import org.phalanx.android.ui.theme.AvatarShape
+import org.phalanx.android.ui.theme.CircleShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 import org.phalanx.android.ui.theme.tabular
 
 internal val MediaWidth = 260.dp
@@ -81,7 +80,7 @@ internal fun ImageContent(
     val frame = modifier
         .width(MediaWidth)
         .aspectRatio(ratioOf(body.width, body.height))
-        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        .background(MaterialTheme.colorScheme.control)
     // The sender's blur of it holds the place until it loads, and while it waits to be asked for.
     val blur = rememberBlurhash(body.blurhash, body.width, body.height)
     if (!load) {
@@ -116,7 +115,7 @@ internal fun VideoContent(
         modifier = modifier
             .width(MediaWidth)
             .aspectRatio(ratioOf(body.width, body.height))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(MaterialTheme.colorScheme.control)
             .combinedClickable(onClick = onOpen, onLongClick = onLongPress),
         contentAlignment = Alignment.Center
     ) {
@@ -147,7 +146,7 @@ internal fun VideoContent(
             if (load) GifVideo(body, actions)
             return@Box
         }
-        Surface(shape = MaterialShapes.Circle.toShape(), color = MaterialTheme.colorScheme.primaryContainer) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
             Icon(
                 Symbols.PlayArrow,
                 contentDescription = stringResource(R.string.timeline_play),
@@ -184,7 +183,7 @@ internal fun FileContent(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(shape = AvatarShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
             Icon(
                 Symbols.InsertDriveFile,
                 contentDescription = null,

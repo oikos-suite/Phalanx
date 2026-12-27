@@ -37,7 +37,7 @@ internal fun VoiceSpeedChip(speed: VoiceSpeed, onNext: () -> Unit, modifier: Mod
         modifier = modifier.semantics { contentDescription = description }
     ) {
         Box(Modifier.defaultMinSize(minWidth = 40.dp).padding(horizontal = 8.dp, vertical = 4.dp), Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         }
     }
 }

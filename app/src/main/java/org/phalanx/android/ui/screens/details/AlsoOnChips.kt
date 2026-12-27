@@ -19,6 +19,7 @@ import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.ChipShape
+import org.phalanx.android.ui.theme.card
 
 /**
  * The same person's or group's chats on other networks, each a chip that opens it.
@@ -52,7 +53,7 @@ private fun NetworkChip(
     Surface(
         onClick = onClick,
         shape = ChipShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.card,
         modifier = Modifier.heightIn(min = 36.dp)
     ) {
         Row(

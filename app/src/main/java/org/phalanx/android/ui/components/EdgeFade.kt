@@ -1,6 +1,6 @@
 package org.phalanx.android.ui.components
 
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -11,11 +11,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
 /**
- * Fades a horizontal list out at an edge it can still scroll past, so a row that runs off the
+ * Fades a horizontal row out at an edge it can still scroll past, so a row that runs off the
  * screen reads as "more this way" instead of a word cut in half. Only what comes after this
  * modifier fades: a track or a pill drawn before it stays whole.
  */
-internal fun Modifier.edgeFade(state: LazyListState): Modifier =
+internal fun Modifier.edgeFade(state: ScrollableState): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()

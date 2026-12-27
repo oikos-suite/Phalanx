@@ -51,7 +51,7 @@ import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.rememberCopyState
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
-import org.phalanx.android.ui.theme.faceShape
+import org.phalanx.android.ui.theme.page
 
 /**
  * The account's face, kept light: the photo, the name, edited where it stands, and the Matrix ID as
@@ -84,11 +84,9 @@ internal fun ProfileHeader(
                     onClick = onPickPhoto
                 )
         ) {
-            // A person's face is a cookie here as everywhere else in the app.
             InitialAvatar(
                 name = profile.label,
                 size = 96.dp,
-                shape = faceShape(isDirect = true),
                 image = avatar,
                 textStyle = MaterialTheme.typography.headlineLarge
             )
@@ -97,7 +95,7 @@ internal fun ProfileHeader(
                 shape = CircleShape,
                 color = colors.primary,
                 contentColor = colors.onPrimary,
-                border = BorderStroke(2.dp, colors.surface),
+                border = BorderStroke(2.dp, colors.page),
                 modifier = Modifier.align(Alignment.BottomEnd).size(32.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {

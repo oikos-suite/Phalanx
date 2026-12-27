@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
+import org.phalanx.android.ui.theme.sheet
 
 /**
  * A [ModalBottomSheet] that lets go of the screen as soon as it starts to hide. The sheet is its
@@ -41,7 +42,7 @@ internal fun ModalSheet(
         modifier = modifier,
         sheetState = sheetState,
         shape = SheetShape,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = MaterialTheme.colorScheme.sheet
     ) {
         ReleaseTouchesWhileHiding(sheetState)
         content()

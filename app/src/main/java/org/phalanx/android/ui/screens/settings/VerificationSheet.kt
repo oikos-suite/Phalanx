@@ -26,6 +26,7 @@ import org.phalanx.android.ui.components.AskSheet
 import org.phalanx.android.ui.components.SheetAnswer
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 
 /** Compare the emoji on both devices; matching ones verify this session. Each step ends on a button, never a swipe. */
 @Composable
@@ -87,7 +88,7 @@ private fun Step(
 private fun EmojiGrid(emoji: List<Pair<String, String>>) {
     Surface(
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = MaterialTheme.colorScheme.control,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

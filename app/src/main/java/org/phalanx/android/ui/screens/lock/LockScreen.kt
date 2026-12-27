@@ -11,27 +11,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
-import org.phalanx.android.ui.components.screenGlow
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.page
 
 /**
  * Covers the app until the user unlocks it. The system prompt opens by itself once; backing out of
@@ -64,8 +61,8 @@ internal fun LockLayout(
     onEdited: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxSize().screenGlow(MaterialTheme.colorScheme.primary),
-        color = Color.Transparent,
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.page,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
@@ -80,7 +77,6 @@ internal fun LockLayout(
             Text(
                 stringResource(R.string.lock_title),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 8.dp)
             )
             Text(
@@ -97,11 +93,11 @@ internal fun LockLayout(
     }
 }
 
-/** The lock on a cookie, still: nothing moves while the screen waits for the code. */
+/** The lock, still: nothing moves while the screen waits for the code. */
 @Composable
 private fun LockMark() {
     Surface(
-        shape = MaterialShapes.Cookie9Sided.toShape(),
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {

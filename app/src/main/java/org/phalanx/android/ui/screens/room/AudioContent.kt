@@ -49,6 +49,7 @@ import org.phalanx.android.data.model.MediaRef
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.data.model.VoiceSpeed
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.page
 import org.phalanx.android.ui.theme.tabular
 
 private const val PROGRESS_TICK_MILLIS = 100L
@@ -139,7 +140,7 @@ private fun AudioPlayerRow(
 ) {
     // The bubble's ink fills the play disc, and the bubble's colour cuts the icon out of it.
     val ink = LocalContentColor.current
-    val ground = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
+    val ground = LocalBubbleColor.current.takeOrElse { MaterialTheme.colorScheme.page }
     Row(
         modifier = modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -167,7 +168,7 @@ private fun AudioPlayerRow(
             Text(
                 text = body.durationMillis?.let(::formatDuration) ?: stringResource(kindLabel(body)),
                 style = MaterialTheme.typography.labelMedium.tabular(),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
         }
     }

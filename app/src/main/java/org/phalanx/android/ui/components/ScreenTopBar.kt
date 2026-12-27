@@ -1,12 +1,7 @@
 package org.phalanx.android.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -20,19 +15,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
+import org.phalanx.android.ui.theme.page
 
 /**
- * The bar over every screen reached from the drawer or the settings: back, the title large and
- * heavy, and the screen's own actions. The title folds into the bar as the content scrolls (give it
- * an exit-until-collapsed behaviour), and the bar stays clear until then. Once the content runs
- * under it, it turns to frosted glass over the page ([LocalPageGlass], from a [GlassScaffold]) with
- * a light hairline; with glass off it takes surface-container and an outline-variant hairline.
+ * The bar over every screen reached from the home screen or the settings: back, the title large,
+ * and the screen's own actions. The title folds into the bar as the content scrolls (give it an
+ * exit-until-collapsed behaviour); once the content runs under the bar, [barGround] covers it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,63 +31,35 @@ internal fun ScreenTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val glass = LocalPageGlass.current
     val under by remember(scrollBehavior) { derivedStateOf { scrollBehavior.state.overlappedFraction > 0f } }
-    Column(Modifier.barGround(glass, under)) {
-        LargeFlexibleTopAppBar(
-            title = {
-                Text(title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            },
-            navigationIcon = { BackButton(onBack) },
-            actions = actions,
-            scrollBehavior = scrollBehavior,
-            // The column behind draws the ground, glass or solid.
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            )
-        )
-        BarEdge(glass != null, under)
-    }
+    LargeFlexibleTopAppBar(
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        navigationIcon = { BackButton(onBack) },
+        actions = actions,
+        scrollBehavior = scrollBehavior,
+        // The modifier draws the ground, glass or solid.
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent
+        ),
+        modifier = Modifier.barGround(under)
+    )
 }
 
 /**
- * The ground of a top bar once content runs [under] it: frosted glass over [glass] tinted with
- * surface-container-high, or surface-container when glass is off. Clear at rest, fading on the
- * motion scheme's effects spec; the glass's alpha is read while drawing, so the fade recomposes
- * nothing.
+ * The ground of a top bar once content runs [under] it: the page's own colour, frosted over the
+ * [LocalPageGlass] when glass is on, so the bar never reads as one more band on the screen. Clear at
+ * rest, fading on the motion scheme's effects spec; its alpha is read while drawing, so the fade
+ * recomposes nothing.
  */
 @Composable
-internal fun Modifier.barGround(glass: HazeState?, under: Boolean): Modifier {
-    val colors = MaterialTheme.colorScheme
+internal fun Modifier.barGround(under: Boolean): Modifier {
+    val page = MaterialTheme.colorScheme.page
+    val glass = LocalPageGlass.current
     val shown by animateFloatAsState(if (under) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec())
     return if (glass != null) {
-        glass(glass, colors.surfaceContainerHigh) { shown }
+        glass(glass, page) { shown }
     } else {
-        val solid = colors.surfaceContainer
-        drawBehind { drawRect(solid.copy(alpha = solid.alpha * shown)) }
+        drawBehind { drawRect(page.copy(alpha = shown)) }
     }
 }
-
-/** The bar's bottom edge while content is [under] it: glass's light hairline, or the solid one. */
-@Composable
-internal fun BarEdge(glassOn: Boolean, under: Boolean) {
-    if (glassOn) {
-        val alpha by animateFloatAsState(if (under) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
-        Box(Modifier.fillMaxWidth().height(1.dp).graphicsLayer { this.alpha = alpha }.background(glassEdgeColor()))
-    } else {
-        ScrollHairline(under)
-    }
-}
-
-/**
- * What a [ScreenTopBar] screen's Scaffold sits on: the plain surface, and the bar's scroll
- * connection. Only the main screens (home, a conversation) carry a glow; the pages under them
- * stay plain. The Scaffold's container must be [ScreenContainer].
- */
-@OptIn(ExperimentalMaterial3Api::class)
-internal fun Modifier.screenGround(scrollBehavior: TopAppBarScrollBehavior): Modifier =
-    nestedScroll(scrollBehavior.nestedScrollConnection)
-
-/** The container of a Scaffold over [screenGround]: clear, so the ground shows. */
-internal val ScreenContainer = Color.Transparent

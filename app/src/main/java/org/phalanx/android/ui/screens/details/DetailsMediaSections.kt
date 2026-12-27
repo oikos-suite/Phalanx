@@ -33,6 +33,7 @@ import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.raised
 
 private const val COLUMNS = 3
 
@@ -130,7 +131,7 @@ private fun GridPlaceholder() {
         repeat(COLUMNS) {
             Surface(
                 shape = MediumShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.raised,
                 modifier = Modifier.weight(1f).aspectRatio(1f)
             ) {}
         }

@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,14 +39,14 @@ import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
 import org.phalanx.android.ui.components.PressTonalButton
-import org.phalanx.android.ui.components.ScreenContainer
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SectionLabel
 import org.phalanx.android.ui.components.riseIn
-import org.phalanx.android.ui.components.screenGround
 import org.phalanx.android.ui.components.stagger
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.raised
 
 /**
  * Every room with something unread, caught up on in turn: first what is waiting on the user across
@@ -102,9 +103,7 @@ internal fun CatchUpLayout(
     val failedLabel = stringResource(R.string.remind_failed)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     GlassScaffold(
-        // The summaries are the assistant's work: the glow takes the tertiary accent it wears elsewhere.
-        modifier = Modifier.screenGround(scrollBehavior),
-        containerColor = ScreenContainer,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.catch_up_title),
@@ -224,7 +223,7 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun NothingWaiting() {
-    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.card) {
         Text(
             stringResource(R.string.catch_up_nothing_waiting),
             style = MaterialTheme.typography.bodyMedium,
@@ -239,7 +238,7 @@ private fun NothingWaiting() {
 private fun WhereItRuns(inCloud: Boolean) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.raised,
         modifier = Modifier.padding(end = 12.dp)
     ) {
         Row(

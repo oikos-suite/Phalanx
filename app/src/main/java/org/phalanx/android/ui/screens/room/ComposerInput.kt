@@ -2,6 +2,7 @@ package org.phalanx.android.ui.screens.room
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -17,12 +18,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledIconButton
@@ -52,19 +51,24 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.LocalPageGlass
 import org.phalanx.android.ui.components.LocalUiSounds
 import org.phalanx.android.ui.components.UiSound
-import org.phalanx.android.ui.components.glassControlColor
 import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.withHaptic
+import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.card
+import org.phalanx.android.ui.theme.control
+import org.phalanx.android.ui.theme.page
+import org.phalanx.android.ui.theme.raised
 
 private const val MAX_LINES = 6
-private val ButtonSize = 52.dp
-private val SendShape = RoundedCornerShape(18.dp)
 
-/** Attach, the text, then send, which is a microphone while there is nothing to send. */
+// As tall as a one-line field, Material 3's minimum, so the two line up.
+private val ButtonSize = 56.dp
+private val FieldOverlap = 8.dp
+
+/** One pill holding the "+" and the text, then send, which is a microphone while there is nothing to send. */
 @Composable
 internal fun InputRow(
     state: ComposerState,
@@ -78,46 +82,48 @@ internal fun InputRow(
     LaunchedEffect(state.mode) {
         if (state.mode != ComposerMode.New) focus.requestFocus()
     }
+    val colors = MaterialTheme.colorScheme
+    // On the tray's card the pill would vanish: there it sinks into it instead.
+    val field by animateColorAsState(
+        if (attaching) colors.control else colors.raised,
+        MaterialTheme.motionScheme.defaultEffectsSpec()
+    )
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom
     ) {
-        // Centred on the field's single-line height, and stays at the bottom as the field grows.
-        Box(Modifier.height(TextFieldHeight), contentAlignment = Alignment.Center) {
-            AttachButton(attaching, enabled = state.mode !is ComposerMode.Edit, onClick = actions.onAttach)
+        Surface(shape = CardShape, color = field, modifier = Modifier.weight(1f)) {
+            // The text starts closer to the "+" than the field's own inset would leave it.
+            Row(horizontalArrangement = Arrangement.spacedBy(-FieldOverlap), verticalAlignment = Alignment.Bottom) {
+                AttachButton(
+                    attaching,
+                    enabled = state.mode !is ComposerMode.Edit,
+                    onClick = actions.onAttach,
+                    modifier = Modifier.padding(4.dp)
+                )
+                TextField(
+                    value = state.input,
+                    onValueChange = actions.onDraftChange,
+                    modifier = Modifier.weight(1f).focusRequester(focus).composerAnchor(LocalComposerAnchor.current),
+                    placeholder = { Text(stringResource(R.string.composer_hint), maxLines = 1) },
+                    maxLines = MAX_LINES,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = if (enterToSend) ImeAction.Send else ImeAction.Default
+                    ),
+                    keyboardActions = KeyboardActions(onSend = { if (state.canSend) actions.onSend() }),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent
+                    )
+                )
+            }
         }
-        // On the composer's glass, a control's see-through ground; on the chat, a solid pill.
-        val field = if (LocalPageGlass.current != null) {
-            glassControlColor()
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        }
-        TextField(
-            value = state.input,
-            onValueChange = actions.onDraftChange,
-            modifier = Modifier.weight(1f).focusRequester(focus).composerAnchor(LocalComposerAnchor.current),
-            placeholder = { Text(stringResource(R.string.composer_hint)) },
-            shape = RoundedCornerShape(26.dp),
-            maxLines = MAX_LINES,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = if (enterToSend) ImeAction.Send else ImeAction.Default
-            ),
-            keyboardActions = KeyboardActions(onSend = { if (state.canSend) actions.onSend() }),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                focusedContainerColor = field,
-                unfocusedContainerColor = field
-            )
-        )
-        Box(Modifier.height(TextFieldHeight), contentAlignment = Alignment.Center) {
-            SendOrRecord(state, actions, parts)
-        }
+        SendOrRecord(state, actions, parts)
     }
 }
 
@@ -177,13 +183,13 @@ private fun SendButton(
     val tint = LocalRoomTint.current.takeOrElse { colors.primary }
     Box {
         Surface(
-            shape = SendShape,
+            shape = CircleShape,
             color = if (enabled) tint else colors.onSurface.copy(alpha = DISABLED_ALPHA),
             contentColor = if (enabled) inkOn(tint) else colors.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
             modifier = Modifier
                 .size(ButtonSize)
                 .pressShrink(interaction)
-                .clip(SendShape)
+                .clip(CircleShape)
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = LocalIndication.current,
@@ -223,9 +229,9 @@ private fun SendButton(
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                border = BorderStroke(2.dp, MaterialTheme.colorScheme.surfaceContainer)
+                color = colors.primaryContainer,
+                contentColor = colors.onPrimaryContainer,
+                border = BorderStroke(2.dp, colors.page)
             ) {
                 Box(
                     Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).padding(horizontal = 4.dp),
@@ -240,6 +246,3 @@ private fun SendButton(
 
 private const val DISABLED_ALPHA = 0.12f
 private const val DISABLED_CONTENT_ALPHA = 0.38f
-
-// TextField's minimum height in Material 3, so the side buttons line up with a one-line field.
-private val TextFieldHeight = 56.dp

@@ -1,13 +1,11 @@
 package org.phalanx.android.ui.screens.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.phalanx.android.R
 import org.phalanx.android.data.model.StoragePart
+import org.phalanx.android.ui.theme.Hue
 import org.phalanx.android.ui.theme.Symbols
 
 @StringRes
@@ -46,19 +44,15 @@ internal val StoragePart.icon: ImageVector
         StoragePart.Other -> Symbols.Database
     }
 
-/**
- * Each part takes the pastel of the settings page it belongs to, so the bar reads like the
- * settings list; the parts with no page of their own take quiet colours from the theme.
- */
-@Composable
-@ReadOnlyComposable
-internal fun StoragePart.tone(): Color = when (this) {
-    StoragePart.Messages -> toneOf(SettingsCategory.Conversations)
-    StoragePart.Media -> ToneAccounts
-    StoragePart.Keys -> toneOf(SettingsCategory.Security)
-    StoragePart.Search -> toneOf(SettingsCategory.Appearance)
-    StoragePart.Ai -> toneOf(SettingsCategory.Ai)
-    StoragePart.Temporary -> toneOf(SettingsCategory.Notifications)
-    StoragePart.App -> ToneApp
-    StoragePart.Other -> MaterialTheme.colorScheme.outline
-}
+/** The part's own hue, the same in the bar and on its row under it; its page's where it has one. */
+internal val StoragePart.hue: Hue
+    get() = when (this) {
+        StoragePart.Messages -> hueOf(SettingsCategory.Conversations)
+        StoragePart.Media -> Hue.Rose
+        StoragePart.Keys -> hueOf(SettingsCategory.Security)
+        StoragePart.Search -> hueOf(SettingsCategory.Appearance)
+        StoragePart.Ai -> hueOf(SettingsCategory.Ai)
+        StoragePart.Temporary -> hueOf(SettingsCategory.Notifications)
+        StoragePart.App -> Hue.Amber
+        StoragePart.Other -> Hue.Teal
+    }

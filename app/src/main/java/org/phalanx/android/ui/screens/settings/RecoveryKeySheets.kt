@@ -30,6 +30,7 @@ import org.phalanx.android.ui.components.AskSheet
 import org.phalanx.android.ui.components.SheetAnswer
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
+import org.phalanx.android.ui.theme.control
 
 /** The recovery key, shown once: only saying that it is saved closes the sheet. */
 @Composable
@@ -55,7 +56,7 @@ internal fun RecoveryKeySheet(key: String, onDismiss: () -> Unit) {
     ) {
         Surface(
             shape = CardShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = MaterialTheme.colorScheme.control,
             modifier = Modifier.fillMaxWidth()
         ) {
             SelectionContainer {

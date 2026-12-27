@@ -7,7 +7,7 @@ import org.phalanx.android.data.model.Bridge
 import org.phalanx.android.data.model.NotifyMode
 import org.phalanx.android.data.model.RoomSummary
 
-/** Where rooms come from: picked in the side panel, on top of the chip filters. */
+/** Where rooms come from: picked in the bar at the foot of the list, on top of its [RoomFilter]. */
 @Immutable
 sealed interface RoomSource {
     fun matches(room: RoomSummary): Boolean
@@ -27,9 +27,9 @@ sealed interface RoomSource {
 }
 
 /**
- * A tab above the list: how many rooms it holds, and how many unread messages wait in them. Muted
- * rooms are left out of [unread] and mentions-only rooms count their mentions alone, as a tab's
- * badge should only ever grow for what asks for attention.
+ * One entry of the [NetworkBar]: how many rooms it holds, and how many unread messages wait in
+ * them. Muted rooms are left out of [unread] and mentions-only rooms count their mentions alone, as
+ * its mark is only ever there for what asks for attention.
  */
 @Immutable
 data class SourceCount(val source: RoomSource, val count: Int, val unread: Long = 0)
