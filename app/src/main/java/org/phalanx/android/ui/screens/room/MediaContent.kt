@@ -38,7 +38,6 @@ import org.phalanx.android.data.model.MediaRequest
 import org.phalanx.android.data.model.MessageBody
 import org.phalanx.android.ui.components.rememberBlurhash
 import org.phalanx.android.ui.components.rememberFadeIn
-import org.phalanx.android.ui.theme.CircleShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.control
 import org.phalanx.android.ui.theme.tabular
