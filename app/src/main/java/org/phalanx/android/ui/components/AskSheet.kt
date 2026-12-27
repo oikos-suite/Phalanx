@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.phalanx.android.ui.theme.control
 
 /**
  * One shape for everything the app asks (oikos: a sheet, never a centred dialog): the subject's
@@ -73,11 +72,11 @@ internal fun AskSheet(
             fields()
             confirm?.let { ConfirmButton(it, danger) }
             other?.let {
-                PressTonalButton(
+                // Words alone: a second grey bar under a field and a disabled button would read as a third field.
+                PressTextButton(
                     onClick = it.onClick,
                     enabled = it.enabled,
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.control),
-                    modifier = Modifier.fillMaxWidth().height(AnswerHeight)
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) { Text(it.label) }
             }
         }

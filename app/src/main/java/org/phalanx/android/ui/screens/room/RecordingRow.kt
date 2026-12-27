@@ -51,6 +51,7 @@ private const val MILLIS_PER_SAMPLE = 100L
 private const val VISIBLE_BARS = 40
 private const val DOT_MILLIS = 500
 private const val DOT_DIM = 0.3f
+private const val DISC = 0.16f
 private val PillHeight = 56.dp
 
 /**
@@ -98,7 +99,6 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         Symbols.Delete,
                         R.string.composer_record_cancel,
                         ink,
-                        tint,
                         withHaptic(HapticFeedbackType.Reject, onCancel)
                     )
                     RecordingDot()
@@ -114,7 +114,7 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
                         modifier = Modifier.weight(1f).height(26.dp)
                     )
                     onDictate?.let {
-                        RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, tint, it)
+                        RoundAction(Symbols.SpeechToText, R.string.composer_record_dictate, ink, it)
                     }
                 }
                 val sounds = LocalUiSounds.current
@@ -132,18 +132,23 @@ internal fun RecordingRow(levels: List<Float>, onCancel: () -> Unit, onSend: () 
     }
 }
 
-/** A dark disc on the bar, its icon in the bar's colour. */
+/** A soft disc on the bar, a shade of its own [ink]: the send button at the end stays the main way out. */
 @Composable
 private fun RoundAction(
     icon: ImageVector,
     @StringRes label: Int,
     ink: Color,
-    tint: Color,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, shape = CircleShape, color = ink, contentColor = tint, modifier = Modifier.size(36.dp)) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = ink.copy(alpha = DISC),
+        contentColor = ink,
+        modifier = Modifier.size(40.dp)
+    ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(20.dp))
         }
     }
 }

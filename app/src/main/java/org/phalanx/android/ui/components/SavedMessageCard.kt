@@ -44,6 +44,7 @@ internal fun SavedMessageCard(
     place: String,
     text: String,
     modifier: Modifier = Modifier,
+    face: String = place,
     /** The chat it came from, for its photo and shape; null shows a person's initial. */
     chat: RoomSummary? = null,
     meta: String? = null,
@@ -60,6 +61,7 @@ internal fun SavedMessageCard(
         ) {
             CardHead(
                 name = place,
+                face = face,
                 avatar = chat?.avatar,
                 person = chat?.isDirect != false,
                 meta = due?.time ?: meta,

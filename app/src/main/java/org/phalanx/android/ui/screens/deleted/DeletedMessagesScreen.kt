@@ -96,6 +96,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
             }
             itemsIndexed(deleted, key = { _, message -> message.eventId }) { index, message ->
                 SavedMessageCard(
+                    face = message.senderName,
                     place = "${message.senderName} ${stringResource(R.string.dot_separator)} ${message.roomName}",
                     text = headlineOf(message),
                     meta = timesOf(message),

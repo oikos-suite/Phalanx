@@ -42,9 +42,6 @@ class HomeScreenshots {
     fun home() = compose.shoot("01_accueil") { Home(all) }
 
     @Test
-    fun homeLight() = compose.shoot("01_accueil_clair", dark = false) { Home(all) }
-
-    @Test
     fun homeWhatsApp() = compose.shoot("01_accueil_whatsapp") {
         val source = RoomSource.Network(Bridge.WhatsApp)
         Home(all.copy(rooms = SampleRooms.rooms.filter { it.bridge == source.bridge }, source = source))
@@ -53,11 +50,6 @@ class HomeScreenshots {
     /** Several chats unread: the catch-up offers to sum them up. */
     @Test
     fun homeCatchUp() = compose.shoot("03_accueil_rattrapage") { Home(all, catchUp = catchUpOf(all.rooms)) }
-
-    @Test
-    fun homeCatchUpLight() = compose.shoot("03_accueil_rattrapage_clair", dark = false) {
-        Home(all, catchUp = catchUpOf(all.rooms))
-    }
 
     @Test
     fun homeCatchUpWhatsApp() = compose.shoot("03_whatsapp_rattrapage") {

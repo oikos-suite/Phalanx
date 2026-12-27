@@ -803,7 +803,7 @@
         <item quantity="other">Les %d discussions lues</item>
     </plurals>
     <string name="account_how_others_see">Vu par les autres</string>
-    <string name="account_how_others_see_summary">Votre nom et votre photo dans une discussion</string>
+    <string name="account_how_others_see_summary">Votre nom et photo en discussion</string>
     <string name="account_section_profile">Profil</string>
     <string name="account_preview_show">Afficher l’aperçu</string>
     <string name="account_preview_hide">Masquer l’aperçu</string>

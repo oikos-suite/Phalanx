@@ -49,9 +49,6 @@ class MenuScreenshots {
     @Test
     fun account() = compose.shootWindows("04_menu_compte") { Account() }
 
-    @Test
-    fun accountLight() = compose.shootWindows("04_menu_compte_clair", dark = false) { Account() }
-
     @Composable
     private fun Account() {
         val context = LocalContext.current

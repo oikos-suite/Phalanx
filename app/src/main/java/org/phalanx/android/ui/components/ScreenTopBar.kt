@@ -41,8 +41,9 @@ internal fun ScreenTopBar(
                 style = with(MaterialTheme.typography) { if (expanded) headlineLarge else titleLarge },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                // Large, it starts on the 24 dp line, with the bar's own inset, like the home screen's.
-                modifier = if (expanded) Modifier.padding(start = 8.dp) else Modifier
+                // Large, it starts on the 24 dp line, with the bar's own inset, like the home screen's,
+                // and keeps clear of what comes under it.
+                modifier = if (expanded) Modifier.padding(start = 8.dp, bottom = 12.dp) else Modifier
             )
         },
         collapsedHeight = TopAppBarDefaults.LargeAppBarCollapsedHeight,

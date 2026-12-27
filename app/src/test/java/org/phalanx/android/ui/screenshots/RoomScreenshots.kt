@@ -51,9 +51,6 @@ class RoomScreenshots {
     @Test
     fun conversation() = compose.shoot("05_conversation") { Conversation() }
 
-    @Test
-    fun conversationLight() = compose.shoot("05_conversation_clair", dark = false) { Conversation() }
-
     /** A draft in the field, so the send button shows in place of the microphone. */
     @Test
     fun conversationTyping() = compose.shoot("06_conversation_saisie") {

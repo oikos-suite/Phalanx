@@ -49,11 +49,6 @@ class SettingsScreenshots {
         SettingsLayout(profile, null, onBack = {}, onOpenAccount = {}, onOpenBridges = {}, onOpenCategory = {})
     }
 
-    @Test
-    fun settingsLight() = compose.shoot("20_parametres_clair", dark = false) {
-        SettingsLayout(profile, null, onBack = {}, onOpenAccount = {}, onOpenBridges = {}, onOpenCategory = {})
-    }
-
     /** The storage total: the large number counts up in the display style. */
     @Test
     fun storage() = compose.shoot("23_stockage") {

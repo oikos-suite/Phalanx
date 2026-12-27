@@ -27,6 +27,8 @@ import org.phalanx.android.ui.theme.faceShape
 internal fun CardHead(
     name: String,
     modifier: Modifier = Modifier,
+    /** Whose initials stand in for a missing [avatar], when not the [name]'s. */
+    face: String = name,
     avatar: MediaRef? = null,
     /** A person rather than a group: their face is round. */
     person: Boolean = true,
@@ -42,7 +44,7 @@ internal fun CardHead(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxWidth()
     ) {
-        MatrixAvatar(name = name, media = avatar, size = 40.dp, shape = faceShape(person))
+        MatrixAvatar(name = face, media = avatar, size = 40.dp, shape = faceShape(person))
         Column(Modifier.weight(1f)) {
             Text(
                 name,

@@ -41,9 +41,6 @@ class BadgeScreenshots {
     @Test
     fun badges() = compose.shoot("24_badges_reseaux") { Sheet() }
 
-    @Test
-    fun badgesLight() = compose.shoot("24_badges_reseaux_clair", dark = false) { Sheet() }
-
     @Composable
     private fun Sheet() {
         val cells = Bridge.entries.map { listOf(it) } + listOf(listOf(Bridge.WhatsApp, Bridge.Signal, Bridge.Telegram))
