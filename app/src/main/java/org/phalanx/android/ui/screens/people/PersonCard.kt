@@ -68,7 +68,7 @@ internal fun PersonCard(
                     size = 52.dp
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(person.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(person.name, style = MaterialTheme.typography.titleMedium)
                     latest.lastActivityMillis?.let { millis ->
                         Text(
                             text = stringResource(

@@ -93,39 +93,43 @@ class MenuScreenshots {
     /** A long press on someone else's message. */
     @Test
     fun messageMenu() = compose.shootWindows("11_menu_message") {
-        Conversation()
-        MessageMenu(SampleChat.entries.filterIsInstance<TimelineEntry.Message>().first { it.id == "m5" })
+        Conversation {
+            MessageMenu(SampleChat.entries.filterIsInstance<TimelineEntry.Message>().first { it.id == "m5" })
+        }
     }
 
     /** A long press on the user's own message. */
     @Test
     fun ownMessageMenu() = compose.shootWindows("11_menu_message_envoye") {
-        Conversation()
-        MessageMenu(SampleChat.entries.filterIsInstance<TimelineEntry.Message>().first { it.id == "m7" })
+        Conversation {
+            MessageMenu(SampleChat.entries.filterIsInstance<TimelineEntry.Message>().first { it.id == "m7" })
+        }
     }
 
     @Test
     fun schedule() = compose.shootWindows("12_menu_programmer") {
-        Conversation()
-        ScheduleSheet(exact = true, onDismiss = {}, onPick = {}, preview = SampleChat.DRAFT)
+        Conversation {
+            ScheduleSheet(exact = true, onDismiss = {}, onPick = {}, preview = SampleChat.DRAFT)
+        }
     }
 
     @Test
     fun profile() = compose.shootWindows("13_menu_profil") {
-        Conversation()
-        ModalSheet(onDismissRequest = {}) {
-            QuickProfile(
-                member = Member("@tom:exemple.org", "Tom Rivière", null),
-                trust = UserTrust.Verified,
-                alsoOn = listOf(SampleRooms.rooms[4]),
-                muted = false,
-                onViewAvatar = {},
-                onOpenChat = {},
-                onMessage = {},
-                onMention = {},
-                onToggleMute = {},
-                onBlock = {}
-            )
+        Conversation {
+            ModalSheet(onDismissRequest = {}) {
+                QuickProfile(
+                    member = Member("@tom:exemple.org", "Tom Rivière", null),
+                    trust = UserTrust.Verified,
+                    alsoOn = listOf(SampleRooms.rooms[4]),
+                    muted = false,
+                    onViewAvatar = {},
+                    onOpenChat = {},
+                    onMessage = {},
+                    onMention = {},
+                    onToggleMute = {},
+                    onBlock = {}
+                )
+            }
         }
     }
 }

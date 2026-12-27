@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.data.model.Reminder
 import org.phalanx.android.data.model.RoomSummary
-import org.phalanx.android.ui.components.CardTag
+import org.phalanx.android.ui.components.Due
 import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
 import org.phalanx.android.ui.components.NoticeHostState
@@ -111,17 +111,13 @@ internal fun RemindersLayout(
                     val order = index++
                     item(key = reminder.id) {
                         SavedMessageCard(
-                            face = reminder.roomName,
                             place = reminder.roomName,
                             text = reminder.preview,
                             chat = chats[reminder.roomId],
-                            tag = {
-                                CardTag(
-                                    Symbols.Schedule,
-                                    timeOf(reminder),
-                                    ringing = reminder.remindAtMillis - System.currentTimeMillis() < SOON_MILLIS
-                                )
-                            },
+                            due = Due(
+                                timeOf(reminder),
+                                soon = reminder.remindAtMillis - System.currentTimeMillis() < SOON_MILLIS
+                            ),
                             action = {
                                 IconButton(onClick = { cancel(reminder) }) {
                                     Icon(

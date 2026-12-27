@@ -90,7 +90,9 @@ internal fun Conversation(
     /** Unread messages the pill at the top offers to jump back to. */
     unread: Int? = null,
     room: RoomSummary = SampleChat.room,
-    theme: ChatTheme? = null
+    theme: ChatTheme? = null,
+    /** A menu or a sheet over the chat, in the chat's own colours as RoomScreen opens them. */
+    over: @Composable () -> Unit = {}
 ) {
     val state = RoomUiState.Ready(room.name, isDirect = false, entries = entries, canLoadOlder = false)
     ChatColours(Hue.of(room.name).seed, theme) {
@@ -127,6 +129,7 @@ internal fun Conversation(
                 }
             }
         }
+        over()
     }
 }
 

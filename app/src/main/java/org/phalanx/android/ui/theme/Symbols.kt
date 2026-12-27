@@ -211,4 +211,6 @@ internal object Symbols {
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_settings)
     val FilterList: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.sym_filter_list)
+    val Backspace: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.sym_backspace)
 }

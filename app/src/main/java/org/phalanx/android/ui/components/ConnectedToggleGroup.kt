@@ -24,7 +24,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.ui.theme.raised
@@ -83,7 +82,6 @@ internal fun <T> ConnectedToggleGroup(
                 Text(
                     label(option),
                     style = style,
-                    fontWeight = FontWeight.SemiBold,
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

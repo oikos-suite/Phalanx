@@ -39,6 +39,7 @@ import org.phalanx.android.ui.components.rememberFullSheetState
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.TileShape
+import org.phalanx.android.ui.theme.raised
 import org.phalanx.android.ui.theme.tabular
 
 /**
@@ -99,6 +100,7 @@ internal fun AccountMenu(
                 headline = stringResource(R.string.ghost_mode),
                 supporting = stringResource(R.string.ghost_mode_summary),
                 shape = segmentedShape(0, 2),
+                container = MaterialTheme.colorScheme.raised,
                 interaction = Modifier.hapticToggleable(ghostOn, Role.Switch, onValueChange = onGhost),
                 leading = { Icon(Symbols.Incognito, contentDescription = null) },
                 trailing = { CheckSwitch(ghostOn) }
@@ -168,6 +170,7 @@ private fun PlaceRow(place: Place, shape: Shape) {
     SegmentedRow(
         headline = stringResource(place.label),
         shape = shape,
+        container = MaterialTheme.colorScheme.raised,
         interaction = Modifier.clickable(role = Role.Button, onClick = place.open),
         leading = { Icon(place.icon, contentDescription = null) },
         trailing = if (place.count > 0) {

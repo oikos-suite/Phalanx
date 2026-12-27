@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -47,7 +46,7 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressQuietButton
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.page
@@ -116,8 +115,7 @@ internal fun LoginLayout(state: LoginUiState, actions: LoginActions) {
 private fun ServerStep(state: LoginUiState, actions: LoginActions) {
     Text(
         stringResource(R.string.login_server_label),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary
     )
     LoginField(
@@ -174,7 +172,7 @@ private fun BrowserSignIn(state: LoginUiState, actions: LoginActions) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        PressOutlinedButton(
+        PressQuietButton(
             onClick = actions.cancelBrowser,
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth().height(56.dp)

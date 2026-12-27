@@ -93,22 +93,22 @@ class ComposerScreenshots {
     private fun shootEmoji(name: String) {
         val groups = runBlocking { EmojiCatalog(RuntimeEnvironment.getApplication()).groups() }
         compose.shootFocused(name) {
-            Conversation()
-            EmojiPickerSheet(groups, onPick = {}, onDismiss = {})
+            Conversation { EmojiPickerSheet(groups, onPick = {}, onDismiss = {}) }
         }
     }
 
     @Test
     fun translation() = compose.shootWindows("52_traduction") {
-        Conversation()
-        AssistSheet(
-            AssistState.Shown(
-                AssistKind.Translate,
-                "Le Vieux Lyon le matin, puis Fourvière. On peut prendre le funiculaire si personne ne veut marcher.",
-                done = true,
-                partial = false
-            )
-        ) {}
+        Conversation {
+            AssistSheet(
+                AssistState.Shown(
+                    AssistKind.Translate,
+                    "Le Vieux Lyon le matin, puis Fourvière. On peut prendre le funiculaire.",
+                    done = true,
+                    partial = false
+                )
+            ) {}
+        }
     }
 }
 private const val SPLIT_AT = 700

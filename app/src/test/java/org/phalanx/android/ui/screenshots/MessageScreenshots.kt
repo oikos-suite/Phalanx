@@ -133,9 +133,10 @@ class MessageScreenshots {
 
     /** The conversation, with [content] laid where its screen puts it. */
     @Composable
-    private fun Over(at: Alignment, content: @Composable () -> Unit) = Box(Modifier.fillMaxSize()) {
-        Conversation()
-        Column(Modifier.align(at), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+    private fun Over(at: Alignment, content: @Composable () -> Unit) = Conversation {
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.align(at), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
     }
 
     private val voice = MessageBody.Audio(

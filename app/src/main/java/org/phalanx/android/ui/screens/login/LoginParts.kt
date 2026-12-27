@@ -22,8 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.theme.MediumShape
@@ -72,7 +71,7 @@ internal fun LoginField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         interactionSource = interaction,
-        colors = loginFieldColors(),
+        colors = fieldColors(MaterialTheme.colorScheme.card),
         modifier = Modifier.loginFieldFrame(isError, interaction)
     )
 }
@@ -99,22 +98,8 @@ internal fun LoginSecretField(
         keyboardOptions = keyboardOptions,
         onKeyboardAction = { onKeyboardAction() },
         interactionSource = interaction,
-        colors = loginFieldColors(),
+        colors = fieldColors(MaterialTheme.colorScheme.card),
         modifier = Modifier.loginFieldFrame(isError, interaction)
-    )
-}
-
-/** The fields' container in every state, with no underline. */
-@Composable
-private fun loginFieldColors(): TextFieldColors {
-    val colors = MaterialTheme.colorScheme
-    return TextFieldDefaults.colors(
-        focusedContainerColor = colors.card,
-        unfocusedContainerColor = colors.card,
-        errorContainerColor = colors.card,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        errorIndicatorColor = Color.Transparent
     )
 }
 

@@ -33,6 +33,9 @@ internal fun ComposeContentTestRule.shoot(
     Locale.setDefault(Locale.FRANCE)
     setContent { Themed(dark, content) }
     waitFor(ready)
+    // What rises in after a delay counts as still until its turn comes: given the time to arrive.
+    mainClock.advanceTimeBy(SETTLE_MILLIS)
+    waitForIdle()
     if (photos) {
         // A photo starts fading in on the real clock the first time it is drawn, so it is drawn once for nothing.
         onRoot().captureRoboImage("$OUTPUT/$name.png")

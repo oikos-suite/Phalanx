@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
@@ -85,7 +84,6 @@ private fun PeekBubble(line: PeekLine, showSender: Boolean, modifier: Modifier) 
                 Text(
                     sender ?: stringResource(R.string.peek_you),
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = if (sender == null) colors.primary else senderColor(sender)
                 )
             }

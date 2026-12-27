@@ -165,7 +165,7 @@ private fun PartRow(number: Int, text: String, length: String) {
     ) {
         Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                Text(number.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text(number.toString(), style = MaterialTheme.typography.labelMedium)
             }
         }
         Column(Modifier.weight(1f)) {

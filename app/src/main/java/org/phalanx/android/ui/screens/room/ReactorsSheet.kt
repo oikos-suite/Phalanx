@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LoadingIndicator
@@ -36,7 +37,6 @@ import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.SheetRow
 import org.phalanx.android.ui.components.SheetTitle
 import org.phalanx.android.ui.components.tonalFilterChipColors
-import org.phalanx.android.ui.theme.ChipShape
 
 /** Every reaction to a message as a tab; each tab lists who reacted with it, in the order they did. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,7 +65,7 @@ internal fun ReactorsSheet(reactors: Reactors, onDismiss: () -> Unit) {
                     label = {
                         ReactionKey(reaction, 20.dp, LocalTextStyle.current, suffix = reaction.count.toString())
                     },
-                    shape = ChipShape,
+                    shape = CircleShape,
                     colors = tonalFilterChipColors(),
                     border = null,
                     modifier = Modifier.semantics { contentDescription = description }

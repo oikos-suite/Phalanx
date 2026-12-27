@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,7 +19,6 @@ import org.phalanx.android.data.model.RoomSummary
 import org.phalanx.android.ui.screens.people.sourceOf
 import org.phalanx.android.ui.screens.roomlist.SourceIcon
 import org.phalanx.android.ui.screens.roomlist.label
-import org.phalanx.android.ui.theme.ChipShape
 import org.phalanx.android.ui.theme.card
 
 /**
@@ -52,7 +52,7 @@ private fun NetworkChip(
 ) {
     Surface(
         onClick = onClick,
-        shape = ChipShape,
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.card,
         modifier = Modifier.heightIn(min = 36.dp)
     ) {

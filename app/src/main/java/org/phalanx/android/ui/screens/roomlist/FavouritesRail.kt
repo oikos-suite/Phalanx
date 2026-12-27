@@ -65,8 +65,8 @@ internal fun FavouritesRail(
     LazyRow(
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        // The first face starts where the rows' own faces do.
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        // A face is narrower than its place: the first one starts on the title's own edge.
+        contentPadding = PaddingValues(horizontal = 20.dp),
         modifier = modifier.edgeFade(listState).semantics { contentDescription = label }
     ) {
         itemsIndexed(rooms, key = { _, room -> room.id }) { index, room ->

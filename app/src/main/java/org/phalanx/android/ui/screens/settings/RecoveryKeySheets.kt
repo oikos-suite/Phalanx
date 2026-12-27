@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +28,9 @@ import kotlinx.coroutines.launch
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.AskSheet
 import org.phalanx.android.ui.components.SheetAnswer
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.theme.CardShape
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.control
 
@@ -84,10 +86,12 @@ internal fun EnterKeySheet(busy: Boolean, rejected: Boolean, onSubmit: (String) 
         onDismiss = onDismiss,
         confirm = SheetAnswer(stringResource(R.string.security_unlock), key.isNotBlank(), busy) { onSubmit(key) }
     ) {
-        OutlinedTextField(
+        TextField(
             value = key,
             onValueChange = { key = it },
             label = { Text(stringResource(R.string.security_key_label)) },
+            shape = MediumShape,
+            colors = fieldColors(),
             isError = rejected,
             supportingText = if (rejected) {
                 { Text(stringResource(R.string.security_key_rejected)) }

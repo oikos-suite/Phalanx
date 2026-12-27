@@ -157,7 +157,7 @@ private fun Keypad(onDigit: (String) -> Unit, onErase: () -> Unit, onSubmit: () 
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Key(onClick = onErase, tonal = false) { KeyIcon(Symbols.ArrowBack, R.string.lock_code_erase) }
+            Key(onClick = onErase, tonal = false) { KeyIcon(Symbols.Backspace, R.string.lock_code_erase) }
             Key(onClick = { onDigit("0") }) { KeyText("0") }
             Key(onClick = onSubmit, enabled = canSubmit, accent = true) {
                 KeyIcon(Symbols.Check, R.string.lock_code_submit)

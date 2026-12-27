@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.phalanx.android.R
 import org.phalanx.android.ui.components.DangerSheet
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.components.hapticToggleable
 import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.theme.MediumShape
@@ -60,7 +61,7 @@ internal fun DeactivateSheet(
         onConfirm = onConfirm,
         onDismiss = onDismiss
     ) {
-        OutlinedSecureTextField(
+        SecureTextField(
             state = rememberMirroredFieldState(draft.password, onPassword),
             label = { Text(stringResource(R.string.login_password)) },
             enabled = !draft.busy,
@@ -75,6 +76,7 @@ internal fun DeactivateSheet(
                 else -> null
             },
             shape = MediumShape,
+            colors = fieldColors(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth()
         )

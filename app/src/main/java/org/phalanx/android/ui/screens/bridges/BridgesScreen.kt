@@ -2,7 +2,6 @@ package org.phalanx.android.ui.screens.bridges
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,19 +12,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,11 +37,13 @@ import org.phalanx.android.data.model.BridgeHealth
 import org.phalanx.android.data.model.BridgeNetwork
 import org.phalanx.android.data.model.BridgeStatus
 import org.phalanx.android.ui.components.GlassScaffold
+import org.phalanx.android.ui.components.PressButton
+import org.phalanx.android.ui.components.PressQuietButton
+import org.phalanx.android.ui.components.PressTonalButton
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.listEntrance
-import org.phalanx.android.ui.components.pressShrink
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.segmentedShape
 
@@ -165,28 +162,21 @@ private fun BridgeRow(
             connecting == status.network -> { { LoadingIndicator(Modifier.size(32.dp)) } }
             else -> {
                 {
-                    val interaction = remember { MutableInteractionSource() }
-                    val small = Modifier.height(36.dp).pressShrink(interaction)
+                    val small = Modifier.height(40.dp)
                     if (loggedOut) {
                         // Asks the bot to start signing in again, then opens the chat with it.
-                        FilledTonalButton(
-                            onClick = { onConnect(status) },
-                            enabled = connecting == null,
-                            modifier = small,
-                            interactionSource = interaction
-                        ) { Text(stringResource(R.string.bridges_reconnect)) }
+                        PressButton(onClick = { onConnect(status) }, enabled = connecting == null, modifier = small) {
+                            Text(stringResource(R.string.bridges_reconnect))
+                        }
                     } else if (roomId != null) {
-                        OutlinedButton(
-                            onClick = { onOpen(roomId) },
-                            modifier = small,
-                            interactionSource = interaction
-                        ) { Text(stringResource(R.string.bridges_open)) }
+                        PressQuietButton(onClick = { onOpen(roomId) }, modifier = small) {
+                            Text(stringResource(R.string.bridges_open))
+                        }
                     } else {
-                        Button(
+                        PressTonalButton(
                             onClick = { onConnect(status) },
                             enabled = connecting == null,
-                            modifier = small,
-                            interactionSource = interaction
+                            modifier = small
                         ) { Text(stringResource(R.string.bridges_connect)) }
                     }
                 }

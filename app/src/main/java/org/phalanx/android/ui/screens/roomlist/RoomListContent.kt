@@ -96,14 +96,12 @@ private fun RoomListBody(
         if (rooms.isEmpty()) {
             item(key = EMPTY_KEY, contentType = EMPTY_KEY) {
                 EmptyState(
-                    icon = Symbols.Chat,
-                    title = stringResource(
-                        if (state.isWhole) {
-                            R.string.roomlist_empty
-                        } else {
-                            R.string.roomlist_filter_empty
-                        }
-                    ),
+                    icon = when (state.filter) {
+                        RoomFilter.Unread -> Symbols.CheckCircle
+                        RoomFilter.Archived -> Symbols.Archive
+                        else -> Symbols.Chat
+                    },
+                    title = stringResource(state.filter.empty),
                     modifier = itemMotion()
                 )
             }

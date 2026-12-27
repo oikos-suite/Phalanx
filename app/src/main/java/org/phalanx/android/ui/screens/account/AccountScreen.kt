@@ -175,7 +175,7 @@ private fun Leave(signingOut: Boolean, onSignOut: () -> Unit, onDeactivate: () -
             supporting = stringResource(R.string.account_sign_out_summary),
             shape = segmentedShape(0, 2),
             headlineColor = colors.error,
-            leading = { IconTile(Symbols.Logout, colors.errorContainer, colors.onErrorContainer) },
+            leading = { IconTile(Symbols.Logout, content = colors.error) },
             interaction = Modifier.clickable(enabled = !signingOut, onClick = onSignOut)
         )
         SegmentedRow(
@@ -183,7 +183,7 @@ private fun Leave(signingOut: Boolean, onSignOut: () -> Unit, onDeactivate: () -
             supporting = stringResource(R.string.account_deactivate_summary),
             shape = segmentedShape(1, 2),
             headlineColor = colors.error,
-            leading = { IconTile(Symbols.Block, colors.errorContainer, colors.onErrorContainer) },
+            leading = { IconTile(Symbols.Block, content = colors.error) },
             interaction = Modifier.clickable(onClick = onDeactivate)
         )
     }

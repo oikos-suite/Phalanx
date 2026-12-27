@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -117,7 +116,7 @@ internal fun StorageSettings(snackbar: NoticeHostState, viewModel: StorageViewMo
 private fun PartSize(bytes: Long, usage: StorageUsage) {
     val share = bytes.toDouble() / usage.total.coerceAtLeast(1)
     Column(horizontalAlignment = Alignment.End) {
-        Text(sizeText(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(sizeText(bytes), style = MaterialTheme.typography.titleSmall)
         val percent = NumberFormat.getPercentInstance()
         Text(
             // A part that is there never reads as nothing.

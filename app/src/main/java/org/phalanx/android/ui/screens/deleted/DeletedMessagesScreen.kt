@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -30,7 +28,7 @@ import org.phalanx.android.data.model.DeletedMessage
 import org.phalanx.android.ui.components.DangerSheet
 import org.phalanx.android.ui.components.EmptyState
 import org.phalanx.android.ui.components.GlassScaffold
-import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressQuietButton
 import org.phalanx.android.ui.components.SavedMessageCard
 import org.phalanx.android.ui.components.ScreenTopBar
 import org.phalanx.android.ui.components.ShortDates
@@ -60,7 +58,7 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
                 onBack = onBack,
                 actions = {
                     if (deleted.isNotEmpty()) {
-                        PressOutlinedButton(
+                        PressQuietButton(
                             onClick = { confirming = true },
                             modifier = Modifier.padding(end = 12.dp).height(40.dp)
                         ) { Text(stringResource(R.string.deleted_clear)) }
@@ -98,18 +96,9 @@ internal fun DeletedMessagesLayout(deleted: List<DeletedMessage>, onBack: () -> 
             }
             itemsIndexed(deleted, key = { _, message -> message.eventId }) { index, message ->
                 SavedMessageCard(
-                    face = message.senderName,
                     place = "${message.senderName} ${stringResource(R.string.dot_separator)} ${message.roomName}",
                     text = headlineOf(message),
                     meta = timesOf(message),
-                    action = {
-                        Icon(
-                            Symbols.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(end = 8.dp).size(18.dp)
-                        )
-                    },
                     struck = true,
                     modifier = Modifier
                         .animateItem(

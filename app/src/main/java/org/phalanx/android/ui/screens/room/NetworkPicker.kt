@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -43,7 +43,6 @@ import org.phalanx.android.ui.screens.roomlist.label
 import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.SmallShape
 import org.phalanx.android.ui.theme.Symbols
-import org.phalanx.android.ui.theme.page
 import org.phalanx.android.ui.theme.raised
 
 /**
@@ -71,9 +70,8 @@ internal fun NetworkPicker(
         Surface(
             onClick = { open = true },
             enabled = replyingIn == null,
-            shape = MediumShape,
-            color = colors.page,
-            border = BorderStroke(1.dp, colors.outlineVariant),
+            shape = CircleShape,
+            color = colors.raised,
             modifier = Modifier.heightIn(min = 32.dp)
         ) {
             Row(

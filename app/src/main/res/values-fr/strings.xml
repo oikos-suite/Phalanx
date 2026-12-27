@@ -108,7 +108,7 @@
     <string name="settings_sounds_summary">À l’envoi et à la réception, sauf en silencieux</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="ghost_mode">Mode ghost</string>
-    <string name="ghost_mode_summary">Personne ne voit que vous lisez ou écrivez</string>
+    <string name="ghost_mode_summary">Lire et écrire sans être vu</string>
     <string name="ghost_mode_on">Mode ghost activé</string>
     <string name="ghost_mode_turn_off">Couper le mode ghost</string>
     <string name="settings_read_receipts">Envoyer les accusés de lecture</string>
@@ -571,7 +571,10 @@
     <string name="roomlist_filter_people">Personnes</string>
     <string name="roomlist_filter_groups">Groupes</string>
     <string name="roomlist_filter_archived">Archivées</string>
-    <string name="roomlist_filter_empty">Rien ici</string>
+    <string name="roomlist_empty_unread">Tout est lu</string>
+    <string name="roomlist_empty_people">Personne pour l’instant</string>
+    <string name="roomlist_empty_groups">Aucun groupe pour l’instant</string>
+    <string name="roomlist_empty_archived">Rien d’archivé</string>
     <string name="search_all">Tout</string>
     <string name="search_chats">Discussions</string>
     <string name="search_messages">Messages</string>

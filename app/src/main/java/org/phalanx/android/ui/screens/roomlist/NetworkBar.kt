@@ -38,7 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -114,7 +116,11 @@ private fun NetworkItem(count: SourceCount, isSelected: Boolean, onClick: () -> 
     // Its name unfolds as it is picked: the bar follows, so the whole of it ends up in view.
     val requester = remember { BringIntoViewRequester() }
     var width by remember { mutableIntStateOf(0) }
-    LaunchedEffect(isSelected, width) { if (isSelected) requester.bringIntoView() }
+    val margin = with(LocalDensity.current) { ItemHeight.toPx() }
+    LaunchedEffect(isSelected, width) {
+        // With a little of its neighbours, so it never stops under the bar's fading edge.
+        if (isSelected) requester.bringIntoView(Rect(-margin, 0f, width + margin, margin))
+    }
     Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

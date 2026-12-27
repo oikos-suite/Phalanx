@@ -100,7 +100,6 @@ internal fun BookmarksLayout(
             }
             itemsIndexed(bookmarks, key = { _, bookmark -> bookmark.eventId }) { index, bookmark ->
                 SavedMessageCard(
-                    face = bookmark.roomName.ifBlank { bookmark.senderName },
                     place = bookmark.roomName.ifBlank { stringResource(R.string.bookmarks_title) },
                     text = bookmark.preview.ifBlank { stringResource(R.string.bookmarks_other_device) },
                     chat = chats[bookmark.roomId],

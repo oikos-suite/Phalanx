@@ -17,10 +17,13 @@ internal fun Color.tone(lightness: Float, maxChroma: Float): Color {
     return Color(lightness, lab.green * scale, lab.blue * scale, 1f, ColorSpaces.Oklab).convert(ColorSpaces.Srgb)
 }
 
-/** [this] neutral, as light and as grey as it was, leaning towards [seed]'s hue. */
+/**
+ * [this] neutral, as light as it was, leaning towards [seed]'s hue. A little greyer than it was: a
+ * dark ground turned amber reads as brown long before one turned blue reads as blue.
+ */
 private fun Color.leaning(seed: Color): Color {
     val lab = convert(ColorSpaces.Oklab)
-    return seed.tone(lab.red, hypot(lab.green, lab.blue))
+    return seed.tone(lab.red, hypot(lab.green, lab.blue) * GREYED)
 }
 
 /** The user's own bubbles in a chat of colour [seed]: deep enough for light ink in both themes. */
@@ -57,6 +60,7 @@ internal fun ColorScheme.wearing(seed: Color): ColorScheme {
     )
 }
 
+private const val GREYED = 0.7f
 private const val DARK_BUBBLE = 0.42f
 private const val DARK_CHROMA = 0.09f
 private const val LIGHT_BUBBLE = 0.5f

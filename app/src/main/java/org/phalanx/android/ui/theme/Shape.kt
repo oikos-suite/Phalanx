@@ -28,8 +28,5 @@ internal val PhalanxShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp)
 )
 
-/** A filter chip: a little rounder than baseline Material. */
-internal val ChipShape = RoundedCornerShape(10.dp)
-
 /** A card standing on its own: a group, a summary, something to act on. */
 internal val CardShape = RoundedCornerShape(28.dp)

@@ -15,14 +15,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -47,7 +45,6 @@ internal fun SearchField(
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     if (onBack != null) LaunchedEffect(Unit) { focus.requestFocus() }
-    val container = MaterialTheme.colorScheme.raised
     TextField(
         value = query,
         onValueChange = onQueryChange,
@@ -60,12 +57,7 @@ internal fun SearchField(
         trailingIcon = { ClearButton(visible = query.isNotEmpty()) { onQueryChange("") } },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-        colors = TextFieldDefaults.colors(
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedContainerColor = container,
-            unfocusedContainerColor = container
-        ),
+        colors = fieldColors(MaterialTheme.colorScheme.raised),
         modifier = modifier.fillMaxWidth().focusRequester(focus)
     )
 }

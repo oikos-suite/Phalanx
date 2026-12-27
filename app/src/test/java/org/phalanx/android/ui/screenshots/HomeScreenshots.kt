@@ -84,7 +84,17 @@ class HomeScreenshots {
     /** The very first moments, before the list has arrived. */
     @Test
     fun homeLoading() = compose.shoot("02_accueil_chargement") {
-        GlassScaffold { RoomListPlaceholder(it) }
+        val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+        GlassScaffold(
+            topBar = {
+                RoomListTopBar(
+                    title = R.string.roomlist_title,
+                    scrollBehavior = scrollBehavior,
+                    actions = { AccountButton("K", null) {} },
+                    status = {}
+                )
+            }
+        ) { RoomListPlaceholder(it) }
     }
 
     /** The archives, opened from the account sheet: the title says so, the filter button is filled in. */

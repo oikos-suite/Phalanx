@@ -31,13 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.ZonedDateTime
 import org.phalanx.android.R
-import org.phalanx.android.ui.components.MatrixAvatar
+import org.phalanx.android.ui.components.CardHead
 import org.phalanx.android.ui.components.PressButton
-import org.phalanx.android.ui.components.PressOutlinedButton
+import org.phalanx.android.ui.components.PressQuietButton
 import org.phalanx.android.ui.components.PressTextButton
 import org.phalanx.android.ui.components.riseIn
 import org.phalanx.android.ui.components.stagger
@@ -45,7 +44,6 @@ import org.phalanx.android.ui.screens.room.TimePreset
 import org.phalanx.android.ui.theme.CardShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.card
-import org.phalanx.android.ui.theme.faceShape
 
 /**
  * One thing waiting on the user, as a card of its own: a tag saying what kind, the chat and what
@@ -82,31 +80,17 @@ internal fun NeedCard(
                 alpha = 1f - away.value
             }
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val waiting = need.kind == NeedKind.Waiting
-            // Words over the message, not a pill: it can't be pressed. Waiting on the user takes the accent.
-            Text(
-                stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = if (waiting) colors.primary else colors.onSurfaceVariant
+            // What kind of thing it is, in words, not a pill: it can't be pressed. A question takes the accent.
+            CardHead(
+                name = need.card.room.name,
+                avatar = need.card.room.avatar,
+                person = need.card.room.isDirect,
+                meta = stringResource(if (waiting) R.string.catch_up_tag_question else R.string.catch_up_tag_promised),
+                metaColor = if (waiting) colors.primary else colors.onSurfaceVariant
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MatrixAvatar(
-                    name = need.card.room.name,
-                    media = need.card.room.avatar,
-                    size = 40.dp,
-                    shape = faceShape(need.card.room.isDirect)
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        need.card.room.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(need.text, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                }
-            }
+            Text(need.text, style = MaterialTheme.typography.bodyLarge)
             val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
             AnimatedContent(
                 targetState = reminding,
@@ -143,7 +127,7 @@ private fun IdleActions(kind: NeedKind, onReply: () -> Unit, onRemind: () -> Uni
                 Text(stringResource(R.string.remind_title))
             }
         }
-        PressOutlinedButton(onClick = onDone, modifier = Modifier.height(40.dp)) {
+        PressQuietButton(onClick = onDone, modifier = Modifier.height(40.dp)) {
             Text(stringResource(R.string.catch_up_done_short))
         }
         Spacer(Modifier.weight(1f))

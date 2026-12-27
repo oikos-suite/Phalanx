@@ -16,7 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -41,10 +41,12 @@ import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.ShortDates
 import org.phalanx.android.ui.components.dateLocale
+import org.phalanx.android.ui.components.fieldColors
 import org.phalanx.android.ui.components.listEntrance
 import org.phalanx.android.ui.components.rememberIntro
 import org.phalanx.android.ui.components.rememberMirroredFieldState
 import org.phalanx.android.ui.components.segmentedShape
+import org.phalanx.android.ui.theme.MediumShape
 import org.phalanx.android.ui.theme.Symbols
 
 @Composable
@@ -167,7 +169,7 @@ internal fun RemoveDialog(
         onConfirm = onConfirm,
         onDismiss = onDismiss
     ) {
-        OutlinedSecureTextField(
+        SecureTextField(
             state = rememberMirroredFieldState(state.password, onPassword),
             label = { Text(stringResource(R.string.login_password)) },
             enabled = !state.busy,
@@ -181,7 +183,8 @@ internal fun RemoveDialog(
                 }
                 else -> null
             },
-            shape = MaterialTheme.shapes.small,
+            shape = MediumShape,
+            colors = fieldColors(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth()
         )

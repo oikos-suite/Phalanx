@@ -28,7 +28,8 @@ import org.phalanx.android.ui.theme.card
 
 /**
  * One strip of a segmented list (see [segmentedShape]). [interaction] is applied inside the clip,
- * so a click or toggle ripple stays within the strip's corners.
+ * so a click or toggle ripple stays within the strip's corners. On a sheet, whose ground is lighter
+ * than the page's, its [container] is a step up too.
  */
 @Composable
 internal fun SegmentedRow(
@@ -39,11 +40,12 @@ internal fun SegmentedRow(
     supporting: String? = null,
     headlineColor: Color = Color.Unspecified,
     supportingColor: Color = Color.Unspecified,
+    container: Color = MaterialTheme.colorScheme.card,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) = SegmentedRow(
-    AnnotatedString(headline), shape, modifier, interaction, supporting, headlineColor, supportingColor, leading,
-    trailing
+    AnnotatedString(headline), shape, modifier, interaction, supporting, headlineColor, supportingColor, container,
+    leading, trailing
 )
 
 /** As above, with a [headline] that marks some of its words, such as the ones searched for. */
@@ -56,6 +58,7 @@ internal fun SegmentedRow(
     supporting: String? = null,
     headlineColor: Color = Color.Unspecified,
     supportingColor: Color = Color.Unspecified,
+    container: Color = MaterialTheme.colorScheme.card,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
@@ -70,7 +73,7 @@ internal fun SegmentedRow(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.card)
+            .background(container)
             .then(interaction)
     ) { Text(headline, color = headlineColor, fontWeight = FontWeight.Medium) }
 }

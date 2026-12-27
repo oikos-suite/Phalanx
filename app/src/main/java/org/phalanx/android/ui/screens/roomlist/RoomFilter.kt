@@ -11,12 +11,16 @@ internal const val AUTO_ARCHIVE_MILLIS = 30L * 24 * 60 * 60 * 1000
  * What the list is narrowed to, from the menu over it ([FilterButton]). Every filter
  * but [Archived] leaves archived rooms out.
  */
-enum class RoomFilter(@StringRes val label: Int) {
-    All(R.string.roomlist_filter_all),
-    Unread(R.string.roomlist_filter_unread),
-    People(R.string.roomlist_filter_people),
-    Groups(R.string.roomlist_filter_groups),
-    Archived(R.string.roomlist_filter_archived);
+enum class RoomFilter(
+    @StringRes val label: Int,
+    /** What the list says when nothing matches. */
+    @StringRes val empty: Int
+) {
+    All(R.string.roomlist_filter_all, R.string.roomlist_empty),
+    Unread(R.string.roomlist_filter_unread, R.string.roomlist_empty_unread),
+    People(R.string.roomlist_filter_people, R.string.roomlist_empty_people),
+    Groups(R.string.roomlist_filter_groups, R.string.roomlist_empty_groups),
+    Archived(R.string.roomlist_filter_archived, R.string.roomlist_empty_archived);
 
     fun matches(room: RoomSummary, nowMillis: Long): Boolean {
         val archived = room.isArchived(nowMillis)
