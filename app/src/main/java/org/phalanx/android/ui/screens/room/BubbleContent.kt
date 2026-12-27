@@ -62,7 +62,7 @@ internal fun BubbleContent(
         BubbleLayout.Padded -> Column(
             Modifier
                 .then(if (hasPicture(message.body)) Modifier.width(MediaWidth + MediaInset * 2) else Modifier)
-                .padding(bottom = 8.dp)
+                .padding(bottom = if (padsItself(message.body)) 0.dp else 8.dp)
         ) {
             message.replyTo?.let {
                 ReplyQuote(
@@ -153,6 +153,10 @@ private fun Caption(
 }
 
 private fun hasPicture(body: MessageBody) = (body is MessageBody.Image && !body.isSticker) || body is MessageBody.Video
+
+/** Rows that answer a tap over the whole bubble bring their own padding, so the press covers all of it. */
+private fun padsItself(body: MessageBody) =
+    body is MessageBody.Audio || body is MessageBody.File || body is MessageBody.Location
 
 private fun Modifier.inset(layout: BubbleLayout) =
     if (layout == BubbleLayout.Padded) padding(MediaInset).clip(InsetMediaShape) else this

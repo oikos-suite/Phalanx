@@ -5,9 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
@@ -35,23 +34,32 @@ internal fun ComposeContentTestRule.shoot(
 ) {
     // Times and dates follow the same French locale as the strings.
     Locale.setDefault(Locale.FRANCE)
-    var night by mutableStateOf(dark)
-    setContent { Themed(night, content) }
+    val night = mutableStateOf(dark)
+    setContent { Themed(night.value, content) }
     waitFor(ready)
     // What rises in after a delay counts as still until its turn comes: given the time to arrive.
-    mainClock.advanceTimeBy(SETTLE_MILLIS)
-    waitForIdle()
+    settle()
     if (photos) {
         // A photo starts fading in on the real clock the first time it is drawn, so it is drawn once for nothing.
         onRoot().captureRoboImage("$OUTPUT/$name.png")
         Thread.sleep(FADE_MILLIS)
     }
     onRoot().captureRoboImage("$OUTPUT/$name.png")
-    if (!dark) return
-    night = false
+    if (dark) inLight(night) { onRoot().captureRoboImage("$OUTPUT/${name}_clair.png") }
+}
+
+private fun ComposeContentTestRule.settle() {
     mainClock.advanceTimeBy(SETTLE_MILLIS)
     waitForIdle()
-    onRoot().captureRoboImage("$OUTPUT/${name}_clair.png")
+}
+
+/** [capture]s the screen turned light in place, then back in the dark, for a test that goes on from here. */
+private fun ComposeContentTestRule.inLight(night: MutableState<Boolean>, capture: () -> Unit) {
+    night.value = false
+    settle()
+    capture()
+    night.value = true
+    settle()
 }
 
 private fun ComposeContentTestRule.waitFor(ready: () -> Boolean) = waitUntil(LOAD_MILLIS) {
@@ -69,17 +77,12 @@ internal fun ComposeContentTestRule.shootWindows(
     content: @Composable () -> Unit
 ) {
     Locale.setDefault(locale)
-    var night by mutableStateOf(dark)
-    setContent { Themed(night, content) }
+    val night = mutableStateOf(dark)
+    setContent { Themed(night.value, content) }
     waitFor(ready)
-    mainClock.advanceTimeBy(SETTLE_MILLIS)
-    waitForIdle()
+    settle()
     captureScreenRoboImage("$OUTPUT/$name.png")
-    if (!dark) return
-    night = false
-    mainClock.advanceTimeBy(SETTLE_MILLIS)
-    waitForIdle()
-    captureScreenRoboImage("$OUTPUT/${name}_clair.png")
+    if (dark) inLight(night) { captureScreenRoboImage("$OUTPUT/${name}_clair.png") }
 }
 
 /**

@@ -27,14 +27,14 @@ import org.phalanx.android.ui.theme.sheet
  * back or a scrim tap would land on the closing sheet instead of what is under it.
  *
  * Drawn as oikos sheets are: surface-container-low with 36 dp top corners, never glass (the scrim
- * already separates it).
+ * already separates it). It opens to its whole height at once, so its last row is never cut in half.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ModalSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(SheetValue.Hidden),
+    sheetState: SheetState = rememberFullSheetState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(

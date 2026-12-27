@@ -35,7 +35,6 @@ import org.phalanx.android.ui.components.ModalSheet
 import org.phalanx.android.ui.components.SegmentGap
 import org.phalanx.android.ui.components.SegmentedRow
 import org.phalanx.android.ui.components.hapticToggleable
-import org.phalanx.android.ui.components.rememberFullSheetState
 import org.phalanx.android.ui.components.segmentedShape
 import org.phalanx.android.ui.theme.Symbols
 import org.phalanx.android.ui.theme.TileShape
@@ -58,7 +57,7 @@ internal fun AccountSheet(
     ghost: GhostModeViewModel = hiltViewModel()
 ) {
     val ghostOn by ghost.on.collectAsStateWithLifecycle()
-    ModalSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
+    ModalSheet(onDismissRequest = onDismiss) {
         AccountMenu(account, avatar, reminders, archived, places, ghostOn, ghost::set)
     }
 }
